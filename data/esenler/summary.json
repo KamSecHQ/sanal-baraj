@@ -17165,5 +17165,69 @@
     ]
    }
   }
+ },
+ "gray": {
+  "buildings": 21112,
+  "consumption_m3_d": 51207.32,
+  "gray_supply_m3_d": 18434.6352,
+  "toilet_m3_d": 12801.83,
+  "alone_m3_d": 12801.83,
+  "alone_share": 0.25,
+  "with_rain_gray_m3_y": 3101785.3804,
+  "with_rain_rain_m3_y": 1570882.5696,
+  "with_rain_share": 0.25,
+  "source_share": 0.4,
+  "toilet_share": 0.25,
+  "treat_yield": 0.9,
+  "monthly": [
+   {
+    "rain_m3_d": 6667.0,
+    "gray_m3_d": 6134.8
+   },
+   {
+    "rain_m3_d": 5959.8,
+    "gray_m3_d": 6842.0
+   },
+   {
+    "rain_m3_d": 4856.3,
+    "gray_m3_d": 7945.5
+   },
+   {
+    "rain_m3_d": 3935.4,
+    "gray_m3_d": 8866.4
+   },
+   {
+    "rain_m3_d": 2710.1,
+    "gray_m3_d": 10091.8
+   },
+   {
+    "rain_m3_d": 2260.1,
+    "gray_m3_d": 10541.7
+   },
+   {
+    "rain_m3_d": 1732.2,
+    "gray_m3_d": 11069.6
+   },
+   {
+    "rain_m3_d": 1864.8,
+    "gray_m3_d": 10937.0
+   },
+   {
+    "rain_m3_d": 3198.5,
+    "gray_m3_d": 9603.3
+   },
+   {
+    "rain_m3_d": 5113.6,
+    "gray_m3_d": 7688.2
+   },
+   {
+    "rain_m3_d": 6120.0,
+    "gray_m3_d": 6681.8
+   },
+   {
+    "rain_m3_d": 7333.0,
+    "gray_m3_d": 5468.9
+   }
+  ]
  }
 }

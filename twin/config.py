@@ -236,8 +236,20 @@ RAIN_TANK_SHARE = 0.06
 RAIN_PASSIVE_START = 0.9
 # Denenen sağanaklar (mm/gün). 203,9 mm: 13–14 Ekim 2026'da Bayrampaşa'nın komşusu Eyüpsultan'da (İBB AKOM)
 RAIN_EVENTS_MM = (50.0, 100.0, 203.9)
-# Yağmur suyunun kullanılabildiği içme dışı tüketim payı (tuvalet, temizlik, bahçe; tahmin)
+# Yağmur suyunun kullanılabildiği içme dışı tüketim payı. Konutta klozet rezervuarı günlük tüketimin %25'i
+# (Karahan 2011, aktaran Kutlu vd., dergipark 645285). Yönetmelik yağmur suyunu tuvalet ve bahçede kullandırıyor.
 RAIN_NONPOTABLE_SHARE = 0.25
+
+# --- Gri su geri kazanımı (2 Ara) ---------------------------------------------
+# Konutta günlük su kullanımı: duş-banyo %40, klozet %25, çamaşır %13, mutfak %12, temizlik %5, bahçe %5
+# (Karahan 2011, aktaran Kutlu vd., dergipark 645285). Gri su kaynağı yalnız duş-banyo (en az kirli kısım);
+# çamaşır suyu dahil edilmedi (ihtiyatlı).
+GRAY_SOURCE_SHARE = 0.40
+# Arıtılan gri su yalnızca tuvalet rezervuarında kullanılabilir (Planlı Alanlar İmar Yönetmeliği, RG 11.03.2025,
+# 32838, md. 57/A). Bugün zorunluluk yalnız 200 yatak üstü otel, 10.000 m² üstü AVM, 30.000 m² üstü kamu binasında.
+GRAY_TOILET_SHARE = 0.25
+# Arıtmadan (filtre, dezenfeksiyon, ters yıkama) sonra kullanılabilen pay (tahmin)
+GRAY_TREAT_YIELD = 0.9
 
 # --- Simülasyon ------------------------------------------------------------
 HOURS = 24

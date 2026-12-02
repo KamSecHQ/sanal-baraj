@@ -284,6 +284,8 @@ def export(twin: Twin, cmp, out_dir: Path, meta: dict, utm_crs) -> dict:
         r = cmp.extra["rain"]
         summary["rain"] = {k: (_r(v, 4) if isinstance(v, float) else v) for k, v in r.items() if k != "events"}
         summary["rain"]["events"] = [{k: _r(v, 4) for k, v in e.items()} for e in r["events"]]
+    if "gray" in cmp.extra:
+        summary["gray"] = export_gray(cmp.extra["gray"])
     if energy is not None:
         summary["energy"] = {k: (_r(v, 3) if isinstance(v, float) else v) for k, v in energy.summary.items()}
     if quake:
@@ -405,3 +407,10 @@ def update_index(data_dir: Path, summary: dict) -> None:
     items.append({"slug": summary["slug"], "name": summary["name"], "built_at": summary["built_at"]})
     items.sort(key=lambda i: i["name"])
     path.write_text(json.dumps(items, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def export_gray(g: dict) -> dict:
+    """Gri su özetini yuvarlar (summary.json)."""
+    out = {k: (_r(v, 4) if isinstance(v, float) else v) for k, v in g.items() if k != "monthly"}
+    out["monthly"] = [{k: _r(v, 1) for k, v in m.items()} for m in g["monthly"]]
+    return out

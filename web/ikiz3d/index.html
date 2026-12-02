@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sanal Baraj · Bayrampaşa 3B Dijital İkiz</title>
+<link rel="stylesheet" href="../vendor/fonts/fonts.css">
+<link rel="stylesheet" href="ikiz.css">
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js","three/addons/":"../vendor/three/addons/"}}</script>
+</head>
+<body>
+<div id="gl"></div>
+<div id="labels"></div>
+
+<header id="brand">
+  <div class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 26 L10 8 L22 8 L28 26 Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 20 Q16 16 24 20 L26 26 L6 26 Z" fill="currentColor" opacity=".8"/></svg></div>
+  <div><b>Sanal Baraj</b><span id="brand-sub">Bayrampaşa · 3B dijital ikiz</span></div>
+</header>
+
+<div id="clock"><span id="clock-time">03:00</span><span id="clock-phase">gece</span></div>
+
+<nav id="modes" aria-label="Fikirler"></nav>
+
+<aside id="panel">
+  <div id="panel-head"><span id="panel-kicker"></span><h1 id="panel-title"></h1><p id="panel-lead"></p></div>
+  <div id="panel-scen"></div>
+  <div id="panel-kat" hidden></div>
+  <div id="panel-kpis"></div>
+  <div id="panel-chart"><canvas id="chart"></canvas><div id="chart-legend"></div></div>
+  <div id="panel-note"></div>
+</aside>
+
+<div id="timeline">
+  <button id="play" aria-label="Oynat">▶</button>
+  <div id="track"><canvas id="track-chart"></canvas><input id="hour" type="range" min="0" max="23.99" step="0.01" value="3"></div>
+  <div id="speed"><button data-s="0.5">½×</button><button data-s="1" class="on">1×</button><button data-s="3">3×</button></div>
+</div>
+
+<div id="tools">
+  <button id="btn-xray" title="Röntgen: binalar saydamlaşır, depolar ve yeraltı şebekesi görünür (X)">Röntgen</button>
+  <button id="btn-data" title="Bütün veriler, varsayımlar ve kaynaklar (V)">Veri ve kaynaklar</button>
+  <button id="btn-cmp" title="4B karşılaştırma: solda bugün, sağda Sanal Baraj; zaman birlikte akar (K)">Karşılaştır</button>
+  <button id="btn-film" title="Dijital ikiz filmi: şehir sıfırdan kuruluyor">🎬 Dijital ikiz</button>
+  <button id="btn-tamfilm" title="Bütün bölümler tek filmde">🎬 Tam film</button>
+  <button id="btn-voice" class="on" title="Turda ikiz alt yazıyı sesle okur">🔊 Anlatım</button>
+  <button id="btn-tour" title="Sunum turu: bütün fikirler sırayla (T)">Tur</button>
+</div>
+
+<div id="close-title" hidden></div>
+<div id="film" hidden>
+  <div class="bar top"></div><div class="bar bot"></div>
+  <div id="film-card"><div class="fk">Sanal Baraj · Bayrampaşa</div><div id="film-title"></div><div id="film-sub"></div></div>
+  <div id="film-cap"></div><canvas id="wave"></canvas><div id="film-n"></div><div id="film-time"></div><div id="film-prog"><i id="film-bar"></i></div>
+  <button id="film-close">✕ Filmi kapat (Esc)</button>
+</div>
+<div id="caption-wrap"><div id="caption" hidden></div><span id="caption-n"></span></div>
+<div id="split" hidden><i></i><span id="split-a" class="tag a"></span><span id="split-b" class="tag b"></span></div>
+<div id="inspector" hidden></div>
+
+<section id="talk" aria-label="Konuşan Su">
+  <div id="talk-log"></div>
+  <form id="talk-form">
+    <button type="button" id="talk-mic" title="Sesle sor (M)">🎙</button>
+    <input id="talk-input" placeholder="Konuşan Su'ya sorun: “Gece depolar nasıl doluyor?”" autocomplete="off">
+    <button type="submit" id="talk-send">Sor</button>
+  </form>
+</section>
+
+<div id="drawer" hidden>
+  <div id="drawer-inner"><button id="drawer-close" aria-label="Kapat">×</button><div id="drawer-body"></div></div>
+</div>
+
+<div id="intro" hidden><div class="i-k">Water AI Hackathon 2026 · AQUAİST</div><div class="i-t">Sanal Baraj</div><div class="i-s" id="intro-s"></div></div>
+<div id="loading"><div class="ld-logo">Sanal Baraj</div><div id="ld-msg">Dijital ikiz yükleniyor…</div><div class="ld-bar"><i id="ld-fill"></i></div></div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

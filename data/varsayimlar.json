@@ -1,0 +1,798 @@
+[
+ {
+  "ad": "PIPE_SIZES_MM",
+  "bolum": "Borular",
+  "deger": [
+   100,
+   150,
+   200,
+   250,
+   300,
+   400,
+   500,
+   600
+  ],
+  "aciklama": "Ticari boru çapları (mm). Boyutlandırma bu listede bir üst çapa çıkar.",
+  "tahmin": false
+ },
+ {
+  "ad": "HIGHWAY_DIAMETER_MM",
+  "bolum": "Borular",
+  "deger": {
+   "trunk": 300,
+   "primary": 300,
+   "secondary": 200,
+   "tertiary": 150
+  },
+  "aciklama": "Yol sınıfına göre başlangıç çapı. İstanbul kesintilerinin çoğu 100 mm hatlarda.",
+  "tahmin": false
+ },
+ {
+  "ad": "DEFAULT_DIAMETER_MM",
+  "bolum": "Borular",
+  "deger": 100,
+  "aciklama": "",
+  "tahmin": false
+ },
+ {
+  "ad": "EXCLUDED_HIGHWAYS",
+  "bolum": "Borular",
+  "deger": "{'trunk_link', 'motorway_link', 'motorway'}",
+  "aciklama": "Bu yolların altından dağıtım borusu geçtiğini varsaymıyoruz.",
+  "tahmin": false
+ },
+ {
+  "ad": "HIGHWAY_PRIORITY",
+  "bolum": "Borular",
+  "deger": [
+   "trunk",
+   "primary",
+   "secondary",
+   "tertiary",
+   "unclassified",
+   "residential",
+   "living_street",
+   "service",
+   "road"
+  ],
+  "aciklama": "Liste halinde gelen highway etiketinde öncelik sırası",
+  "tahmin": false
+ },
+ {
+  "ad": "HAZEN_WILLIAMS_C",
+  "bolum": "Borular",
+  "deger": 130.0,
+  "aciklama": "",
+  "tahmin": false
+ },
+ {
+  "ad": "MAX_VELOCITY_MS",
+  "bolum": "Borular",
+  "deger": 1.5,
+  "aciklama": "Boyutlandırma ölçütleri (tepe saatte)",
+  "tahmin": false
+ },
+ {
+  "ad": "MAX_HEADLOSS_M_PER_KM",
+  "bolum": "Borular",
+  "deger": 7.0,
+  "aciklama": "",
+  "tahmin": false
+ },
+ {
+  "ad": "SIZING_ITERATIONS",
+  "bolum": "Borular",
+  "deger": 8,
+  "aciklama": "",
+  "tahmin": false
+ },
+ {
+  "ad": "NETWORK_STATES",
+  "bolum": "Borular",
+  "deger": {
+   "tasarim": {
+    "roughness": 130.0,
+    "max_velocity": 1.5,
+    "max_headloss": 7.0
+   },
+   "mevcut": {
+    "roughness": 100.0,
+    "max_velocity": 2.0,
+    "max_headloss": 15.0
+   }
+  },
+  "aciklama": "Şebeke durumu: \"tasarim\" yeni ve cömert boyutlu bir şebeke, \"mevcut\" yaşlanmış ve pürüzlenmiş borulu, tepe saatte daha çok yük kaybı yaşayan bir şebeke.",
+  "tahmin": false
+ },
+ {
+  "ad": "TARGET_CRITICAL_PRESSURE_M",
+  "bolum": "Basınç",
+  "deger": 22.0,
+  "aciklama": "Her DMA'nın girişi, kritik düğüm tepe saatte bu basıncı görecek şekilde ayarlanır.",
+  "tahmin": false
+ },
+ {
+  "ad": "MIN_SERVICE_PRESSURE_M",
+  "bolum": "Basınç",
+  "deger": 15.0,
+  "aciklama": "",
+  "tahmin": false
+ },
+ {
+  "ad": "NODES_PER_DMA",
+  "bolum": "DMA (izole ölçüm bölgesi)",
+  "deger": 400,
+  "aciklama": "",
+  "tahmin": false
+ },
+ {
+  "ad": "ELEV_WEIGHT",
+  "bolum": "DMA (izole ölçüm bölgesi)",
+  "deger": 30.0,
+  "aciklama": "Kümelemede 1 m kot farkı kaç metre yatay mesafeye denk sayılsın",
+  "tahmin": false
+ },
+ {
+  "ad": "MAX_DMA_ELEV_SPREAD_M",
+  "bolum": "DMA (izole ölçüm bölgesi)",
+  "deger": 35.0,
+  "aciklama": "Bir DMA içinde izin verilen en büyük kot farkı. Kritik düğüm ~22 m aldığında en alçak düğüm ~22 + 35 ≈ 57 m (5,7 bar) statik basınç görür.",
+  "tahmin": false
+ },
+ {
+  "ad": "PER_CAPITA_LPD",
+  "bolum": "Talep",
+  "deger": 150.0,
+  "aciklama": "kalibrasyon yoksa kişi başı günlük tüketim (L)",
+  "tahmin": false
+ },
+ {
+  "ad": "PERSONS_PER_FLAT",
+  "bolum": "Talep",
+  "deger": 3.0,
+  "aciklama": "",
+  "tahmin": false
+ },
+ {
+  "ad": "FLAT_GROSS_AREA_M2",
+  "bolum": "Talep",
+  "deger": 100.0,
+  "aciklama": "daire başına brüt kat alanı",
+  "tahmin": false
+ },
+ {
+  "ad": "NET_TO_GROSS",
+  "bolum": "Talep",
+  "deger": 0.85,
+  "aciklama": "",
+  "tahmin": false
+ },
+ {
+  "ad": "MIN_FOOTPRINT_M2",
+  "bolum": "Talep",
+  "deger": 30.0,
+  "aciklama": "",
+  "tahmin": false
+ },
+ {
+  "ad": "FLOOR_HEIGHT_M",
+  "bolum": "Talep",
+  "deger": 3.0,
+  "aciklama": "",
+  "tahmin": false
+ },
+ {
+  "ad": "RESIDENTIAL_TYPES",
+  "bolum": "Talep",
+  "deger": "{'semidetached_house', 'terrace', 'residential', 'detached', 'bungalow', 'house', 'yes', 'dormitory', 'apartments'}",
+  "aciklama": "Konut sayılan bina etiketleri (İstanbul'da çoğu bina sadece building=yes)",
+  "tahmin": false
+ },
+ {
+  "ad": "NON_RESIDENTIAL_FACTOR",
+  "bolum": "Talep",
+  "deger": {
+   "commercial": 0.5,
+   "retail": 0.5,
+   "office": 0.5,
+   "hotel": 1.2,
+   "hospital": 1.5,
+   "school": 0.4,
+   "university": 0.4,
+   "kindergarten": 0.4,
+   "public": 0.4,
+   "civic": 0.4,
+   "government": 0.4,
+   "mosque": 0.1,
+   "religious": 0.1,
+   "church": 0.1,
+   "industrial": 0.2,
+   "warehouse": 0.1,
+   "train_station": 0.2,
+   "sports_hall": 0.3
+  },
+  "aciklama": "Konut dışı binalar için konut eşdeğeri talep katsayısı",
+  "tahmin": false
+ },
+ {
+  "ad": "ZERO_DEMAND_TYPES",
+  "bolum": "Talep",
+  "deger": "{'parking', 'ruins', 'hut', 'transformer_tower', 'garages', 'container', 'greenhouse', 'shelter', 'garage', 'service', 'shed', 'carport', 'kiosk', 'construction', 'toilets', 'roof'}",
+  "aciklama": "Talebi olmayan yapılar",
+  "tahmin": false
+ },
+ {
+  "ad": "FUNCTION_TAG_TYPES",
+  "bolum": "Talep",
+  "deger": {
+   "shop": "retail",
+   "office": "office",
+   "tourism": "hotel",
+   "healthcare": "hospital",
+   "leisure": "sports_hall"
+  },
+  "aciklama": "building=yes etiketli bir yapının üstünde işlev etiketi varsa konut sayılmaz; talep katsayısı bu türden gelir. (Bayrampaşa'da Forum İstanbul ve CarrefourSA shop=mall, IKEA shop=furniture, karakol amenity=police; bunlar konut sayılınca binlerce \"kişi\" çıkıyordu.) Sözlükte olmayan amenity değerleri \"public\" sayılır.",
+  "tahmin": false
+ },
+ {
+  "ad": "AMENITY_TYPES",
+  "bolum": "Talep",
+  "deger": {
+   "school": "school",
+   "college": "school",
+   "university": "university",
+   "kindergarten": "kindergarten",
+   "hospital": "hospital",
+   "clinic": "hospital",
+   "doctors": "hospital",
+   "place_of_worship": "religious",
+   "parking": "parking",
+   "bus_station": "parking",
+   "shelter": "shelter",
+   "fuel": "commercial",
+   "cafe": "commercial",
+   "restaurant": "commercial",
+   "car_wash": "commercial",
+   "marketplace": "commercial"
+  },
+  "aciklama": "",
+  "tahmin": false
+ },
+ {
+  "ad": "LARGE_FOOTPRINT_M2",
+  "bolum": "Talep",
+  "deger": 3000.0,
+  "aciklama": "İşlev etiketi olmayan building=yes yapılarda taban alanı bundan büyükse konut sayılmaz (AVM, fabrika, depo, otogar). Bayrampaşa'da building=yes yapıların %99'u 954 m²'den küçük; apartman blokları nadiren bu boyutta (tahmin).",
+  "tahmin": true
+ },
+ {
+  "ad": "DIURNAL_PATTERN",
+  "bolum": "Talep",
+  "deger": [
+   0.55,
+   0.45,
+   0.4,
+   0.38,
+   0.4,
+   0.55,
+   0.95,
+   1.45,
+   1.55,
+   1.35,
+   1.15,
+   1.1,
+   1.1,
+   1.05,
+   1.0,
+   1.0,
+   1.05,
+   1.15,
+   1.3,
+   1.45,
+   1.5,
+   1.4,
+   1.1,
+   0.8
+  ],
+  "aciklama": "Konut tüketimi için 24 saatlik çarpanlar (00:00 … 23:00). Ortalaması 1'e normalize edilir.",
+  "tahmin": false
+ },
+ {
+  "ad": "LEAK_SHARE",
+  "bolum": "Kaçak",
+  "deger": 0.12,
+  "aciklama": "Fiziksel kaçağın şebekeye verilen suya oranı (İstanbul toplam kayıp-kaçak %18,6; bir kısmı ticari kayıp).",
+  "tahmin": false
+ },
+ {
+  "ad": "LEAK_EXPONENT",
+  "bolum": "Kaçak",
+  "deger": 1.0,
+  "aciklama": "FAVAD N1 üssü: kaçak ∝ basınç^N1",
+  "tahmin": false
+ },
+ {
+  "ad": "TANK_SHARE_HIGH_RISE",
+  "bolum": "Bina depoları ve hidroforlar (M1)",
+  "deger": 0.85,
+  "aciklama": "Depo bulunma olasılığı: 5 ve üzeri katlı binaların çoğunda bodrum deposu + hidrofor var (anketle doğrulanacak) kat >= 5",
+  "tahmin": false
+ },
+ {
+  "ad": "TANK_SHARE_LOW_RISE",
+  "bolum": "Bina depoları ve hidroforlar (M1)",
+  "deger": 0.35,
+  "aciklama": "kat 1-4",
+  "tahmin": false
+ },
+ {
+  "ad": "TANK_DAYS",
+  "bolum": "Bina depoları ve hidroforlar (M1)",
+  "deger": 1.5,
+  "aciklama": "depo hacmi = günlük tüketim x bu katsayı",
+  "tahmin": false
+ },
+ {
+  "ad": "TANK_MIN_M3",
+  "bolum": "Bina depoları ve hidroforlar (M1)",
+  "deger": 1.0,
+  "aciklama": "",
+  "tahmin": false
+ },
+ {
+  "ad": "TANK_MAX_M3",
+  "bolum": "Bina depoları ve hidroforlar (M1)",
+  "deger": 60.0,
+  "aciklama": "",
+  "tahmin": false
+ },
+ {
+  "ad": "TANK_INLET_M3H",
+  "bolum": "Bina depoları ve hidroforlar (M1)",
+  "deger": 3.6,
+  "aciklama": "bina giriş bağlantısı kapasitesi (~1 L/s)",
+  "tahmin": false
+ },
+ {
+  "ad": "RESERVE_FRACTION",
+  "bolum": "Bina depoları ve hidroforlar (M1)",
+  "deger": 0.4,
+  "aciklama": "Orkestratörün asla altına inmediği doluluk: kesinti ve deprem için yedek",
+  "tahmin": false
+ },
+ {
+  "ad": "PARTICIPATION",
+  "bolum": "Bina depoları ve hidroforlar (M1)",
+  "deger": 1.0,
+  "aciklama": "Kitin takıldığı akıllı depoların payı (geri kalan şamandıralı vana gibi davranır)",
+  "tahmin": false
+ },
+ {
+  "ad": "BOOSTER_TOP_PRESSURE_M",
+  "bolum": "Bina depoları ve hidroforlar (M1)",
+  "deger": 10.0,
+  "aciklama": "Hidrofor: bodrumdaki depodan en üst kata basma",
+  "tahmin": false
+ },
+ {
+  "ad": "BOOSTER_EFFICIENCY",
+  "bolum": "Bina depoları ve hidroforlar (M1)",
+  "deger": 0.5,
+  "aciklama": "",
+  "tahmin": false
+ },
+ {
+  "ad": "UTILITY_PUMP_EFFICIENCY",
+  "bolum": "Enerji",
+  "deger": 0.7,
+  "aciklama": "İdarenin DMA girişine suyu basma verimi; su deniz seviyesinden giriş enerji kotuna basılıyor kabul edilir",
+  "tahmin": false
+ },
+ {
+  "ad": "TARIFF_TL_PER_KWH",
+  "bolum": "Enerji",
+  "deger": {
+   "gece": 2.7,
+   "gunduz": 4.3,
+   "puant": 6.5
+  },
+  "aciklama": "Üç zamanlı tarife (TL/kWh). Yaklaşık değerler: EPDK cetvelinden güncelleyin.",
+  "tahmin": false
+ },
+ {
+  "ad": "TARIFF_PERIOD",
+  "bolum": "Enerji",
+  "deger": "[\"gece\"] * 6 + [\"gunduz\"] * 11 + [\"puant\"] * 5 + [\"gece\"] * 2",
+  "aciklama": "Saat -> dilim: gündüz 06-17, puant 17-22, gece 22-06",
+  "tahmin": false
+ },
+ {
+  "ad": "PRICE_WEIGHT",
+  "bolum": "Orkestratör",
+  "deger": 0.3,
+  "aciklama": "Amaç = sum((Q/Qort)^2) + PRICE_WEIGHT * sum(fiyat_oranı * Q/Qort)",
+  "tahmin": false
+ },
+ {
+  "ad": "SUBZONE_ELEV_SPREAD_M",
+  "bolum": "Basınç pilotu (M2)",
+  "deger": 12.0,
+  "aciklama": "Kot farkı bundan büyük DMA'lar, basınç düşürücü vanalı alt bölgelere ayrılmak üzere önerilir",
+  "tahmin": false
+ },
+ {
+  "ad": "PILOT_MAX_PRVS",
+  "bolum": "Basınç pilotu (M2)",
+  "deger": 40,
+  "aciklama": "Pilotun önerdiği en fazla vana sayısı (en verimliden başlayarak)",
+  "tahmin": false
+ },
+ {
+  "ad": "WATER_VALUE_TL_M3",
+  "bolum": "Basınç pilotu (M2)",
+  "deger": 3.0,
+  "aciklama": "Kaçan 1 m³ suyun değeri: arıtma ve iletimin değişken maliyeti (~0,6 kWh/m³ × ~4 TL/kWh + kimyasal). Tahmin; İSKİ'den doğrulanmalı. Kıtlık değeri dahil değil. Dağıtımdaki basma enerjisi ayrıca simülasyondan gelir.",
+  "tahmin": true
+ },
+ {
+  "ad": "PILOT_MIN_NET_TL_D",
+  "bolum": "Basınç pilotu (M2)",
+  "deger": 0.0,
+  "aciklama": "Her aday vana DMA'nın alt modelinde tek tek simüle edilir; net kazancı (kaçak değeri − enerji maliyeti artışı) bu eşiğin altında kalan aday alınmaz (TL/gün).",
+  "tahmin": false
+ },
+ {
+  "ad": "OUTAGE_START_HOUR",
+  "bolum": "Kesinti günü (M2)",
+  "deger": 10,
+  "aciklama": "planlı çalışma 10:00'da başlar",
+  "tahmin": false
+ },
+ {
+  "ad": "OUTAGE_END_HOUR",
+  "bolum": "Kesinti günü (M2)",
+  "deger": 16,
+  "aciklama": "16:00'da su geri gelir",
+  "tahmin": false
+ },
+ {
+  "ad": "PREFILL_HOURS",
+  "bolum": "Kesinti günü (M2)",
+  "deger": 10,
+  "aciklama": "orkestratör kesintiden önceki bu kadar saatte (gece dahil) depoları doldurur",
+  "tahmin": false
+ },
+ {
+  "ad": "PDD_REQUIRED_PRESSURE_M",
+  "bolum": "Kesinti günü (M2)",
+  "deger": 15.0,
+  "aciklama": "Basınca bağlı talep: 15 m'de talebin tamamı, 0 m'de hiç su",
+  "tahmin": false
+ },
+ {
+  "ad": "PDD_MINIMUM_PRESSURE_M",
+  "bolum": "Kesinti günü (M2)",
+  "deger": 0.0,
+  "aciklama": "",
+  "tahmin": false
+ },
+ {
+  "ad": "LEAK_EVENT_LPS",
+  "bolum": "Sızıntı avı (M2b)",
+  "deger": 2.0,
+  "aciklama": "Yeni bir boru patlağının yeri binalardaki basınç sensörleriyle aranır. Ölçüm, gece en düşük debi saatinde yapılır; orkestratör ölçüm süresince akıllı depoların dolumunu durdurur (şebeke sessizleşir). aranan sızıntının debisi (L/s); İstanbul'daki 100 mm hat arızaları bu düzeyde başlar (tahmin)",
+  "tahmin": true
+ },
+ {
+  "ad": "LEAK_DETECT_HOUR",
+  "bolum": "Sızıntı avı (M2b)",
+  "deger": 3,
+  "aciklama": "ölçüm saati (gece en düşük debi)",
+  "tahmin": false
+ },
+ {
+  "ad": "LEAK_EVENTS",
+  "bolum": "Sızıntı avı (M2b)",
+  "deger": 6,
+  "aciklama": "rastgele sızıntı yeri sayısı (sonuçlar bunların ortalaması)",
+  "tahmin": false
+ },
+ {
+  "ad": "LEAK_DEMAND_NOISE",
+  "bolum": "Sızıntı avı (M2b)",
+  "deger": 0.1,
+  "aciklama": "gece talebinin düğüm başına rastgele sapması (standart sapma, oran)",
+  "tahmin": false
+ },
+ {
+  "ad": "LEAK_SENSOR_NOISE_M",
+  "bolum": "Sızıntı avı (M2b)",
+  "deger": 0.05,
+  "aciklama": "basınç sensörünün 15 dk ortalamasındaki rastgele hata (m). %0,25 sınıfı 10 bar sensörün",
+  "tahmin": false
+ },
+ {
+  "ad": "LEAK_CONTROL_NOISE",
+  "bolum": "Sızıntı avı (M2b)",
+  "deger": 0.02,
+  "aciklama": "sabit sapması kendi geçmişiyle karşılaştırınca düşer; kalan gürültü birkaç cm (tahmin) kontrollü depo dolumunun bilinmeyen kısmı (seviye sensörü hatası, oran)",
+  "tahmin": true
+ },
+ {
+  "ad": "LEAK_EXCITE_STEPS",
+  "bolum": "Sızıntı avı (M2b)",
+  "deger": [
+   1.0,
+   0.7,
+   0.5,
+   0.35,
+   0.2,
+   0.1,
+   0.0
+  ],
+  "aciklama": "Kontrollü yükleme: ölçüm sırasında akıllı depolar giriş kapasitesinin bu oranlarıyla doldurulur; en düşük basıncı hizmet sınırının üstünde tutan en büyüğü seçilir. Bilinen yük, sızıntının basınç izini büyütür.",
+  "tahmin": false
+ },
+ {
+  "ad": "LEAK_EXCITE_MINUTES",
+  "bolum": "Sızıntı avı (M2b)",
+  "deger": 15,
+  "aciklama": "yüklemenin süresi; depolarda bu kadar dolum yeri olmalı",
+  "tahmin": false
+ },
+ {
+  "ad": "LEAK_NOISE_RUNS",
+  "bolum": "Sızıntı avı (M2b)",
+  "deger": 8,
+  "aciklama": "gürültü düzeyini ölçmek için sızıntısız deneme sayısı",
+  "tahmin": false
+ },
+ {
+  "ad": "LEAK_SPARSE_SENSORS",
+  "bolum": "Sızıntı avı (M2b)",
+  "deger": 5,
+  "aciklama": "geleneksel yaklaşım: DMA başına birkaç basınç kaydedici",
+  "tahmin": false
+ },
+ {
+  "ad": "LEAK_CONFIDENCE",
+  "bolum": "Sızıntı avı (M2b)",
+  "deger": 0.9,
+  "aciklama": "arama alanı = olasılığın bu kadarını kapsayan en küçük düğüm kümesi",
+  "tahmin": false
+ },
+ {
+  "ad": "QUAKE_HOUR",
+  "bolum": "Deprem günü (M2b)",
+  "deger": 3,
+  "aciklama": "Senaryo: İBB 2019 deprem kayıp tahmini, 7,5 Mw gece depremi. Mahalle başına içme suyu borusu hasarı (data/ref/mahalle_deprem_2019.csv) ilçedeki borulara boru uzunluğuyla orantılı, sabit tohumla dağıtılır. sarsıntı saati (gece senaryosu; 17 Ağustos 1999 depremi 03:02'de oldu)",
+  "tahmin": true
+ },
+ {
+  "ad": "QUAKE_BREAK_SHARE",
+  "bolum": "Deprem günü (M2b)",
+  "deger": 0.2,
+  "aciklama": "HAZUS (FEMA) su şebekesi modeli: yer sarsıntısının yol açtığı boru hasarında kırık payı %20, sızıntı payı %80. Kırık sayısı hasar sayısı × bu oran, yuvarlanarak; hangi noktaların kırık olduğu rastgele seçilir.",
+  "tahmin": false
+ },
+ {
+  "ad": "QUAKE_LEAK_AREA_FRACTION",
+  "bolum": "Deprem günü (M2b)",
+  "deger": 0.05,
+  "aciklama": "Kırık, borunun tam kesitinden atmosfere açılan bir uç; sızıntı, kesitin bu kadarı alanında bir delik (tahmin).",
+  "tahmin": true
+ },
+ {
+  "ad": "QUAKE_ORIFICE_CD",
+  "bolum": "Deprem günü (M2b)",
+  "deger": 0.6,
+  "aciklama": "Açıklıktan çıkış: Q = Cd · A · √(2gH). Modelde 1 m'lik, çek valfli kısa bir boru ve K = 1/Cd² yerel kaybıyla kurulur (su şebekeye geri giremez).",
+  "tahmin": false
+ },
+ {
+  "ad": "QUAKE_SUSPECT_PRESSURE_M",
+  "bolum": "Deprem günü (M2b)",
+  "deger": 14.0,
+  "aciklama": "Şebeke suyu şüpheli: hasar noktası olan DMA'da (kırılma anındaki basınç dalgası kırık ve çatlaklardan kirli suyu boruya çekebilir; aynı sokaktaki atık su boruları da kırılır) ya da basıncı bu değerin altına inen DMA'da, o saatten itibaren. Su test edilene kadar içilemez kabul edilir. Eşik, ABD'de birçok eyaletin kaynatma uyarısı için kullandığı 20 psi (≈14 m). Orkestratör hasarlı DMA'yı sayaçtaki ani debi artışından tanır (en küçük sızıntı bile birkaç L/s); şebekenin geri kalanı için kaynatma uyarısı varsayılmaz (iyimser; kaynatma uyarısı bütün ilçeye verilirse şamandıralı depoların hepsi risk altına girer).",
+  "tahmin": false
+ },
+ {
+  "ad": "QUAKE_USE_LPCD",
+  "bolum": "Deprem günü (M2b)",
+  "deger": 15.0,
+  "aciklama": "Depremden sonra binada kullanılan su: insanlar evden çıkar, elektrik çoğu yerde kesilir; tüketim temel ihtiyaca iner. Sphere el kitabının asgarisi (içme, yemek, temel hijyen) 15 L/kişi/gün. Bütün binalar ve iki senaryo için aynıdır (tahmin). Konut dışı binalar (dükkân, okul) depremden sonra su çekmez.",
+  "tahmin": true
+ },
+ {
+  "ad": "QUAKE_DRINK_LPCD",
+  "bolum": "Deprem günü (M2b)",
+  "deger": 3.0,
+  "aciklama": "Temiz su stoku kişi-gün olarak bu içme suyu ihtiyacıyla ölçülür (Sphere: hayatta kalma için 2,5–3 L/kişi/gün).",
+  "tahmin": false
+ },
+ {
+  "ad": "QUAKE_REOPEN_AFTER_H",
+  "bolum": "Deprem günü (M2b)",
+  "deger": 1,
+  "aciklama": "Akıllı kit: ivmeölçer sarsıntıyı algılayınca depo girişini kapatır (bütün akıllı depolar). Orkestratör bu kadar saat sonra şebeke suyu şüpheli olmayan DMA'larda girişleri açar ve depoları tamamlar (dolum, kesinti günündeki gibi basıncı 15 m'nin altına indirmeyecek kadar). Şüpheli DMA'da depo gün boyu mühürlü kalır; mühürlü bir depo boşalmak üzereyse kit girişi açar (bina susuz kalmasın), o depo şüpheli su aldığı için kirlenme riskine girer.",
+  "tahmin": false
+ },
+ {
+  "ad": "QUAKE_SUSPECT_SCOPE",
+  "bolum": "Deprem günü (M2b)",
+  "deger": "dma",
+  "aciklama": "Duyarlılık ayarları (scripts/deprem_duyarlilik.py). Şüpheli alanın kapsamı: \"dma\" (yukarıdaki kural) ya da \"ilce\" (kaynatma uyarısı bütün ilçeye verilir). Arz tarafı modelde yok; elektrik ya da terfi kesintisinin etkisini görmek için sarsıntıdan sonra bütün DMA giriş kotları bu kadar düşürülebilir (m).",
+  "tahmin": false
+ },
+ {
+  "ad": "QUAKE_HEAD_DROP_M",
+  "bolum": "Deprem günü (M2b)",
+  "deger": 0.0,
+  "aciklama": "",
+  "tahmin": false
+ },
+ {
+  "ad": "SOLAR_PRICE_DATE",
+  "bolum": "Güneşle dolum (21 Kas)",
+  "deger": "26.10.2025",
+  "aciklama": "Orkestratör bugünkü üç zamanlı tarife yerine elektrik piyasasının saatlik fiyatına bakar. Profil gerçek bir gün: EPİAŞ Gün Öncesi Piyasası, 26.10.2025, PTF (TL/MWh). Öğlen güneş üretimi bolken fiyat sıfıra yaklaşıyor.",
+  "tahmin": false
+ },
+ {
+  "ad": "SOLAR_PRICE_TL_MWH",
+  "bolum": "Güneşle dolum (21 Kas)",
+  "deger": [
+   3350.0,
+   3250.01,
+   3200.01,
+   3334.43,
+   3349.7,
+   3155.0,
+   3391.32,
+   2936.0,
+   1606.97,
+   850.0,
+   128.28,
+   10.01,
+   1.0,
+   1.01,
+   80.0,
+   395.1,
+   3233.07,
+   3400.0,
+   3400.0,
+   3400.0,
+   3400.0,
+   3400.0,
+   2807.77,
+   1606.98
+  ],
+  "aciklama": "",
+  "tahmin": false
+ },
+ {
+  "ad": "SOLAR_PRICE_WEIGHT",
+  "bolum": "Güneşle dolum (21 Kas)",
+  "deger": 1.0,
+  "aciklama": "Fiyatın düzleştirmeye göre ağırlığı (orkestratörün PRICE_WEIGHT'i yerine). 1,0 dolumu güneş saatlerine toplar ama tepe debisini düşürmez; 0,3 tepeyi de düşürür, maliyet daha az iner (scripts/gunes_dolum.py).",
+  "tahmin": false
+ },
+ {
+  "ad": "SOLAR_HOURS",
+  "bolum": "Güneşle dolum (21 Kas)",
+  "deger": [
+   9,
+   16
+  ],
+  "aciklama": "güneş saatleri sayılan aralık, raporlama için",
+  "tahmin": false
+ },
+ {
+  "ad": "TURBINE_EFFICIENCY",
+  "bolum": "Basınçtan enerji (21 Kas)",
+  "deger": 0.4,
+  "aciklama": "Depo girişinde şebeke basıncı vanada yok olur; girişe konan mikro türbin bunun bir kısmını elektriğe çevirir. Küçük debide (bina başına birkaç L/dk) türbin verimi düşüktür (tahmin; üretici verisiyle doğrulanmalı).",
+  "tahmin": true
+ },
+ {
+  "ad": "TURBINE_RESIDUAL_M",
+  "bolum": "Basınçtan enerji (21 Kas)",
+  "deger": 3.0,
+  "aciklama": "türbinden sonra depoya dolum için bırakılan basınç (m)",
+  "tahmin": false
+ },
+ {
+  "ad": "KIT_POWER_W",
+  "bolum": "Basınçtan enerji (21 Kas)",
+  "deger": 3.0,
+  "aciklama": "Kitin ortalama elektrik ihtiyacı: denetleyici uykuda, LTE-M 15 dakikada bir, sensörler ve vana (tahmin)",
+  "tahmin": true
+ },
+ {
+  "ad": "RAIN_MONTHLY_MM",
+  "bolum": "Yağmur deposu ve sel tamponu (21 Kas)",
+  "deger": [
+   88.8,
+   70.7,
+   62.3,
+   47.8,
+   32.9,
+   27.6,
+   22.1,
+   23.9,
+   39.7,
+   66.3,
+   78.1,
+   99.2
+  ],
+  "aciklama": "İstanbul aylık yağış ortalamaları, mm (MGM resmi iklim istatistikleri, 1950–2025; toplam ~659 mm)",
+  "tahmin": false
+ },
+ {
+  "ad": "RAIN_RUNOFF_COEF",
+  "bolum": "Yağmur deposu ve sel tamponu (21 Kas)",
+  "deger": 0.8,
+  "aciklama": "çatıdan depoya ulaşan pay (buharlaşma, ilk yıkama, taşma; tahmin)",
+  "tahmin": true
+ },
+ {
+  "ad": "RAIN_TANK_SHARE",
+  "bolum": "Yağmur deposu ve sel tamponu (21 Kas)",
+  "deger": 0.06,
+  "aciklama": "Depo hacmi = yıllık toplanabilir suyun bu oranı (Planlı Alanlar İmar Yönetmeliği, TS EN 16941-1 yöntemi: en az %6). Senaryo: her konut binasında yağmur deposu var (bugün yalnız 2.000 m² üstü parsellerdeki yeni binalarda zorunlu).",
+  "tahmin": false
+ },
+ {
+  "ad": "RAIN_PASSIVE_START",
+  "bolum": "Yağmur deposu ve sel tamponu (21 Kas)",
+  "deger": 0.9,
+  "aciklama": "Sağanaktan önce klasik deponun doluluğu: aynı hafta yağışlıysa depo büyük ölçüde doludur (tahmin)",
+  "tahmin": true
+ },
+ {
+  "ad": "RAIN_EVENTS_MM",
+  "bolum": "Yağmur deposu ve sel tamponu (21 Kas)",
+  "deger": [
+   50.0,
+   100.0,
+   203.9
+  ],
+  "aciklama": "Denenen sağanaklar (mm/gün). 203,9 mm: 13–14 Ekim 2026'da Bayrampaşa'nın komşusu Eyüpsultan'da (İBB AKOM)",
+  "tahmin": false
+ },
+ {
+  "ad": "RAIN_NONPOTABLE_SHARE",
+  "bolum": "Yağmur deposu ve sel tamponu (21 Kas)",
+  "deger": 0.25,
+  "aciklama": "Yağmur suyunun kullanılabildiği içme dışı tüketim payı. Konutta klozet rezervuarı günlük tüketimin %25'i (Karahan 2011, aktaran Kutlu vd., dergipark 645285). Yönetmelik yağmur suyunu tuvalet ve bahçede kullandırıyor.",
+  "tahmin": false
+ },
+ {
+  "ad": "GRAY_SOURCE_SHARE",
+  "bolum": "Gri su geri kazanımı (2 Ara)",
+  "deger": 0.4,
+  "aciklama": "Konutta günlük su kullanımı: duş-banyo %40, klozet %25, çamaşır %13, mutfak %12, temizlik %5, bahçe %5 (Karahan 2011, aktaran Kutlu vd., dergipark 645285). Gri su kaynağı yalnız duş-banyo (en az kirli kısım); çamaşır suyu dahil edilmedi (ihtiyatlı).",
+  "tahmin": false
+ },
+ {
+  "ad": "GRAY_TOILET_SHARE",
+  "bolum": "Gri su geri kazanımı (2 Ara)",
+  "deger": 0.25,
+  "aciklama": "Arıtılan gri su yalnızca tuvalet rezervuarında kullanılabilir (Planlı Alanlar İmar Yönetmeliği, RG 11.03.2025, 32838, md. 57/A). Bugün zorunluluk yalnız 200 yatak üstü otel, 10.000 m² üstü AVM, 30.000 m² üstü kamu binasında.",
+  "tahmin": false
+ },
+ {
+  "ad": "GRAY_TREAT_YIELD",
+  "bolum": "Gri su geri kazanımı (2 Ara)",
+  "deger": 0.9,
+  "aciklama": "Arıtmadan (filtre, dezenfeksiyon, ters yıkama) sonra kullanılabilen pay (tahmin)",
+  "tahmin": true
+ },
+ {
+  "ad": "HOURS",
+  "bolum": "Simülasyon",
+  "deger": 24,
+  "aciklama": "",
+  "tahmin": false
+ }
+]

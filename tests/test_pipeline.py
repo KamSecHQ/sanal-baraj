@@ -217,6 +217,16 @@ def test_rain_tanks_buffer_storms_when_emptied_first(synthetic):
     assert 0 < r["used_share_of_consumption"] < r["nonpotable_share"] + 1e-9
 
 
+def test_greywater_covers_toilets_only(synthetic):
+    _, _, cmp = synthetic
+    g = cmp.extra["gray"]
+    # Gri su yalnız tuvalette kullanılır: tasarruf ne arzı ne tuvalet ihtiyacını aşar
+    assert 0 < g["alone_m3_d"] <= min(g["gray_supply_m3_d"], g["toilet_m3_d"]) + 1e-9
+    # Yağmurla birlikte toplam tasarruf yine tuvalet ihtiyacıyla sınırlı, gri su tek başınakinden az ya da eşit
+    assert g["with_rain_gray_m3_y"] <= g["alone_m3_d"] * 365 + 1e-6
+    assert g["with_rain_share"] <= g["toilet_share"] + 1e-9
+
+
 def test_energy_inlet_budget(synthetic):
     _, _, cmp = synthetic
     e = cmp.energy

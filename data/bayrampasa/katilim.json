@@ -1,0 +1,206 @@
+[
+ {
+  "participation": 0.0,
+  "peak_off_m3h": 2612.4119005203247,
+  "peak_on_m3h": 2612.4134016036987,
+  "peak_pct": 5.745967448511635e-05,
+  "puant_on": 0.2723106503418804,
+  "pump_tl_on": 97465.95527076721,
+  "pump_tl_off": 97465.88961513044,
+  "smart_tanks": 0,
+  "outage": {
+   "off": {
+    "min_pressure_after": 5.385270595550537,
+    "unserved_after_ph": 1053.290875462232,
+    "refill_peak_m3h": 1144.333251953125
+   },
+   "on": {
+    "min_pressure_after": 5.385261058807373,
+    "unserved_after_ph": 1053.2928081672571,
+    "refill_peak_m3h": 1144.3331298828125
+   }
+  },
+  "quake": {
+   "off": {
+    "clean_m3_end": 18499.28468267085,
+    "risk_persons": 111648.0,
+    "no_clean_end": 163887.0
+   },
+   "on": {
+    "clean_m3_end": 18499.28468267085,
+    "risk_persons": 111648.0,
+    "no_clean_end": 163887.0
+   }
+  }
+ },
+ {
+  "participation": 0.1,
+  "peak_off_m3h": 2612.4134016036987,
+  "peak_on_m3h": 2453.2496099472046,
+  "peak_pct": -6.092595894615583,
+  "puant_on": 0.2559469148721247,
+  "pump_tl_on": 95045.56033593416,
+  "pump_tl_off": 97465.95581490993,
+  "smart_tanks": 1024,
+  "outage": {
+   "off": {
+    "min_pressure_after": 5.385270595550537,
+    "unserved_after_ph": 1053.2919633080392,
+    "refill_peak_m3h": 1144.333251953125
+   },
+   "on": {
+    "min_pressure_after": 7.622464179992676,
+    "unserved_after_ph": 537.8280586213916,
+    "refill_peak_m3h": 1058.114990234375
+   }
+  },
+  "quake": {
+   "off": {
+    "clean_m3_end": 18499.28468267085,
+    "risk_persons": 111648.0,
+    "no_clean_end": 163887.0
+   },
+   "on": {
+    "clean_m3_end": 19717.82592076065,
+    "risk_persons": 99597.0,
+    "no_clean_end": 151836.0
+   }
+  }
+ },
+ {
+  "participation": 0.3,
+  "peak_off_m3h": 2612.4134016036987,
+  "peak_on_m3h": 2137.84912109375,
+  "peak_pct": -18.165742076603376,
+  "puant_on": 0.22353037295363812,
+  "pump_tl_on": 91137.97744147778,
+  "pump_tl_off": 97465.95453557967,
+  "smart_tanks": 3066,
+  "outage": {
+   "off": {
+    "min_pressure_after": 5.385270595550537,
+    "unserved_after_ph": 1053.2919633080392,
+    "refill_peak_m3h": 1144.333251953125
+   },
+   "on": {
+    "min_pressure_after": 12.334715843200684,
+    "unserved_after_ph": 56.91032995172477,
+    "refill_peak_m3h": 894.8178100585938
+   }
+  },
+  "quake": {
+   "off": {
+    "clean_m3_end": 18499.28468267085,
+    "risk_persons": 111648.0,
+    "no_clean_end": 163887.0
+   },
+   "on": {
+    "clean_m3_end": 22051.017580187538,
+    "risk_persons": 77352.0,
+    "no_clean_end": 129591.0
+   }
+  }
+ },
+ {
+  "participation": 0.5,
+  "peak_off_m3h": 2612.4126749038696,
+  "peak_on_m3h": 1851.7247409820557,
+  "peak_pct": -29.118214791612328,
+  "puant_on": 0.19772075141451345,
+  "pump_tl_on": 89097.07040812969,
+  "pump_tl_off": 97465.9241523266,
+  "smart_tanks": 5106,
+  "outage": {
+   "off": {
+    "min_pressure_after": 5.385270595550537,
+    "unserved_after_ph": 1053.2911520409625,
+    "refill_peak_m3h": 1144.333251953125
+   },
+   "on": {
+    "min_pressure_after": 15.41363525390625,
+    "unserved_after_ph": 0.0,
+    "refill_peak_m3h": 782.1121215820312
+   }
+  },
+  "quake": {
+   "off": {
+    "clean_m3_end": 18499.28468267085,
+    "risk_persons": 111648.0,
+    "no_clean_end": 163887.0
+   },
+   "on": {
+    "clean_m3_end": 24305.335476648484,
+    "risk_persons": 54741.0,
+    "no_clean_end": 106980.0
+   }
+  }
+ },
+ {
+  "participation": 0.7,
+  "peak_off_m3h": 2612.411389350891,
+  "peak_on_m3h": 1867.086992263794,
+  "peak_pct": -28.53013120848048,
+  "puant_on": 0.1924400098831798,
+  "pump_tl_on": 88748.91787707806,
+  "pump_tl_off": 97465.86871550084,
+  "smart_tanks": 7149,
+  "outage": {
+   "off": {
+    "min_pressure_after": 5.385261058807373,
+    "unserved_after_ph": 1053.2928081672571,
+    "refill_peak_m3h": 1144.3331298828125
+   },
+   "on": {
+    "min_pressure_after": 15.595038414001465,
+    "unserved_after_ph": 0.0,
+    "refill_peak_m3h": 777.6275634765625
+   }
+  },
+  "quake": {
+   "off": {
+    "clean_m3_end": 18499.28468267085,
+    "risk_persons": 111648.0,
+    "no_clean_end": 163887.0
+   },
+   "on": {
+    "clean_m3_end": 26357.63107999857,
+    "risk_persons": 34389.0,
+    "no_clean_end": 86628.0
+   }
+  }
+ },
+ {
+  "participation": 1.0,
+  "peak_off_m3h": 2612.4114351272583,
+  "peak_on_m3h": 1869.381332397461,
+  "peak_pct": -28.442307851619177,
+  "puant_on": 0.19160649192227108,
+  "pump_tl_on": 88692.62528076171,
+  "pump_tl_off": 97465.86894420386,
+  "smart_tanks": 10339,
+  "outage": {
+   "off": {
+    "min_pressure_after": 5.385270595550537,
+    "unserved_after_ph": 1053.2919633080392,
+    "refill_peak_m3h": 1144.333251953125
+   },
+   "on": {
+    "min_pressure_after": 18.195716857910156,
+    "unserved_after_ph": 0.0,
+    "refill_peak_m3h": 667.79638671875
+   }
+  },
+  "quake": {
+   "off": {
+    "clean_m3_end": 18499.28468267085,
+    "risk_persons": 111648.0,
+    "no_clean_end": 163887.0
+   },
+   "on": {
+    "clean_m3_end": 29816.090453631656,
+    "risk_persons": 0.0,
+    "no_clean_end": 52239.0
+   }
+  }
+ }
+]

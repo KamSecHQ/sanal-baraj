@@ -1,0 +1,90 @@
+{
+ "films": {
+  "ikiz": [
+   "Her şey gerçek verilerle başlıyor. Copernicus uydu ölçümünden Bayrampaşa'nın arazisi: kotlar 17 ile 146 metre arasında.",
+   "OpenStreetMap'ten 17.358 bina, gerçek taban alanı ve kat sayısıyla yerine oturuyor.",
+   "Yolların altına 237,1 kilometre boru şebekesi kuruluyor: 23 ölçüm bölgesi, EPANET hidrolik modeli.",
+   "Bodrumlarda 10.247 su deposu, toplam 37.726 metreküp. Bu, Bayrampaşa'nın sanal barajı.",
+   "Model her saat her borunun debisini, her düğümün basıncını ve her deponun doluluğunu hesaplıyor: 304.314 kişinin suyu.",
+   "Bir gün, kırk saniyede: gece depolar doluyor, sabah tepesi geliyor, akşam şehir yeniden su çekiyor. Işık sütunları her bölgenin o saatteki su girişi.",
+   "Veriler gerçek kaynaklardan: İBB tüketim ve deprem senaryosu, MGM yağış, EPİAŞ elektrik fiyatı, OpenStreetMap ve Copernicus. Ekrandaki her rakamın kaynağı açıkça yazıyor.",
+   "Ve her binanın içi: bu bina 8 katlı, 567 kişi yaşıyor; deposu 60 metreküp."
+  ],
+  "dolum": [
+   "Bugün sabah sekizde herkes aynı anda su açıyor. Şebekeye giren su saatte 2.612 metreküp ile tepe yapıyor.",
+   "Solda bugün, sağda Sanal Baraj. Akıllı kit depoları gece, şebeke boşken dolduruyor.",
+   "Bina 1863: deposu gece yüzde 92 seviyesine doluyor, sabah tepesinde yüzde 48 seviyesine iniyor. Su şebekeden değil depodan geliyor.",
+   "Herkesin takması gerekmiyor: binaların yarısı taktığında tepe yüzde 29,1 azalıyor.",
+   "Sonuç: sabah tepesi yüzde 28,4 düşüyor, pompa faturası günde 8.773 lira azalıyor."
+  ],
+  "gunes": [
+   "Elektrik fiyatı gün içinde 3.400 ile 1 TL/MWh arasında değişiyor; öğlen güneş bolken neredeyse bedava.",
+   "Solda tarifeye göre, sağda piyasa fiyatına göre dolum. Sağdaki depolar öğlen doluyor.",
+   "Bu binanın deposu güneş saatlerinde yüzde 93 seviyesine çıkıyor; akşam puantında şebekeden su çekmiyor.",
+   "Pompa enerjisinin güneş saatlerindeki payı yüzde 31,7 yerine yüzde 42,3; piyasa maliyeti yüzde 15,8 düşüyor."
+  ],
+  "enerji": [
+   "Şamandıralı vana fazla basıncı ısıya çevirip atıyor: bina girişlerinde günde 2.506 kilovatsaat.",
+   "Akıllı kitin girişindeki mini türbin bu basınçla dönüyor. Bu binada ortalama 127,6 watt.",
+   "Şebeke basıncının yettiği alt katlar hidrofora hiç uğramadan doğrudan beslenebiliyor; bu ilçede hidroforun günde 3.904 kilovatsaatlik işini azaltıyor.",
+   "İlçede günde 917 kilovatsaat geri kazanılıyor; kitlerin yüzde 31 kadarı kendi elektriğini üretiyor."
+  ],
+  "basinc": [
+   "Gece tüketim düşünce şebeke basıncı gereksiz yükseliyor; kaçak bu basınçla büyüyor: günde 5.110 metreküp.",
+   "84 aday vana tek tek simüle edildi; net kazancı olan en verimli 40 vana seçildi.",
+   "Bu vana basıncı düşürüyor; kaçak yalnız burada günde yaklaşık 43,8 metreküp azalıyor.",
+   "İlçede kaçak günde 637 metreküp azalıyor; ortalama basınç 35,4 metreden 30,7 metreye iniyor."
+  ],
+  "sizinti": [
+   "Yalnız bölge debimetresiyle bir sızıntı bulunabilir ama yeri bilinmez: ekip 27,1 kilometre boruyu taramak zorunda.",
+   "Depolar birkaç dakika şebekeyi uyarıyor; bina girişlerindeki 235 basınç sensörü küçük düşüşü yakalıyor.",
+   "Yapay zekâ olasılıkları hesaplıyor: taranacak boru 6,4 kilometreye iniyor, en olası noktanın hatası ortalama 208 metre."
+  ],
+  "kesinti": [
+   "DMA-03 bölgesinde 48.735 kişi için planlı kesinti. Orkestratör depoları önceden dolduruyor.",
+   "Kesintide şebeke boş; depolu binalar suyunu deposundan alıyor. Deposuz 15.129 kişi ise susuz kalıyor.",
+   "Orkestratör dolumu sıraya koyuyor: her bina sırası gelince doluyor, şebeke çökmüyor. Dolum hücumu saatte 1.140 yerine 669 metreküp.",
+   "Asıl sorun su dönünce başlıyor: bütün depolar aynı anda doldurmaya çalışınca basınç 5,2 metreye düşüyor. Orkestratörle 18,1 metrede kalıyor."
+  ],
+  "deprem": [
+   "Gece üçte deprem. İBB senaryosuna göre 8 boru hasarı; kırıklardan şebekeye kirli su giriyor.",
+   "Bugün şamandıralı depo basınç düşünce kirli suyu da içeri alıyor; depodaki temiz su kirleniyor.",
+   "Akıllı kit basınç düşüşünü görüyor ve depoyu mühürlüyor. Temiz su binada kalıyor.",
+   "Her yeni bina koruma demek: katılım arttıkça deposuna kirli su girebilecek kişi sayısı 111.648 kişiden sıfıra iniyor. Yarı katılımda 54.741 kişi.",
+   "Gün sonunda binalarda 28.870 metreküp temiz su kalıyor; bugün 15.212. Bu, bütün ilçeye 31,6 günlük içme suyu."
+  ],
+  "yagmur": [
+   "Bayrampaşa'nın konut çatıları 2,43 milyon metrekare. Yılda 659 milimetre yağış düşüyor.",
+   "Hava tahmini sağanağı haber veriyor; akıllı yağmur deposu önceden boşalıyor. Sağanakta çatıdan gelen suyu tutuyor.",
+   "203,9 milimetrelik sağanakta akıllı depolar 76.992 metreküp suyu kanalizasyondan uzak tutuyor; klasik depolar yalnız 7.699. Yıl boyunca 1,24 milyon metreküp yağmur suyu kullanılıyor."
+  ],
+  "gri": [
+   "Evde kullanılan suyun yüzde 40 kadarı duş ve banyodan, yüzde 25 kadarı tuvaletten geçiyor.",
+   "Duştan gelen az kirli su bodrumda filtre ve ultraviyole ile arıtılıyor, tuvalet rezervuarına geri gidiyor.",
+   "Bayrampaşa'da günde 8.542 metreküp içme suyu tuvalete gitmiyor. Yönetmelik bugün bunu yalnız büyük binalarda istiyor; Sanal Baraj konutlara taşıyor."
+  ],
+  "bilanco": [
+   "Bayrampaşa günde 37.470 metreküp su tüketiyor; şebekeye verilen suyun 5.110 metreküp kadarı yolda kaçıyor.",
+   "Birinci kalem: basınç pilotu kaçağı günde 637 metreküp azaltıyor.",
+   "İkinci kalem: yağmur suyu, yıl ortalamasında günde 3.407 metreküp.",
+   "Üçüncü kalem: gri su, yağmurdan kalan tuvalet ihtiyacıyla günde 5.135 metreküp.",
+   "Hepsi bir binada: akıllı kit, yağmur deposu ve gri su ünitesi.",
+   "Toplam günde 9.179 metreküp, yılda 3,35 milyon metreküp: 81.735 kişinin her günkü suyu. Yeni bir baraj kurmadan: Sanal Baraj."
+  ]
+ },
+ "tur": [
+  "Bayrampaşa günde 37.470 m³ su tüketiyor. Şebekeye verilen suyun 5.110 m³ kadarı yolda kaçıyor.",
+  "Bugün sabah sekizde 10.247 bina deposu aynı anda şebekeden su çekiyor. Tepe yükü saatte 2.612 m³.",
+  "Sanal Baraj bu depoları tek bir rezervuar gibi yönetiyor. Depolar gece doluyor, sabah tepesi yüzde 28,4 düşüyor.",
+  "Herkesin kiti takması gerekmiyor. Binaların yarısı taktığında tepe yükündeki azalma yüzde 29,1 oluyor.",
+  "Öğlen güneş bolken elektrik fiyatı 1 TL/MWh seviyesine iniyor. Depolar bu saatlerde doluyor, pompa faturası yüzde 15,8 azalıyor.",
+  "Gece basıncı gereksiz yüksek kalan bölgelere 40 basınç düşürücü vana. Kaçak günde 637 m³ azalıyor.",
+  "Gece üçte bina girişlerindeki 235 sensör yeni bir sızıntıyı yakalıyor. Ekibin tarayacağı boru 6,4 km kalıyor.",
+  "DMA-03 bölgesinde planlı kesinti. Depolu binalar susuz kalmıyor; su dönünce en düşük basınç 18,1 m, bugün ise 5,2 m.",
+  "Gece üçte deprem. Kırık borulardan kirli su giriyor; akıllı kit depoları mühürlüyor. Gün sonunda binalarda 28.870 m³ temiz su kalıyor.",
+  "203,9 mm sağanakta akıllı yağmur depoları önceden boşalıp 76.992 m³ suyu tutuyor; klasik depolar yalnız 7.699 m³.",
+  "Duş suyu arıtılıp tuvalete gidiyor. Bayrampaşa'da günde 8.542 m³ içme suyu tuvalete gitmiyor.",
+  "Şebekede boşa giden basınç enerjiye dönüşüyor: bina girişlerindeki mini türbinler günde 917 kWh üretiyor.",
+  "Toplamda günde 9.179 m³, yılda 3,35 milyon m³ içme suyu şebekeden çekilmiyor. Yeni bir baraj kurmadan: Sanal Baraj."
+ ]
+}
