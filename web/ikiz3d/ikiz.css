@@ -265,3 +265,21 @@ body.film #clock { opacity: .9; top: 12vh; }
 @media (max-width: 1100px) { #live { left: 230px; right: 362px; } #live .lv:nth-child(5) { display: none; } }
 body.film #live, body.film #feed { opacity: 0; }
 body.vitrin #live { opacity: 1; } body.vitrin #feed { opacity: .9; }
+
+/* gömülü kip (ana sayfanın arka planı): yalnız sahne */
+body.gomulu #modes, body.gomulu #panel, body.gomulu #timeline, body.gomulu #tools, body.gomulu #talk, body.gomulu #brand,
+body.gomulu #clock, body.gomulu #live, body.gomulu #feed, body.gomulu #labels, body.gomulu #inspector, body.gomulu #caption-wrap,
+body.gomulu #close-title, body.gomulu #intro { display: none !important; }
+body.gomulu #loading { background: transparent; } body.gomulu #loading > * { display: none; }
+
+/* ?film= bağlantısı: başlat düğmesi */
+#film-start { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 30; display: flex; flex-direction: column; align-items: center; gap: 10px;
+  padding: 30px 46px; border-radius: 22px; border: 1px solid rgba(66,185,221,.5); background: rgba(6,16,22,.82); backdrop-filter: blur(16px); color: #fff; cursor: pointer;
+  box-shadow: 0 30px 80px rgba(0,0,0,.6), 0 0 60px rgba(66,185,221,.25); animation: fsIn .8s ease both; }
+#film-start span { width: 74px; height: 74px; border-radius: 50%; display: grid; place-items: center; background: var(--water); color: #04202B; font-size: 28px; padding-left: 5px;
+  box-shadow: 0 0 0 0 rgba(66,185,221,.6); animation: fsPulse 2s ease-out infinite; }
+#film-start b { font: 900 34px/1 'Archivo', sans-serif; }
+#film-start small { font: 500 13px 'IBM Plex Mono', monospace; color: var(--ink-2); }
+@keyframes fsIn { from { opacity: 0; transform: translate(-50%, -44%); } }
+@keyframes fsPulse { 70% { box-shadow: 0 0 0 22px rgba(66,185,221,0); } 100% { box-shadow: 0 0 0 0 rgba(66,185,221,0); } }
+body.gomulu .toast { display: none !important; }

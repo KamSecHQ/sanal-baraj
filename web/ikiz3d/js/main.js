@@ -441,7 +441,7 @@ initTalk(ctx);
 
 // --- vitrin modu: 40 sn dokunulmazsa kamera dron gibi ilçenin çevresinde döner, kipler sırayla değişir
 let lastInput = performance.now(), vitrin = null;
-for (const ev of ['pointerdown', 'keydown', 'wheel']) addEventListener(ev, () => { lastInput = performance.now(); if (vitrin) stopVitrin(); }, true);
+for (const ev of ['pointerdown', 'keydown', 'wheel']) addEventListener(ev, () => { lastInput = performance.now(); if (vitrin && !GOMULU) stopVitrin(); }, true);
 const VITRIN = ['bilanco', 'dolum', 'deprem', 'gunes', 'kesinti', 'yagmur'];
 function startVitrin() {
   vitrin = { a: Math.atan2(W.camera.position.x - ctx.center[0], W.camera.position.z - ctx.center[1]), k: 0, t: 0 };
@@ -457,6 +457,23 @@ function stepVitrin(dt) {
   W.controls.target.set(cx, 40, cz);
 }
 
+// --- gömülü kip (?gomulu=1): ana sayfanın arka planı. Arayüz gizli, kamera dron turunda, zaman akar; ana sayfaya
+// her yarım saniyede saat ve kip bildirilir (rakamları sayfa kendisi summary.json'dan hesaplar). ?kaydir=0.2 görüntüyü
+// sağa kaydırır (soldaki yazıya yer açar). Ana sayfa ekrandan çıkınca {sb:'durdur'} ile çizim durur.
+const QS = new URLSearchParams(location.search), GOMULU = QS.get('gomulu') === '1';
+if (GOMULU) {
+  document.body.classList.add('gomulu');
+  // ana sayfanın arka planı hafif çalışsın: tek piksel oranı, sade şehir hayatı, parlama/gölge yok, saniyede 30 kare
+  W.renderer.setPixelRatio(1); W.resize(); LIFE.setLite(true); ctx.perfStage = 'bitti';
+  const k = +QS.get('kaydir') || 0;
+  const off = () => { const w = innerWidth, h = innerHeight; W.camera.setViewOffset(w, h, -w * k, 0, w, h); W.camera.updateProjectionMatrix(); };
+  if (k) { off(); addEventListener('resize', off); }
+  addEventListener('message', (e) => { if (e.source !== parent) return; if (e.data?.sb === 'durdur') ctx.paused = true; if (e.data?.sb === 'devam') ctx.paused = false; });
+  setInterval(() => { if (!ctx.paused) parent.postMessage({ sb: 'ikiz', hour: ctx.hour, mode: ctx.mode?.id, title: ctx.mode?.title, scen: ctx.scen }, '*'); }, 500);
+}
+// ?film=dolum: o bölümün filmi; ses için bir tıklama gerekir (tarayıcı kuralı)
+const FILM_Q = QS.get('film');
+
 // --- döngü
 console.log('[yükleme] kip açılıyor', Math.round(performance.now()));
 setHour(3);
@@ -464,6 +481,9 @@ setMode('bilanco'); togglePlay(true);   // zaman açılışta akar
 console.log('[yükleme] kip açıldı', Math.round(performance.now()));
 let last = performance.now();
 function frame(now) {
+  if (ctx.paused) { last = now; requestAnimationFrame(frame); return; }
+  if (GOMULU && now - (ctx.lastDraw || 0) < 32) { requestAnimationFrame(frame); return; }
+  ctx.lastDraw = now;
   const dt = Math.min((now - last) / 1000, 0.1); last = now;
   if (ctx.playing) { setHour(ctx.hour + dt * ctx.speed * 0.5); refresh(); }
   if (!vitrin && !tour && !FILM.active && !document.body.classList.contains('intro') && now - lastInput > 40000) startVitrin();
@@ -491,12 +511,22 @@ function frame(now) {
       } else if (ctx.perfStage === 'golge') { if (fps < 30 && forced !== 'yuksek') W.setShadows(false); ctx.perfStage = 'bitti'; }
     }
   }
-  const r0 = performance.now(); if (ctx.compare) renderCompare(); else W.composer.render(); if (!window._f) { window._f = 1; console.log('[yükleme] ilk kare', Math.round(performance.now() - r0), 'ms'); setTimeout(startIntro, 0); }
+  const r0 = performance.now(); if (ctx.compare) renderCompare(); else W.composer.render(); if (!window._f) { window._f = 1; console.log('[yükleme] ilk kare', Math.round(performance.now() - r0), 'ms'); setTimeout(firstFrame, 0); }
   placeLabels();
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 $('#loading').classList.add('done');
+
+function firstFrame() {
+  if (GOMULU) { startVitrin(); parent.postMessage({ sb: 'hazir' }, '*'); return; }
+  if (FILM_Q && FILM.FILMS[FILM_Q]) {
+    const b = document.createElement('button'); b.id = 'film-start';
+    b.innerHTML = `<span>▶</span><b>${FILM.FILMS[FILM_Q].title || 'Film'}</b><small>Filmi başlat · ${FILM.mmss(FILM.duration(FILM_Q))} · sesli</small>`;
+    b.onclick = () => { b.remove(); FILM.play(FILM_Q); }; document.body.appendChild(b); return;
+  }
+  startIntro();
+}
 
 // --- sinematik açılış: uzaktan ilçeye süzülen kamera ve başlık (?giris=0 kapatır; tıklama atlatır)
 function startIntro() {

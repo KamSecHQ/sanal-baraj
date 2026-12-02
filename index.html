@@ -150,15 +150,113 @@ footer a { color: var(--ink-2); }
 .reveal { opacity: 0; transform: translateY(24px); transition: opacity .8s ease, transform .8s cubic-bezier(.2,.7,.2,1); }
 .reveal.in { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } html { scroll-behavior: auto; } }
+
+/* ===== 4B katmanı: canlı 3B açılış, akan zaman, sayan rakamlar ===== */
+.prog { position: fixed; left: 0; top: 0; height: 2px; width: 100%; transform-origin: 0 50%; transform: scaleX(0); background: linear-gradient(90deg, var(--water), #9BE07A); z-index: 20; }
+.nav-links a.on { color: var(--ink); box-shadow: inset 0 -2px 0 var(--water); }
+.hero-img { animation: kb 30s ease-in-out infinite alternate; }
+@keyframes kb { from { transform: scale(1.04); } to { transform: scale(1.12) translate(-1.5%, -1%); } }
+.hero-img { z-index: 0; transition: opacity 2.2s ease; }
+.hero-3d { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; transition: opacity 2.2s ease; pointer-events: none; z-index: 1; }
+.hero::after { z-index: 1; }
+.hero .wrap { z-index: 2; }
+.hero.live .hero-img { opacity: 0; animation: none; }
+.hero-3d.on { opacity: 1; }
+.hero h1 .ch { display: inline-block; opacity: 0; transform: translateY(.45em) rotateX(-70deg); transform-origin: 50% 100%; animation: chIn .9s cubic-bezier(.2,.8,.2,1) forwards; }
+@keyframes chIn { to { opacity: 1; transform: none; } }
+.hero .eyebrow, .hero .tag, .hero .lead, .hero .cta { opacity: 0; animation: upIn 1s cubic-bezier(.2,.8,.2,1) forwards; }
+.hero .tag { animation-delay: .7s; } .hero .lead { animation-delay: .9s; } .hero .cta { animation-delay: 1.1s; }
+@keyframes upIn { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+.hud { position: absolute; left: 0; right: 0; bottom: 26px; z-index: 3; }
+.hud .wrap { display: flex; flex-wrap: wrap; gap: 10px; align-items: stretch; }
+.hud-c { display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 12px 16px; border-radius: 14px; background: rgba(8,20,28,.62); border: 1px solid var(--line-2); backdrop-filter: blur(12px); min-width: 0; }
+.hud-c small { font: 600 11px var(--f-body); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); display: flex; gap: 7px; align-items: center; white-space: nowrap; }
+.hud-c b { font: 800 22px/1 var(--f-display); font-variant-numeric: tabular-nums; color: var(--ink); white-space: nowrap; }
+.hud-c b i { font: 500 13px var(--f-body); color: var(--ink-2); font-style: normal; margin-left: 4px; }
+.hud-c.clk b { font-size: 30px; }
+.live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--alarm); box-shadow: 0 0 10px var(--alarm); animation: blink 1.4s ease-in-out infinite; }
+@keyframes blink { 50% { opacity: .3; } }
+.scrollcue { position: absolute; left: 50%; bottom: 112px; width: 22px; height: 36px; border: 2px solid var(--line-2); border-radius: 12px; transform: translateX(-50%); z-index: 3; }
+.scrollcue::after { content: ""; position: absolute; left: 50%; top: 7px; width: 4px; height: 8px; margin-left: -2px; border-radius: 2px; background: var(--water); animation: cue 1.8s ease-in-out infinite; }
+@keyframes cue { 60% { transform: translateY(12px); opacity: 0; } 100% { opacity: 0; } }
+@media (max-width: 900px) { .hud .hud-c:nth-child(n+4) { display: none; } .scrollcue { display: none; } .hero { padding-bottom: 150px; } }
+@media (max-width: 700px) { .hud { bottom: 18px; } .hud .wrap { flex-wrap: nowrap; } .hud .hud-c:nth-child(2) { display: none; } .hud-c { flex: 1 1 0; padding: 10px 12px; } .hud-c b { font-size: 18px; } .hud-c.clk b { font-size: 22px; } .hero { padding-bottom: 120px; } }
+
+.reveal { filter: blur(6px); transition: opacity .9s ease, transform .9s cubic-bezier(.2,.7,.2,1), filter .9s ease; }
+.reveal.in { filter: none; }
+.media img, .idea img { transition: transform 1.2s cubic-bezier(.2,.7,.2,1); }
+.media:hover img, .idea:hover img { transform: scale(1.04); }
+.tilt { transform-style: preserve-3d; transition: transform .25s ease; will-change: transform; }
+.go3d { display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; padding: 9px 14px; border-radius: 999px; border: 1px solid rgba(66,185,221,.45); color: var(--water); text-decoration: none; font: 600 14px var(--f-body); background: rgba(66,185,221,.08); transition: background .2s, transform .2s; }
+.go3d:hover { background: rgba(66,185,221,.18); transform: translateY(-1px); }
+.go3d::before { content: "▶"; font-size: 10px; }
+
+/* canlı 24 saat */
+.clock24 { margin-top: 40px; border: 1px solid var(--line); border-radius: 22px; background: radial-gradient(120% 140% at 80% 0%, rgba(66,185,221,.10), transparent 60%), var(--bg-2); padding: 22px 22px 16px; position: relative; overflow: hidden; }
+.clock24 canvas { display: block; width: 100%; height: 340px; }
+.c24-top { display: flex; flex-wrap: wrap; gap: 12px 26px; align-items: flex-end; margin-bottom: 6px; }
+.c24-top .t { font: 800 44px/1 var(--f-display); font-variant-numeric: tabular-nums; }
+.c24-top .r { display: flex; flex-direction: column; gap: 3px; }
+.c24-top .r span { font: 600 11px var(--f-body); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+.c24-top .r b { font: 800 24px/1 var(--f-display); font-variant-numeric: tabular-nums; }
+.c24-top .r.bad b { color: var(--alarm); } .c24-top .r.ok b { color: var(--water); } .c24-top .r.st b { color: #7FD8F2; }
+.c24-key { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13px; color: var(--ink-3); margin-top: 8px; }
+.c24-key i { display: inline-block; width: 18px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 7px; }
+@media (max-width: 700px) { .clock24 canvas { height: 260px; } .c24-top .t { font-size: 34px; } }
+
+/* su tasarrufu */
+.save { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(24px, 4vw, 56px); margin-top: 44px; align-items: center; }
+@media (max-width: 900px) { .save { grid-template-columns: 1fr; } }
+.save-big { font: 900 clamp(64px, 10vw, 132px)/.9 var(--f-display); font-variant-numeric: tabular-nums; background: linear-gradient(120deg, #7FD8F2, var(--water) 40%, #9BE07A); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.save-big small { font-size: .26em; -webkit-text-fill-color: var(--ink-2); margin-left: 8px; }
+.sbar { margin-top: 18px; }
+.sbar .h { display: flex; justify-content: space-between; font-size: 15px; color: var(--ink-2); margin-bottom: 7px; }
+.sbar .h b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.sbar .tr { height: 12px; border-radius: 999px; background: rgba(255,255,255,.06); overflow: hidden; }
+.sbar .fl { height: 100%; width: 0; border-radius: 999px; transition: width 1.8s cubic-bezier(.2,.8,.2,1); position: relative; overflow: hidden; }
+.sbar .fl::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent); transform: translateX(-100%); animation: sheen 2.6s ease-in-out infinite; }
+@keyframes sheen { to { transform: translateX(100%); } }
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 26px; }
+.tile { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
+.tile .num { font-size: clamp(26px, 3vw, 36px); color: var(--water); line-height: 1; display: block; }
+.tile p { margin: 8px 0 0; font-size: 14px; color: var(--ink-3); line-height: 1.35; }
+@media (max-width: 520px) { .tiles { grid-template-columns: 1fr; } }
+.kat { margin-top: 26px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px 18px 10px; }
+.kat canvas { display: block; width: 100%; height: 170px; }
+.kat p { margin: 0 0 8px; font-size: 15px; color: var(--ink-2); }
+
+/* filmler */
+.films { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 40px; perspective: 1200px; }
+@media (max-width: 1100px) { .films { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 760px) { .films { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 460px) { .films { grid-template-columns: 1fr; } }
+.film { position: relative; display: block; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); background: #08131A; text-decoration: none; color: var(--ink); aspect-ratio: 16/11; }
+.film img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 1.4s cubic-bezier(.2,.7,.2,1), filter .4s; filter: saturate(.9) brightness(.85); }
+.film:hover img { transform: scale(1.08); filter: saturate(1.1) brightness(1); }
+.film::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(4,10,14,.92) 8%, rgba(4,10,14,.1) 60%); }
+.film div { position: absolute; left: 16px; right: 16px; bottom: 14px; z-index: 1; }
+.film b { font: 800 20px/1.1 var(--f-display); display: block; }
+.film span { font-size: 13px; color: var(--ink-2); display: block; margin-top: 4px; line-height: 1.3; }
+.film .pl { position: absolute; right: 14px; top: 14px; z-index: 1; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: rgba(66,185,221,.92); color: #04202B; font-size: 14px; padding-left: 3px; transform: scale(.85); opacity: .85; transition: transform .3s, opacity .3s; box-shadow: 0 0 0 0 rgba(66,185,221,.5); }
+.film:hover .pl { transform: scale(1); opacity: 1; animation: fsPulse 1.8s ease-out infinite; }
+@keyframes fsPulse { 70% { box-shadow: 0 0 0 16px rgba(66,185,221,0); } 100% { box-shadow: 0 0 0 0 rgba(66,185,221,0); } }
+.film.big { grid-column: span 2; grid-row: span 2; aspect-ratio: auto; min-height: 300px; }
+.film.wide { grid-column: span 2; aspect-ratio: auto; }
+@media (max-width: 760px) { .film.wide { grid-column: span 2; aspect-ratio: 16/8; } }
+@media (max-width: 460px) { .film.wide { grid-column: auto; aspect-ratio: 16/11; } }
+.film.big b, .film.wide b { font-size: 34px; } .film.big span { font-size: 15px; }
+@media (max-width: 460px) { .film.big { grid-column: auto; grid-row: auto; aspect-ratio: 16/11; min-height: 0; } }
+@media (prefers-reduced-motion: reduce) { .hero-img, .hero h1 .ch, .hero .eyebrow, .hero .tag, .hero .lead, .hero .cta { animation: none; opacity: 1; transform: none; } .reveal { filter: none; } }
 </style>
 </head>
 <body>
 
+<div class="prog" aria-hidden="true"></div>
 <header class="nav">
   <div class="wrap">
     <a class="brand" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M20 5h5l3 22h-8z" fill="#586A70"/><path d="M3 27h17V12C14 12 8 19 3 27z" fill="#42B9DD"/><path d="M5 22c3-2 6-2 9 0s4 1.4 6 .6" stroke="#E8F1F3" stroke-width="1.6" fill="none"/></svg>Sanal Baraj</a>
     <nav class="nav-links" aria-label="Bölümler">
-      <a href="#video">Video</a><a href="#nasil">Nasıl çalışır</a><a href="#sonuc">Sonuçlar</a><a href="#ilceler">İlçeler</a><a href="#fikir">Yeni fikirler</a><a href="#kit">Kit</a><a href="#takim">Takım</a>
+      <a href="#zaman">Canlı</a><a href="#nasil">Nasıl çalışır</a><a href="#sonuc">Sonuçlar</a><a href="#tasarruf">Tasarruf</a><a href="#filmler">Filmler</a><a href="#ilceler">İlçeler</a><a href="#kit">Kit</a><a href="#takim">Takım</a>
     </nav>
     <a class="btn btn-p" href="web/ikiz3d/">3B dijital ikiz</a>
   </div>
@@ -167,15 +265,26 @@ footer a { color: var(--ink-2); }
 <main id="top">
   <section class="hero">
     <img class="hero-img" src="assets/diorama.jpg" alt="Bayrampaşa'nın 3B dioraması: bodrumunda depo olan binalar mavi parlıyor, ilçenin altında sanal barajı simgeleyen mavi katman" fetchpriority="high">
+    <iframe class="hero-3d" title="Bayrampaşa 3B dijital ikizi, canlı" tabindex="-1" aria-hidden="true"></iframe>
     <div class="wrap">
       <p class="eyebrow">Water AI Hackathon 2026 · Takım AQUAİST</p>
-      <h1>Sanal Baraj</h1>
+      <h1 aria-label="Sanal Baraj">Sanal Baraj</h1>
       <p class="tag">Şehrin bodrumlarında zaten bir baraj var. Biz onu yönetilebilir yaptık.</p>
       <p class="lead">Binlerce apartman deposu ve hidrofor bugün dağınık ve habersiz çalışıyor. Küçük bir kit ve bir dijital ikizle hepsi tek bir akıllı rezervuar gibi, şebekenin yararına birlikte çalışır.</p>
       <div class="cta">
         <a class="btn btn-p" href="web/ikiz3d/"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg>3B dijital ikizi aç</a>
         <a class="btn btn-g" href="web/?d=bayrampasa&amp;m=normal&amp;s=on&amp;h=8">Harita görünümü</a>
         <a class="btn btn-g" href="#video">Tanıtım videosu · 1 dk 42 sn</a>
+      </div>
+    </div>
+    <div class="scrollcue" aria-hidden="true"></div>
+    <div class="hud" aria-label="Dijital ikizden canlı değerler">
+      <div class="wrap">
+        <div class="hud-c clk"><small><span class="live-dot"></span>Canlı · dijital ikiz</small><b data-h="clock">--:--</b></div>
+        <div class="hud-c"><small>Şu an gösterilen</small><b data-h="mode" style="font-size:18px">Su bilançosu</b></div>
+        <div class="hud-c"><small>Şebekeden giriş</small><b><span data-h="in">–</span><i>m³/sa</i></b></div>
+        <div class="hud-c"><small>Bina depolarında</small><b><span data-h="st">–</span><i>m³</i></b></div>
+        <div class="hud-c"><small>Bugün geri kazanılan</small><b><span data-h="sv">–</span><i>m³</i></b></div>
       </div>
     </div>
   </section>
@@ -189,6 +298,26 @@ footer a { color: var(--ink-2); }
     </div>
     <p class="small" style="margin-top:14px">Bayrampaşa dijital ikizi, 24 saat simülasyon (EPANET). Şebeke OpenStreetMap'ten üretilmiş modeldir, gerçek İSKİ şebekesi değildir.</p>
   </div>
+
+  <section class="s" id="zaman">
+    <div class="wrap">
+      <p class="eyebrow">Canlı · 24 saat</p>
+      <h2 class="reveal">Aynı ilçe, aynı gün, iki ayrı şebeke</h2>
+      <p class="lead reveal">Kırmızı bugünkü şamandıralı depolar, mavi Sanal Baraj. Zaman akıyor: imleç saat saat ilerlerken iki şebekenin
+        çektiği suyu ve binaların deposunda biriken suyu simülasyondan okuyun.</p>
+      <div class="clock24 reveal">
+        <div class="c24-top">
+          <div class="t" data-c="t">00:00</div>
+          <div class="r bad"><span>Bugün · giriş</span><b data-c="off">–</b></div>
+          <div class="r ok"><span>Sanal Baraj · giriş</span><b data-c="on">–</b></div>
+          <div class="r st"><span>Bina depolarında</span><b data-c="st">–</b></div>
+          <div class="r"><span>Tarife</span><b data-c="tar" style="font-size:18px">–</b></div>
+        </div>
+        <canvas id="c24" aria-label="24 saatlik şebeke girişi: bugün ve Sanal Baraj"></canvas>
+        <div class="c24-key"><span><i style="background:#F2765F"></i>Şebekeden giriş, bugün (m³/sa)</span><span><i style="background:#42B9DD"></i>Şebekeden giriş, Sanal Baraj</span><span><i style="background:rgba(127,216,242,.5)"></i>Bina depolarındaki su (m³, sağ eksen)</span><span>Kaynak: Bayrampaşa dijital ikizi, 24 saat EPANET simülasyonu</span></div>
+      </div>
+    </div>
+  </section>
 
   <section class="s" id="video">
     <div class="wrap">
@@ -239,23 +368,53 @@ footer a { color: var(--ink-2); }
         <article class="day split">
           <div class="media reveal"><img src="assets/normal-gun.jpg" alt="3B çubuk grafik: 23 bölgenin 24 saatlik debisi; bugün sabah ve akşam turuncu tepeler, orkestratörle düz mavi yüzey" loading="lazy"></div>
           <div class="reveal"><span class="label">Her gün</span><h3>Tepe düzleşir</h3><p>Depolar gece ve sakin saatlerde dolar. Aynı boru ve pompa daha çok binaya yeter.</p>
-            <div class="compare"><div class="bad"><span class="num" data-k="peak0">−</span><span>m³/sa tepe, bugün</span></div><div class="ok"><span class="num" data-k="peak1">−</span><span>m³/sa tepe, orkestratör</span></div></div></div>
+            <div class="compare"><div class="bad"><span class="num" data-k="peak0">−</span><span>m³/sa tepe, bugün</span></div><div class="ok"><span class="num" data-k="peak1">−</span><span>m³/sa tepe, orkestratör</span></div></div><a class="go3d" href="web/ikiz3d/?film=dolum">3B dijital ikizde izle</a></div>
         </article>
         <article class="day split rev">
           <div class="media reveal"><img src="assets/kesinti.jpg" alt="3B saatlik debi: kesintiden sonra şamandıralı vanada 16:00'da kırmızı dev çubuk; orkestratörde debi yayılıyor" loading="lazy"></div>
           <div class="reveal"><span class="label">Kesinti günü</span><h3>Su döndüğü an basınç çökmez</h3><p>Kit kesintiyi önceden bilir, depoları doldurur; su dönünce dolumu sıraya koyar.</p>
-            <div class="compare"><div class="bad"><span class="num" data-k="pmin0b">−</span><span>en düşük basınç, bugün</span></div><div class="ok"><span class="num" data-k="pmin1">−</span><span>en düşük basınç, orkestratör</span></div></div></div>
+            <div class="compare"><div class="bad"><span class="num" data-k="pmin0b">−</span><span>en düşük basınç, bugün</span></div><div class="ok"><span class="num" data-k="pmin1">−</span><span>en düşük basınç, orkestratör</span></div></div><a class="go3d" href="web/ikiz3d/?film=kesinti">3B dijital ikizde izle</a></div>
         </article>
         <article class="day split">
           <div class="media reveal"><img src="assets/deprem.jpg" alt="Bayrampaşa dioraması, deprem günü: kırmızı ışık sütunları boru kırıkları; mühürlü depolu binalar mavi, deposuz binalar kırmızı" loading="lazy"></div>
           <div class="reveal"><span class="label">Deprem günü</span><h3>Depo mühürlenir, su temiz kalır</h3><p>İvmeölçer sarsıntıda girişi saniyeler içinde kapatır; kırık şebekedeki şüpheli su depoya girmez.</p>
-            <div class="compare"><div class="bad"><span class="num" data-k="risk0">−</span><span>kirlenme riskindeki depo, bugün</span></div><div class="ok"><span class="num" data-k="risk1">−</span><span>kirlenme riskindeki kit deposu</span></div></div></div>
+            <div class="compare"><div class="bad"><span class="num" data-k="risk0">−</span><span>kirlenme riskindeki depo, bugün</span></div><div class="ok"><span class="num" data-k="risk1">−</span><span>kirlenme riskindeki kit deposu</span></div></div><a class="go3d" href="web/ikiz3d/?film=deprem">3B dijital ikizde izle</a></div>
         </article>
         <article class="day split rev">
           <div class="media reveal"><img src="assets/sizinti.jpg" alt="DMA-03'ün 3B görünümü: her düğümde sızıntı ihtimali turuncu sütunlarla; en yüksek sütun gerçek sızıntının yanında" loading="lazy"></div>
           <div class="reveal"><span class="label">Her gece</span><h3>Binalar sızıntıyı bulur</h3><p>Gece şebeke sessizken binalardaki basınç sensörleri yeni bir sızıntının izini görür.</p>
-            <div class="compare"><div class="bad"><span class="num" data-k="leak0b">−</span><span>aranacak hat, yalnız sayaç</span></div><div class="ok"><span class="num" data-k="leak1">−</span><span>aranacak hat, akıllı kit</span></div></div></div>
+            <div class="compare"><div class="bad"><span class="num" data-k="leak0b">−</span><span>aranacak hat, yalnız sayaç</span></div><div class="ok"><span class="num" data-k="leak1">−</span><span>aranacak hat, akıllı kit</span></div></div><a class="go3d" href="web/ikiz3d/?film=sizinti">3B dijital ikizde izle</a></div>
         </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="s" id="tasarruf">
+    <div class="wrap">
+      <p class="eyebrow">Su tasarrufu · Bayrampaşa</p>
+      <h2 class="reveal">Her gün şebekeden çekilmeyen içme suyu</h2>
+      <p class="lead reveal">Üç kalem: basınç pilotuyla azalan kaçak, çatıdan toplanan yağmur suyu ve duş suyunun tuvalette yeniden kullanımı (gri su).
+        Her konut binasında kit, yağmur deposu ve gri su ünitesi olduğu varsayımıyla simülasyon.</p>
+      <div class="save">
+        <div class="reveal">
+          <div class="save-big"><span data-count="save" data-d="0">0</span><small>m³/gün</small></div>
+          <div class="sbar"><div class="h"><span>Gri su · duştan tuvalete</span><b data-s="gray">–</b></div><div class="tr"><div class="fl" data-w="gray" style="background:#9BE07A"></div></div></div>
+          <div class="sbar"><div class="h"><span>Yağmur suyu · çatı deposu</span><b data-s="rain">–</b></div><div class="tr"><div class="fl" data-w="rain" style="background:#42B9DD"></div></div></div>
+          <div class="sbar"><div class="h"><span>Kaçak azaltma · basınç pilotu</span><b data-s="leak">–</b></div><div class="tr"><div class="fl" data-w="leak" style="background:#EBA43C"></div></div></div>
+          <div class="tiles">
+            <div class="tile"><span class="num"><span data-count="yr" data-d="2">0</span></span><p>milyon m³ su, bir yılda</p></div>
+            <div class="tile"><span class="num"><span data-count="ppl" data-d="0">0</span></span><p>kişinin her günkü suyu</p></div>
+            <div class="tile"><span class="num">%<span data-count="pct" data-d="1">0</span></span><p>ilçe tüketiminin (İBB 2023)</p></div>
+          </div>
+          <a class="go3d" href="web/ikiz3d/?film=bilanco">Su bilançosu filmini izle</a>
+        </div>
+        <div class="reveal">
+          <div class="media tilt"><img src="assets/ikiz-gri.jpg" alt="Dijital ikizde gri su: ünitesi kurulan konut binaları yeşil, bina depoları mavi" loading="lazy"></div>
+          <div class="kat">
+            <p>Kit her binaya takılmasa da olur: <b data-k="kat50">–</b> katılımda tepe yükü <b data-k="kat50p">–</b> düşüyor, sonra doyuyor.</p>
+            <canvas id="katc" aria-label="Kit takan bina payına göre tepe yükü azalması"></canvas>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -278,9 +437,32 @@ footer a { color: var(--ink-2); }
       <p class="eyebrow o">Yeni fikirler · doğanın enerjisiyle</p>
       <h2 class="reveal">Sanal baraj aynı zamanda bir sanal batarya</h2>
       <div class="ideas">
-        <article class="idea reveal"><img src="assets/gunes.jpg" alt="3B saatlik çubuklar: öğlen elektrik fiyatı sıfıra iniyor, güneş odaklı plan pompalamayı o saatlere topluyor" loading="lazy"><div><span class="eyebrow o" style="margin:0">Güneşle dolum</span><h3>Depolar öğlen dolsun</h3><p>Orkestratör yarının elektrik fiyatını okur; depoları güneş elektriğinin bol ve ucuz olduğu saatte doldurur.</p><span class="num" data-k="solar">−</span><span class="small" data-k="solarday"></span></div></article>
-        <article class="idea reveal"><img src="assets/enerji.jpg" alt="Bodrum kesiti: depo girişinde mikro türbin turuncu parlıyor, hidrofor kırmızı" loading="lazy"><div><span class="eyebrow o" style="margin:0">Basınçtan enerji</span><h3>Boşa giden basınç elektriğe</h3><p>Su depoya basınçla gelir, vana bu basıncı yok eder. Girişe mikro türbin konursa kit kendi elektriğini üretir.</p><span class="num" data-k="turbine">−</span><span class="small">kWh/gün, ilçe toplamı (türbin verimi %40, tahmin)</span></div></article>
-        <article class="idea reveal"><img src="assets/sel.jpg" alt="Sağanak altında apartman kesiti: sokakta su birikiyor, akıllı yağmur deposu önceden boşaltılmış" loading="lazy"><div><span class="eyebrow o" style="margin:0">Yağmur ve sel</span><h3>Sağanaktan önce boşalır</h3><p>Akıllı yağmur deposu hava tahminini okur ve sağanaktan önce kendini boşaltır; çatı suyu yola inmez.</p><span class="num" data-k="rain">−</span><span class="small" data-k="raintxt"></span></div></article>
+        <article class="idea reveal"><img src="assets/gunes.jpg" alt="3B saatlik çubuklar: öğlen elektrik fiyatı sıfıra iniyor, güneş odaklı plan pompalamayı o saatlere topluyor" loading="lazy"><div><span class="eyebrow o" style="margin:0">Güneşle dolum</span><h3>Depolar öğlen dolsun</h3><p>Orkestratör yarının elektrik fiyatını okur; depoları güneş elektriğinin bol ve ucuz olduğu saatte doldurur.</p><span class="num" data-k="solar">−</span><span class="small" data-k="solarday"></span><a class="go3d" href="web/ikiz3d/?film=gunes">3B dijital ikizde izle</a></div></article>
+        <article class="idea reveal"><img src="assets/enerji.jpg" alt="Bodrum kesiti: depo girişinde mikro türbin turuncu parlıyor, hidrofor kırmızı" loading="lazy"><div><span class="eyebrow o" style="margin:0">Basınçtan enerji</span><h3>Boşa giden basınç elektriğe</h3><p>Su depoya basınçla gelir, vana bu basıncı yok eder. Girişe mikro türbin konursa kit kendi elektriğini üretir.</p><span class="num" data-k="turbine">−</span><span class="small">kWh/gün, ilçe toplamı (türbin verimi %40, tahmin)</span><a class="go3d" href="web/ikiz3d/?film=enerji">3B dijital ikizde izle</a></div></article>
+        <article class="idea reveal"><img src="assets/sel.jpg" alt="Sağanak altında apartman kesiti: sokakta su birikiyor, akıllı yağmur deposu önceden boşaltılmış" loading="lazy"><div><span class="eyebrow o" style="margin:0">Yağmur ve sel</span><h3>Sağanaktan önce boşalır</h3><p>Akıllı yağmur deposu hava tahminini okur ve sağanaktan önce kendini boşaltır; çatı suyu yola inmez.</p><span class="num" data-k="rain">−</span><span class="small" data-k="raintxt"></span><a class="go3d" href="web/ikiz3d/?film=yagmur">3B dijital ikizde izle</a></div></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="s" id="filmler">
+    <div class="wrap">
+      <p class="eyebrow">3B bölüm filmleri</p>
+      <h2 class="reveal">Her fikir kendi filminde, canlı simülasyonla</h2>
+      <p class="lead reveal">Filmler video değil: tarayıcınızda dijital ikizin içinde, gerçek zamanlı çiziliyor. Türkçe anlatımlı; ekrandaki her
+        rakam simülasyondan. Bir karta tıklayın, film 3B ikizde açılsın.</p>
+      <div class="films">
+        <a class="film big reveal" href="web/ikiz3d/?film=ikiz"><img src="assets/film-ikiz.jpg" alt="" loading="lazy"><i class="pl">▶</i><div><b>Dijital ikiz</b><span>Bayrampaşa nasıl sanala taşındı: arazi, 17 bin bina, şebeke</span></div></a>
+        <a class="film reveal" href="web/ikiz3d/?film=dolum"><img src="assets/film-dolum.jpg" alt="" loading="lazy"><i class="pl">▶</i><div><b>Akıllı dolum</b><span>Gece dolan depolar, rahatlayan şebeke</span></div></a>
+        <a class="film reveal" href="web/ikiz3d/?film=kesinti"><img src="assets/film-kesinti.jpg" alt="" loading="lazy"><i class="pl">▶</i><div><b>Kesinti günü</b><span>Su döndüğünde basınç çökmesin</span></div></a>
+        <a class="film reveal" href="web/ikiz3d/?film=deprem"><img src="assets/film-deprem.jpg" alt="" loading="lazy"><i class="pl">▶</i><div><b>Deprem günü</b><span>Mühürlenen depolar, temiz kalan su</span></div></a>
+        <a class="film reveal" href="web/ikiz3d/?film=sizinti"><img src="assets/film-sizinti.jpg" alt="" loading="lazy"><i class="pl">▶</i><div><b>Sızıntı avı</b><span>Gece üçte sessiz şebeke</span></div></a>
+        <a class="film reveal" href="web/ikiz3d/?film=basinc"><img src="assets/film-basinc.jpg" alt="" loading="lazy"><i class="pl">▶</i><div><b>Basınç pilotu</b><span>Daha az basınç, daha az kaçak</span></div></a>
+        <a class="film reveal" href="web/ikiz3d/?film=gunes"><img src="assets/film-gunes.jpg" alt="" loading="lazy"><i class="pl">▶</i><div><b>Güneşle dolum</b><span>Sanal baraj, sanal batarya</span></div></a>
+        <a class="film reveal" href="web/ikiz3d/?film=enerji"><img src="assets/film-enerji.jpg" alt="" loading="lazy"><i class="pl">▶</i><div><b>Basınçtan enerji</b><span>Boşa giden basınç elektriğe dönüşüyor</span></div></a>
+        <a class="film reveal" href="web/ikiz3d/?film=yagmur"><img src="assets/film-yagmur.jpg" alt="" loading="lazy"><i class="pl">▶</i><div><b>Yağmur suyu ve sel</b><span>Çatılar da barajın parçası</span></div></a>
+        <a class="film reveal" href="web/ikiz3d/?film=gri"><img src="assets/film-gri.jpg" alt="" loading="lazy"><i class="pl">▶</i><div><b>Gri su</b><span>Duştan tuvalete</span></div></a>
+        <a class="film reveal" href="web/ikiz3d/?film=bilanco"><img src="assets/film-bilanco.jpg" alt="" loading="lazy"><i class="pl">▶</i><div><b>Su tasarrufu</b><span>Bir damla bile boşa gitmesin</span></div></a>
+        <a class="film wide reveal" href="web/ikiz3d/?film=tam"><img src="assets/diorama.jpg" alt="" loading="lazy"><i class="pl">▶</i><div><b>Tam film</b><span>Bütün bölümler tek filmde: İstanbul'un altındaki baraj</span></div></a>
       </div>
     </div>
   </section>
@@ -371,6 +553,146 @@ footer a { color: var(--ink-2); }
 // Kaydırınca beliren bölümler
 const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" }) : null;
 document.querySelectorAll(".reveal").forEach(el => io ? io.observe(el) : el.classList.add("in"));
+</script>
+<script>
+// ===== 4B katmanı: canlı 3B açılış, akan saat, 24 saat grafiği, sayan rakamlar. Bütün rakamlar summary.json'dan. =====
+(async () => {
+  const $ = (q) => document.querySelector(q), $$ = (q) => document.querySelectorAll(q);
+  const nf = (v, d = 0) => Number(v).toLocaleString("tr-TR", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const hh = (h) => { const x = ((h % 24) + 24) % 24; return String(Math.floor(x)).padStart(2, "0") + ":" + String(Math.floor((x % 1) * 60)).padStart(2, "0"); };
+  const at = (a, h) => { const x = ((h % 24) + 24) % 24, i = Math.floor(x), f = x - i; return a[i] * (1 - f) + a[(i + 1) % 24] * f; };
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // başlık harf harf
+  const h1 = $(".hero h1");
+  if (h1 && !reduce) { const t = h1.textContent; h1.textContent = ""; [...t].forEach((c, i) => { const s = document.createElement("span"); s.className = "ch"; s.textContent = c === " " ? " " : c; s.style.animationDelay = (0.15 + i * 0.05) + "s"; s.setAttribute("aria-hidden", "true"); h1.appendChild(s); }); }
+
+  // kaydırma çubuğu ve etkin menü
+  const prog = $(".prog");
+  addEventListener("scroll", () => { const m = document.documentElement.scrollHeight - innerHeight; prog.style.transform = `scaleX(${m > 0 ? scrollY / m : 0})`; }, { passive: true });
+  const links = new Map([...$$(".nav-links a")].map((a) => [a.getAttribute("href").slice(1), a]));
+  const so = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { links.forEach((a) => a.classList.remove("on")); links.get(e.target.id)?.classList.add("on"); } }), { rootMargin: "-45% 0px -50% 0px" });
+  links.forEach((_, id) => { const el = document.getElementById(id); if (el) so.observe(el); });
+
+  // eğilen kartlar (fareyle)
+  if (matchMedia("(pointer: fine)").matches && !reduce) for (const el of $$(".tilt, .film, .idea")) {
+    el.addEventListener("mousemove", (e) => { const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+      el.style.transform = `perspective(900px) rotateY(${x * 7}deg) rotateX(${-y * 7}deg) translateZ(0)`; });
+    el.addEventListener("mouseleave", () => { el.style.transform = ""; });
+  }
+
+  let S, K;
+  try { S = await (await fetch("data/bayrampasa/summary.json")).json(); } catch { return; }
+  try { K = await (await fetch("data/bayrampasa/katilim.json")).json(); } catch { K = null; }
+  const on = S.scenarios.on.hourly, off = S.scenarios.off.hourly, cmp = S.comparison;
+  // Su bilançosu ile aynı hesap (web/ikiz3d/js/modlar.js)
+  const leakS = cmp.leak_m3.off - cmp.leak_m3.pilot, rainS = S.gray.with_rain_rain_m3_y / 365, grayS = S.gray.with_rain_gray_m3_y / 365;
+  const save = leakS + rainS + grayS, perCap = S.calibration.per_capita_lpd || 112;
+  const TAR = { gece: "gece", gunduz: "gündüz", puant: "puant" };
+
+  // --- ortak saat: 3B ikizden gelir; ikiz yoksa sayfa kendi akıtır (ikizle aynı hız: 2 sn = 1 saat)
+  let hour = 6, title = "Su bilançosu";
+  const frame = $(".hero-3d"), hero = $(".hero");
+  const can3d = frame && innerWidth >= 900 && !reduce && !(navigator.connection && navigator.connection.saveData) && (navigator.deviceMemory || 8) >= 4;
+  const start3d = () => setTimeout(() => { frame.src = "web/ikiz3d/?gomulu=1&giris=0&kaydir=0.2"; }, 500);
+  if (can3d) (document.readyState === "complete" ? start3d() : addEventListener("load", start3d));
+  addEventListener("message", (e) => {
+    if (e.source !== frame?.contentWindow || !e.data) return;
+    if (e.data.sb === "hazir") { frame.classList.add("on"); setTimeout(() => hero.classList.add("live"), 600); }
+    if (e.data.sb === "ikiz") { hour = e.data.hour; if (e.data.title) title = e.data.title; }
+  });
+  let heroVis = true;
+  new IntersectionObserver(([e]) => { heroVis = e.isIntersecting; frame?.contentWindow?.postMessage({ sb: heroVis && !document.hidden ? "devam" : "durdur" }, "*"); }, { threshold: 0.02 }).observe(hero);
+  document.addEventListener("visibilitychange", () => frame?.contentWindow?.postMessage({ sb: !document.hidden && heroVis ? "devam" : "durdur" }, "*"));
+
+  const H = { clock: $('[data-h="clock"]'), mode: $('[data-h="mode"]'), in: $('[data-h="in"]'), st: $('[data-h="st"]'), sv: $('[data-h="sv"]') };
+  function hud() {
+    H.clock.textContent = hh(hour); H.mode.textContent = title;
+    H.in.textContent = nf(at(on.inflow_m3h, hour)); H.st.textContent = nf(at(on.stored_m3, hour));
+    H.sv.textContent = nf(save * (((hour % 24) + 24) % 24) / 24);
+  }
+
+  // --- 24 saat grafiği
+  const cv = $("#c24"), g = cv.getContext("2d"); let c24vis = false, drawK = 0;
+  new IntersectionObserver(([e]) => { c24vis = e.isIntersecting; }, { threshold: 0.05 }).observe(cv);
+  const C = { t: $('[data-c="t"]'), off: $('[data-c="off"]'), on: $('[data-c="on"]'), st: $('[data-c="st"]'), tar: $('[data-c="tar"]') };
+  const qmax = Math.max(...off.inflow_m3h, ...on.inflow_m3h) * 1.12, smax = Math.max(...on.stored_m3) * 1.15;
+  function draw24() {
+    const dpr = Math.min(devicePixelRatio || 1, 2), W = cv.clientWidth, Hh = cv.clientHeight;
+    if (cv.width !== W * dpr) { cv.width = W * dpr; cv.height = Hh * dpr; }
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, Hh);
+    const L = 46, R = 58, T = 14, B = 26, w = W - L - R, h = Hh - T - B;
+    const X = (x) => L + (x / 24) * w, Y = (q) => T + h - (q / qmax) * h, Ys = (v) => T + h - (v / smax) * h;
+    g.font = "12px 'IBM Plex Mono', monospace"; g.fillStyle = "rgba(163,182,189,.7)"; g.strokeStyle = "rgba(232,241,243,.07)"; g.lineWidth = 1;
+    for (let k = 0; k <= 4; k++) { const q = (qmax / 4) * k, y = Y(q); g.beginPath(); g.moveTo(L, y); g.lineTo(L + w, y); g.stroke(); g.fillText(nf(q), 0, y + 4); }
+    for (let x = 0; x <= 24; x += 6) { g.fillText(String(x).padStart(2, "0"), X(x) - 8, Hh - 6); }
+    g.fillStyle = "rgba(127,216,242,.55)"; g.fillText("m³", W - R + 10, T + 10);
+    const N = 96, upto = drawK * 24;
+    const pts = (arr, f) => { const o = []; for (let i = 0; i <= N; i++) { const x = (24 * i) / N; if (x > upto) break; o.push([X(x), f(at(arr, x))]); } return o; };
+    // depo alanı
+    const ps = pts(on.stored_m3, Ys); if (ps.length > 1) { g.beginPath(); g.moveTo(ps[0][0], T + h); ps.forEach(([x, y]) => g.lineTo(x, y)); g.lineTo(ps.at(-1)[0], T + h); g.closePath();
+      const gr = g.createLinearGradient(0, T, 0, T + h); gr.addColorStop(0, "rgba(127,216,242,.22)"); gr.addColorStop(1, "rgba(127,216,242,.02)"); g.fillStyle = gr; g.fill(); }
+    // tıraşlanan tepe: iki eğri arası
+    const po = pts(off.inflow_m3h, Y), pn = pts(on.inflow_m3h, Y);
+    if (po.length > 1) { g.beginPath(); po.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); for (let i = pn.length - 1; i >= 0; i--) g.lineTo(pn[i][0], pn[i][1]); g.closePath(); g.fillStyle = "rgba(242,118,95,.10)"; g.fill(); }
+    const line = (p, col, wdt) => { if (p.length < 2) return; g.beginPath(); p.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.strokeStyle = col; g.lineWidth = wdt; g.shadowColor = col; g.shadowBlur = 12; g.stroke(); g.shadowBlur = 0; };
+    line(po, "#F2765F", 2.4); line(pn, "#42B9DD", 3);
+    if (drawK < 1) return;
+    // imleç
+    const x = X(((hour % 24) + 24) % 24);
+    const gl = g.createLinearGradient(x - 40, 0, x, 0); gl.addColorStop(0, "rgba(66,185,221,0)"); gl.addColorStop(1, "rgba(66,185,221,.16)"); g.fillStyle = gl; g.fillRect(x - 40, T, 40, h);
+    g.strokeStyle = "rgba(232,241,243,.6)"; g.lineWidth = 1; g.beginPath(); g.moveTo(x, T); g.lineTo(x, T + h); g.stroke();
+    for (const [arr, col, f] of [[off.inflow_m3h, "#F2765F", Y], [on.inflow_m3h, "#42B9DD", Y], [on.stored_m3, "#7FD8F2", Ys]]) {
+      const y = f(at(arr, hour)); g.beginPath(); g.arc(x, y, 5, 0, 7); g.fillStyle = col; g.shadowColor = col; g.shadowBlur = 16; g.fill(); g.shadowBlur = 0; }
+  }
+  function read24() {
+    const hi = Math.floor(((hour % 24) + 24) % 24);
+    C.t.textContent = hh(hour); C.off.textContent = nf(at(off.inflow_m3h, hour)) + " m³/sa"; C.on.textContent = nf(at(on.inflow_m3h, hour)) + " m³/sa";
+    C.st.textContent = nf(at(on.stored_m3, hour)) + " m³"; C.tar.textContent = TAR[S.tariff.period[hi]] + " · " + nf(S.tariff.tl_per_kwh[S.tariff.period[hi]], 1) + " TL/kWh";
+  }
+
+  // --- tasarruf: sayan rakamlar, dolan çubuklar, katılım eğrisi
+  const VAL = { save, yr: (save * 365) / 1e6, ppl: (save * 1000) / perCap, pct: (100 * save) / S.calibration.official_daily_m3 };
+  for (const [k, v] of [["gray", grayS], ["rain", rainS], ["leak", leakS]]) $(`[data-s="${k}"]`).textContent = nf(v) + " m³/gün";
+  const half = K && K.reduce((a, r) => (Math.abs(r.participation - 0.5) < Math.abs(a.participation - 0.5) ? r : a), K[0]);
+  if (half) { $('[data-k="kat50"]').textContent = "%" + nf(100 * half.participation); $('[data-k="kat50p"]').textContent = "%" + nf(-half.peak_pct, 1); }
+  let katK = 0, katOn = false;
+  function drawKat() {
+    const kc = $("#katc"); if (!kc || !K) return; const kg = kc.getContext("2d"), dpr = Math.min(devicePixelRatio || 1, 2), W = kc.clientWidth, Hh = kc.clientHeight;
+    if (kc.width !== W * dpr) { kc.width = W * dpr; kc.height = Hh * dpr; } kg.setTransform(dpr, 0, 0, dpr, 0, 0); kg.clearRect(0, 0, W, Hh);
+    const L = 40, R = 12, T = 12, B = 22, w = W - L - R, h = Hh - T - B, ymax = Math.max(...K.map((r) => -r.peak_pct)) * 1.2;
+    const X = (p) => L + p * w, Y = (v) => T + h - (v / ymax) * h;
+    kg.font = "11px 'IBM Plex Mono', monospace"; kg.fillStyle = "rgba(163,182,189,.7)"; kg.strokeStyle = "rgba(232,241,243,.07)";
+    for (let k = 0; k <= 3; k++) { const v = (ymax / 3) * k; kg.beginPath(); kg.moveTo(L, Y(v)); kg.lineTo(L + w, Y(v)); kg.stroke(); kg.fillText("%" + nf(v), 0, Y(v) + 4); }
+    for (const p of [0, 0.5, 1]) kg.fillText("%" + nf(100 * p), X(p) - (p ? 22 : 0), Hh - 4);
+    const rows = K.filter((r) => r.participation <= katK + 1e-9);
+    kg.beginPath(); rows.forEach((r, i) => { const x = X(r.participation), y = Y(-r.peak_pct); i ? kg.lineTo(x, y) : kg.moveTo(x, y); });
+    kg.strokeStyle = "#9BE07A"; kg.lineWidth = 2.6; kg.shadowColor = "#9BE07A"; kg.shadowBlur = 10; kg.stroke(); kg.shadowBlur = 0;
+    rows.forEach((r) => { kg.beginPath(); kg.arc(X(r.participation), Y(-r.peak_pct), 3.5, 0, 7); kg.fillStyle = "#9BE07A"; kg.fill(); });
+  }
+  const ease = (t) => 1 - Math.pow(1 - t, 3);
+  function countUp(root) {
+    for (const el of root.querySelectorAll("[data-count]")) { const v = VAL[el.dataset.count], d = +el.dataset.d || 0, t0 = performance.now();
+      const step = (now) => { const k = reduce ? 1 : Math.min((now - t0) / 2200, 1); el.textContent = nf(v * ease(k), d); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }
+    for (const [k, v] of [["gray", grayS], ["rain", rainS], ["leak", leakS]]) { const f = root.querySelector(`[data-w="${k}"]`); if (f) f.style.width = (100 * v / Math.max(grayS, rainS, leakS)) + "%"; }
+    katOn = true;
+  }
+  const sv = $("#tasarruf");
+  new IntersectionObserver((es, o) => es.forEach((e) => { if (e.isIntersecting) { countUp(sv); o.disconnect(); } }), { threshold: 0.25 }).observe(sv);
+
+  // --- döngü
+  let last = performance.now();
+  function tick(now) {
+    const dt = Math.min((now - last) / 1000, 0.1); last = now;
+    hour = (hour + dt * 0.5) % 24;      // ikizle aynı hız; ikizden gelen saat kaymayı düzeltir
+    if (heroVis) hud();
+    if (c24vis) { if (drawK < 1) drawK = Math.min(1, drawK + dt / 1.6); draw24(); read24(); }
+    if (katOn && katK < 1) { katK = Math.min(1, katK + dt / 1.8); drawKat(); }
+    requestAnimationFrame(tick);
+  }
+  hud(); requestAnimationFrame(tick);
+  addEventListener("resize", () => { draw24(); drawKat(); });
+})();
 </script>
 </body>
 </html>
