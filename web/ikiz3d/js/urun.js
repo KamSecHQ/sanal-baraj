@@ -1,5 +1,6 @@
 // Ürün stüdyosu: Sanal Baraj'ın ürünleri şehirden ayrı, tek başına. Akıllı kit bodrumdaki depoya parça parça takılır,
-// sonra 24 saat çalışır, depremde kapanır; gri su ünitesi duştan tuvalete; dijital ikiz katman katman kurulur.
+// sonra 24 saat çalışır, depremde kapanır; pompa ve enerji idarenin pompasından hidrofora; gri su ünitesi duştan tuvalete;
+// dijital ikiz katman katman kurulur.
 // Rakamlar: simülasyon özeti (data/<ilçe>/summary.json), parça fiyatları maliyet tablosundan (tahmin, teklif alınmadı),
 // güvenlik kuralları saha simülatöründen (27 Ekim, ssd-eski dalı Faz 24, 31, 32). Minyatür şehir ve şebeke temsilîdir.
 import * as THREE from 'three';
@@ -523,9 +524,168 @@ function buildTwin() {
   return P;
 }
 
+// ================================================================= 4) POMPA VE ENERJİ
+// İdarenin pompa istasyonu (temsilî, üç pompa) → ana hat → bina (depo, giriş türbini, hidrofor, kolon) ve sağda 24 saat kadranı:
+// istasyona giren debi saat saat (soluk: bugün, dolu: bölümün senaryosu). Debi, pompa sayısı ve hız simülasyondan.
+function buildPump() {
+  const P = makeProduct();
+  const HS = S.scenarios, mxQ = Math.max(...['off', 'on', 'solar'].flatMap((k) => HS[k].hourly.inflow_m3h));
+  const teal = mat(0x0f9e96, { roughness: 0.32, metalness: 0.4 }), tealD = mat(0x0b6f69, { roughness: 0.4, metalness: 0.4 });
+  P.add('zemin', mesh(new THREE.BoxGeometry(5.0, 0.06, 2.6), M.concrete, [-0.95, 0.03, 0]), { step: 0, from: [0, -0.3, 0] });
+  // --- istasyon: emme ve basma kolektörü, üç pompa (salyangoz, kaplin, motor)
+  const st = new THREE.Group(), rotors = [], leds = [], pipeG = mat(0x7d8a91, { metalness: 0.55, roughness: 0.42 });
+  st.add(mesh(new THREE.BoxGeometry(1.55, 0.08, 1.9), M.gray, [-2.6, 0.1, 0]));
+  st.add(pipe(V(-3.32, 0.38, -0.85), V(-3.32, 0.38, 0.85), 0.075, M.blue), pipe(V(-1.95, 0.78, -0.72), V(-1.95, 0.78, 0.72), 0.07, pipeG));
+  [-0.55, 0, 0.55].forEach((z) => {
+    st.add(mesh(new THREE.BoxGeometry(1.0, 0.06, 0.34), M.dark, [-2.7, 0.17, z]));
+    st.add(mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.13, 32), teal, [-3.08, 0.38, z], [0, 0, Math.PI / 2]));      // salyangoz
+    st.add(pipe(V(-3.32, 0.38, z), V(-3.14, 0.38, z), 0.06, M.blue));                                              // emme
+    st.add(pipe(V(-3.08, 0.56, z), V(-3.08, 0.78, z), 0.05, pipeG), pipe(V(-3.08, 0.78, z), V(-1.95, 0.78, z), 0.05, pipeG));   // basma
+    st.add(mesh(new THREE.CylinderGeometry(0.155, 0.155, 0.46, 32), teal, [-2.66, 0.38, z], [0, 0, Math.PI / 2]));  // motor
+    for (let i = 0; i < 8; i++) st.add(mesh(new THREE.TorusGeometry(0.157, 0.007, 6, 28), tealD, [-2.84 + i * 0.05, 0.38, z], [0, Math.PI / 2, 0]));
+    st.add(mesh(new THREE.BoxGeometry(0.12, 0.1, 0.14), M.dark, [-2.6, 0.58, z]));                                  // klemens kutusu
+    const rot = grp(mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.1, 16), M.steel, [0, 0, 0], [0, 0, Math.PI / 2]), mesh(new THREE.BoxGeometry(0.11, 0.03, 0.15), M.orange));
+    rot.position.set(-2.95, 0.38, z); st.add(rot); rotors.push(rot);                                               // kaplin (döner)
+    const led = mesh(new THREE.SphereGeometry(0.02, 10, 8), glow(0x5cd19e, 2.4), [-2.6, 0.64, z]); st.add(led); leds.push(led);
+  });
+  P.add('istasyon', st, { step: 0, from: [-1.2, 0, 0], label: 'İdarenin pompa istasyonu (temsilî)', lo: [-2.6, 1.15, 0] });
+  // --- ana hat: istasyondan binanın deposuna
+  const yM = 0.78, main = grp(pipe(V(-1.95, yM, 0), V(0.05, yM, 0), 0.06, M.blue), pipe(V(0.05, yM, 0), V(0.05, 0.52, 0), 0.04, M.copper));
+  P.add('hat', main, { step: 0, from: [-1, 0, 0], label: 'Şebeke · giriş basıncı', lo: [-0.9, 1.05, 0] });
+  // --- bina: bodrum, altı kat, depo, hidrofor, kolon
+  const bx = 0.55, F0 = 0.62, FH = 0.42, NFL = 6;
+  const bld = new THREE.Group();
+  bld.add(mesh(new THREE.BoxGeometry(1.8, 0.6, 0.06), M.wall, [bx, 0.33, -0.66]), mesh(new THREE.BoxGeometry(0.06, 0.6, 1.3), M.wall, [bx - 0.9, 0.33, 0]));
+  const slabM = new THREE.MeshPhysicalMaterial({ color: 0xbfe4f0, transparent: true, opacity: 0.14, roughness: 0.15, depthWrite: false, side: THREE.DoubleSide });
+  const edgeM = new THREE.LineBasicMaterial({ color: 0x7fd8f2, transparent: true, opacity: 0.55 });
+  for (let f = 0; f <= NFL; f++) {
+    const y = F0 + f * FH;
+    bld.add(mesh(new RoundedBoxGeometry(1.8, 0.035, 1.34, 2, 0.012), slabM, [bx, y, 0]));
+    bld.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1.8, 0.035, 1.34)), edgeM).translateX(bx).translateY(y));
+  }
+  for (const [x, z] of [[-0.9, -0.67], [0.9, -0.67], [-0.9, 0.67], [0.9, 0.67]]) bld.add(mesh(new THREE.BoxGeometry(0.05, NFL * FH, 0.05), M.gray, [bx + x, F0 + NFL * FH / 2, z]));
+  P.add('bina', bld, { step: 0, from: [0, -0.6, 0], label: 'Apartman (altı kat)', lo: [bx, F0 + NFL * FH + 0.25, 0] });
+  const tw = mesh(new THREE.BoxGeometry(0.66, 1, 0.56), M.water); tw.castShadow = false;
+  const tank = grp(mesh(new RoundedBoxGeometry(0.72, 0.42, 0.62, 3, 0.04), M.glass, [0, 0.27, 0]), tw, mesh(new THREE.BoxGeometry(0.76, 0.04, 0.66), M.gray, [0, 0.06, 0]));
+  tank.position.set(0.05, 0, 0); P.add('depo', tank, { step: 0, from: [0, -0.5, 0], label: 'Bodrum deposu', lo: [-0.1, 0.62, 0.2] });
+  const hx = 0.82, hyd = new THREE.Group(), imp = [];
+  hyd.add(mesh(new THREE.BoxGeometry(0.42, 0.04, 0.3), M.dark, [hx, 0.08, 0.12]));
+  for (const dx of [-0.09, 0.09]) {
+    hyd.add(mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.24, 20), teal, [hx + dx, 0.22, 0.12]), mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.12, 20), M.dark, [hx + dx, 0.4, 0.12]));
+    for (let i = 0; i < 5; i++) hyd.add(mesh(new THREE.TorusGeometry(0.057, 0.006, 6, 20), tealD, [hx + dx, 0.13 + i * 0.045, 0.12], [Math.PI / 2, 0, 0]));
+    const fan = mesh(new THREE.BoxGeometry(0.1, 0.012, 0.022), M.orange, [hx + dx, 0.47, 0.12]); hyd.add(fan); imp.push(fan);
+  }
+  hyd.add(mesh(new THREE.CapsuleGeometry(0.08, 0.16, 6, 16), M.blue, [hx + 0.02, 0.24, -0.3]));                       // basınç tankı
+  hyd.add(pipe(V(0.4, 0.12, 0), V(hx - 0.09, 0.12, 0.12), 0.025, M.copper), pipe(V(hx + 0.09, 0.32, 0.12), V(1.2, 0.32, 0.12), 0.025, M.copper),
+    pipe(V(1.2, 0.32, 0.12), V(1.2, 0.32, -0.45), 0.025, M.copper));
+  P.add('hidrofor', hyd, { step: 0, from: [0.8, 0, 0], label: 'Hidrofor', lo: [hx, 0.7, 0.12] });
+  const riser = grp(pipe(V(1.2, 0.32, -0.45), V(1.2, F0 + (NFL - 0.5) * FH + 0.12, -0.45), 0.028, M.copper));
+  const taps = [];
+  for (let f = 0; f < NFL; f++) { const y = F0 + f * FH + 0.12; riser.add(pipe(V(1.2, y, -0.45), V(0.55, y, -0.45), 0.014, M.copper));
+    const tp = mesh(new THREE.SphereGeometry(0.035, 12, 10), glow(0x42b9dd, 1.2), [0.55, y, -0.45]); riser.add(tp); taps.push(tp); }
+  P.add('kolon', riser, { step: 0, from: [0, 0.8, 0], label: 'Kolon → daireler', lo: [1.2, 2.4, -0.45] });
+  // --- 24 saat kadranı
+  const cx = -0.55, cz = 2.3, R = 0.82, dial = new THREE.Group(), bars = [], ghosts = [];
+  dial.add(mesh(new THREE.RingGeometry(R - 0.12, R + 0.12, 96), new THREE.MeshBasicMaterial({ color: 0x0e2a36, transparent: true, opacity: 0.85, side: THREE.DoubleSide }), [cx, 0.006, cz], [-Math.PI / 2, 0, 0]));
+  const ghL = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55 });   // soluk çerçeve: bugün
+  for (let h = 0; h < 24; h++) {
+    const a = (h + 0.5) / 24 * Math.PI * 2, x = cx + Math.sin(a) * R, z = cz - Math.cos(a) * R;
+    const b = mesh(new THREE.BoxGeometry(0.11, 1, 0.11), mat(0x42b9dd, { roughness: 0.6, metalness: 0.0 }), [x, 0.01, z], [0, -a, 0]);
+    b.scale.y = 0.02; dial.add(b); bars.push(b);
+    const gq = HS.off.hourly.inflow_m3h[h] / mxQ * 1.3, g = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(0.12, gq, 0.12)), ghL);
+    g.position.set(x, gq / 2, z); g.rotation.y = -a; dial.add(g); ghosts.push(g);
+  }
+  for (const h of [0, 6, 12, 18]) { const a = h / 24 * Math.PI * 2, sp = textSprite(hh(h), '', 0.34); sp.position.set(cx + Math.sin(a) * (R + 0.3), 0.08, cz - Math.cos(a) * (R + 0.3)); dial.add(sp); }
+  const hand = grp(mesh(new THREE.BoxGeometry(0.018, 0.018, R - 0.15), glow(0xffffff, 1.6), [0, 0.03, -(R - 0.15) / 2]), mesh(new THREE.SphereGeometry(0.04, 12, 10), glow(0xffffff, 1.6), [0, 0.03, 0]));
+  hand.position.set(cx, 0, cz); dial.add(hand);
+  P.add('kadran', dial, { step: 1, until: 5, from: [0, -1.2, 0], label: '24 saat: istasyona giren debi', lo: [cx, 1.75, cz] });
+  // --- güneş (piyasa fiyatı öğlen düşer)
+  const sunM = glow(0xffc94a, 1.5), sun = grp(mesh(new THREE.SphereGeometry(0.2, 32, 20), sunM), mesh(new THREE.RingGeometry(0.27, 0.3, 64), new THREE.MeshBasicMaterial({ color: 0xffd36b, transparent: true, opacity: 0.5, side: THREE.DoubleSide })));
+  sun.position.set(cx - 1.3, 2.2, cz - 1.0);
+  P.add('gunes', sun, { step: 4, until: 5, from: [0, 1.5, 0], label: 'Güneş saatleri · ucuz elektrik', lo: [0, 0.4, 0] });
+  // --- kit (hidrofor ve depo ile)
+  const kit = grp(mesh(new RoundedBoxGeometry(0.22, 0.28, 0.07, 3, 0.015), mat(0xb8bfc4, { roughness: 0.35 })),
+    ...[0, 1, 2].map((i) => mesh(new THREE.SphereGeometry(0.01, 8, 6), glow([0x5cd19e, 0x42b9dd, 0xeba43c][i], 2.5), [-0.05 + i * 0.05, 0.1, 0.04])));
+  kit.position.set(0.55, 0.42, -0.6);
+  kit.add(tube([V(0.11, -0.05, 0.03), V(0.25, -0.2, 0.3), V(0.27, -0.0, 0.6)], 0.006, M.black), tube([V(-0.11, -0.05, 0.03), V(-0.3, -0.05, 0.3), V(-0.45, 0.07, 0.5)], 0.006, M.black));
+  P.add('kit', kit, { step: 6, from: [0, 0, 0.8], label: 'Kit: depo seviyesi + hidrofor durumu', lo: [-0.3, 0.45, 0] });
+  // --- mikro türbin (depo girişinde)
+  const turbR = mesh(new THREE.BoxGeometry(0.02, 0.1, 0.02), M.orange);
+  const turb = grp(mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.16, 24), M.copper, [0, 0, 0], [0, 0, Math.PI / 2]), mesh(new THREE.TorusGeometry(0.09, 0.012, 8, 32), glow(0xeba43c, 1.8), [0, 0, 0], [0, Math.PI / 2, 0]), turbR);
+  turb.position.set(-0.3, yM, 0); P.add('turbin', turb, { step: 7, from: [0, 0.8, 0], label: 'Mikro türbin', lo: [0, 0.3, 0] });
+  // --- hidroforsuz besleme (ödünleşim): ana hattan doğrudan kolona
+  const byp = tube([V(0.05, yM, 0), V(0.5, yM + 0.15, -0.2), V(1.0, yM + 0.05, -0.45), V(1.2, yM + 0.1, -0.45)], 0.022, glow(0xf2a33a, 1.4));
+  P.add('dogrudan', byp, { step: 8, until: 9, grow: true, from: [0, 0, 0], label: 'Hidroforsuz besleme (seçmedik)', lo: [0.6, 1.25, -0.2] });
+  // --- pompa ↔ ikiz: üstte ikiz plakası, istasyon ve hidrofordan veri yayları
+  const twinM = new THREE.MeshPhysicalMaterial({ color: 0x42b9dd, transparent: true, opacity: 0.22, roughness: 0.1, emissive: 0x0d3d4f, emissiveIntensity: 0.8, depthWrite: false });
+  const tw2 = grp(mesh(new RoundedBoxGeometry(1.3, 0.04, 0.9, 3, 0.02), twinM), new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1.3, 0.04, 0.9)), edgeM));
+  tw2.position.set(-1.0, 3.6, -0.2);
+  const arcA = new THREE.CatmullRomCurve3([V(-2.6, 0.7, 0), V(-2.3, 2.6, -0.1), V(-1.2, 3.55, -0.2)]), arcB = new THREE.CatmullRomCurve3([V(hx, 0.5, 0.12), V(0.6, 3.0, -0.1), V(-0.8, 3.55, -0.2)]);
+  const arcM = new THREE.MeshBasicMaterial({ color: new THREE.Color(0x7fd8f2).multiplyScalar(1.2), transparent: true, opacity: 0.55 });
+  const link = grp(tw2, mesh(new THREE.TubeGeometry(arcA, 60, 0.008, 6), arcM), mesh(new THREE.TubeGeometry(arcB, 60, 0.008, 6), arcM));
+  P.add('baglanti', link, { step: 9, from: [0, 1.0, 0], label: 'Dijital ikiz: plan ↔ pompa verisi', lo: [-1.0, 3.9, -0.2] });
+  // akışlar: ana hat (istasyondan depoya), kolon (yukarı), veri (yaylarda iki yönlü)
+  const mkPts = (n, color, size) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+    const p = new THREE.Points(g, new THREE.PointsMaterial({ color: new THREE.Color(color).multiplyScalar(1.6), size, transparent: true, depthWrite: false })); P.root.add(p); return p; };
+  const mainC = new THREE.CatmullRomCurve3([V(-3.08, 0.6, 0), V(-3.08, yM, 0), V(-1.95, yM, 0), V(0.05, yM, 0), V(0.05, 0.5, 0)], false, 'catmullrom', 0);
+  const riseC = new THREE.CatmullRomCurve3([V(hx + 0.09, 0.32, 0.12), V(1.2, 0.32, 0.12), V(1.2, 0.32, -0.45), V(1.2, F0 + (NFL - 0.5) * FH + 0.12, -0.45)], false, 'catmullrom', 0);
+  const bypC = new THREE.CatmullRomCurve3([V(0.05, yM, 0), V(0.5, yM + 0.15, -0.2), V(1.0, yM + 0.05, -0.45), V(1.2, yM + 0.1, -0.45), V(1.2, F0 + (NFL - 0.5) * FH + 0.12, -0.45)]);
+  const NM = 70, NR = 40, ND = 16, pm = mkPts(NM, 0x42b9dd, 0.06), pr = mkPts(NR, 0x7fd8f2, 0.045), pd = mkPts(ND * 2, 0xffffff, 0.05);
+  const um = Array.from({ length: NM }, (_, i) => i / NM), ur = Array.from({ length: NR }, (_, i) => i / NR);
+  let hour = 8;
+  P.update = (dt, ch, ct, t) => {
+    const i = ch.idx, live = i >= 1 && i <= 4;
+    hour = live ? (hour + dt * 1.25) % 24 : 8.5;
+    const key = i <= 1 ? 'off' : i === 4 ? 'solar' : 'on', H = HS[key].hourly;
+    const q = at(H.inflow_m3h, hour) / mxQ, pumps = q > 0.75 ? 3 : q > 0.42 ? 2 : 1;
+    // istasyon: çalışan pompalar döner, ışığı yanar
+    rotors.forEach((r, k) => { const on = k < pumps; r.rotation.x += dt * (on ? 26 : 0); leds[k].material.color.setHex(on ? 0x5cd19e : 0x33403f).multiplyScalar(on ? 2.4 : 1); });
+    // kadran: çubuklar senaryonun saatlik debisine, renk bölüme göre
+    for (let h = 0; h < 24; h++) {
+      const b = bars[h], want = H.inflow_m3h[h] / mxQ * 1.3;
+      b.scale.y += (want - b.scale.y) * Math.min(dt * 3, 1); b.position.y = b.scale.y / 2;
+      const c = i === 3 ? TCOL[S.tariff.period[h]] : i === 4 ? PCOL(S.solar.price_tl_mwh[h]) : i <= 1 ? 0x7d8a91 : 0x1f87b0;
+      b.material.color.lerp(_c.setHex(c), Math.min(dt * 4, 1));
+      ghosts[h].visible = i >= 2 && i <= 4;
+    }
+    hand.rotation.y = -hour / 24 * Math.PI * 2;
+    sunM.color.setHex(0xffc94a).multiplyScalar(hour >= S.solar.hours[0] && hour < S.solar.hours[1] ? 1.8 : 0.35);
+    // ana hat akışı: hız istasyon debisiyle
+    const pos = pm.geometry.attributes.position;
+    for (let k = 0; k < NM; k++) { um[k] = (um[k] + dt * (0.04 + 0.22 * q)) % 1; const p = mainC.getPointAt(um[k]); pos.setXYZ(k, p.x, p.y, p.z); } pos.needsUpdate = true;
+    // kolon: hidrofor (ya da ödünleşim bölümünde doğrudan hat) dairelere basar
+    const bq = at(HS.on.hourly.booster_kw, hour) / Math.max(...HS.on.hourly.booster_kw), cur = i === 8 ? bypC : riseC, pr2 = pr.geometry.attributes.position;
+    for (let k = 0; k < NR; k++) { ur[k] = (ur[k] + dt * (0.12 + 0.25 * bq)) % 1; const p = cur.getPointAt(ur[k]); pr2.setXYZ(k, p.x, p.y, p.z); } pr2.needsUpdate = true;
+    pr.material.color.setHex(i === 8 ? 0xf2a33a : 0x7fd8f2).multiplyScalar(1.6);
+    imp.forEach((f) => (f.rotation.y += dt * (i === 8 ? 0 : 20)));
+    taps.forEach((tp, k) => tp.material.color.setHex(0x42b9dd).multiplyScalar(1 + 1.2 * Math.max(0, Math.sin(t * 3 - k * 0.7))));
+    turbR.rotation.x += dt * 18;
+    // veri yayları
+    pd.visible = i === 9; if (pd.visible) { const p3 = pd.geometry.attributes.position;
+      for (let k = 0; k < ND; k++) { const a = arcA.getPointAt((t * 0.3 + k / ND) % 1), b = arcB.getPointAt(1 - ((t * 0.3 + k / ND) % 1)); p3.setXYZ(k, a.x, a.y, a.z); p3.setXYZ(ND + k, b.x, b.y, b.z); } p3.needsUpdate = true; }
+    return { hour, key, pumps };
+  };
+  return P;
+}
+const _c = new THREE.Color();
+const TCOL = { gece: 0x4a6fe0, gunduz: 0x3fb8a0, puant: 0xeb8b2c };
+const PMAX = Math.max(...S.solar.price_tl_mwh);
+const PCOL = (p) => new THREE.Color(0xc99a1e).lerp(new THREE.Color(0x3d4950), p / PMAX).getHex();
+// kameraya dönük yazı (koyu zeminli)
+function textSprite(top, bottom = '', w = 0.56) {
+  const c = document.createElement('canvas'); c.width = 320; c.height = bottom ? 120 : 72; const g = c.getContext('2d');
+  g.fillStyle = 'rgba(8,20,28,.85)'; g.beginPath(); g.roundRect(4, 4, 312, c.height - 8, 20); g.fill(); g.textAlign = 'center';
+  g.fillStyle = '#e8f3f6'; g.font = '600 40px "IBM Plex Sans", sans-serif'; g.fillText(top, 160, bottom ? 52 : 50, 290);
+  if (bottom) { g.fillStyle = '#9be07a'; g.font = '500 34px "IBM Plex Mono", monospace'; g.fillText(bottom, 160, 98, 290); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthWrite: false, depthTest: false, transparent: true, color: 0xb4b4b4, toneMapped: false }));
+  sp.scale.set(w, w * c.height / 320, 1); sp.renderOrder = 10; return sp;
+}
+
 // ---------------------------------------------------------------- bölüm metinleri (rakamlar özetten)
 const E = S.energy, Q = S.quake, G = S.gray, C = S.counts;
 const turbW = (E.turbine_kwh_d * 1000) / 24 / E.tank_buildings;
+const CMP = S.comparison, yTL = (CMP.pump_tl.off - CMP.pump_tl.on) * 365 / 1e6, solarPct = 100 * (S.solar.ptf_tl.solar / S.solar.ptf_tl.off - 1);
 const spec = (rows) => rows.map(([k, v]) => `<div class="spec"><span>${k}</span><b>${v}</b></div>`).join('');
 const COST = [['Motorlu küresel vana', 60, 90], ['Basınç transmitteri', 40, 70], ['Seviye sensörü', 35, 80], ['ESP32-S3 + LTE-M modem', 25, 40],
   ['MEMS ivmeölçer', 10, 20], ['LiFePO₄ batarya, 24 V besleme', 25, 40], ['IP65 kutu ve bağlantılar', 20, 35], ['Montaj (~2 saat tesisatçı)', 30, 50]];
@@ -577,6 +737,48 @@ const PRODUCTS = [
     { grp: 'Özet', title: 'Maliyet', kicker: 'Hazır parçalar · özel donanım yok', cam: [[1.4, 3.0, 5.6], [-1.1, 1.6, -0.3]], dur: 12, explode: true, prices: true,
       text: 'Bütün parçalar sanayide hazır bulunan standart parçalar. Fiyatlar 2026 piyasa tahmini; tedarikçi teklifiyle doğrulanacak.',
       specs: costHtml, src: ['maliyet tablosu', 'tahmin'] },
+  ] },
+  { id: 'pompa', name: 'Pompa ve enerji', icon: '⚙', build: buildPump, camK: 1.5, chapters: [
+    { grp: 'Başlangıç', title: 'Su iki kez basılıyor', kicker: 'Sorun', cam: [[0.4, 3.0, 6.8], [-0.7, 1.1, 0]], dur: 13,
+      text: `İdarenin pompaları suyu basınçla binaya getirir; bodrumdaki şamandıra bu basıncı depo girişinde yok eder. Sonra hidrofor aynı suyu elektrikle yeniden dairelere basar. İlçede girişte boşa giden basınç günde ${nf(E.inlet_kwh_d)} kWh, hidroforların harcadığı ${nf(E.booster_kwh_d)} kWh.`,
+      specs: () => spec([['Giriş basıncı, ortalama', `${nf(E.inlet_p_mean, 1)} m`], ['Girişte boşa giden', `${nf(E.inlet_kwh_d)} kWh/gün`], ['Hidroforların harcadığı', `${nf(E.booster_kwh_d)} kWh/gün`],
+        ['İdarenin pompaları', `${nf(CMP.pump_kwh.off)} kWh/gün`], ['Depolu bina', nf(E.tank_buildings)]]), src: ['simülasyon'] },
+    { grp: 'İdarenin pompaları', title: 'Tepe saat', kicker: 'Bugün · herkes aynı anda doldurur', cam: [[-0.4, 3.0, 6.6], [-0.7, 0.7, 1.4]], dur: 15, hud: 'debi', labels: ['istasyon', 'kadran'],
+      text: `Sabah herkes aynı anda su çekince binlerce depo aynı anda dolar; istasyonun gördüğü en yüksek debi ${nf(CMP.peak_inflow_m3h.off)} m³/sa olur. Pompa istasyonu ve borular bu tepeye göre boyutlanır; gecenin büyük kısmında pompalar az yükte döner.`,
+      specs: () => spec([['Tepe debi', `${nf(CMP.peak_inflow_m3h.off)} m³/sa`], ['Tepe / günlük ortalama', nf(S.scenarios.off.daily.peak_to_mean, 2)], ['Kadran', 'istasyona giren debi, saat saat'], ['Pompa sayısı', 'temsilî: debiye göre 1–3']]), src: ['simülasyon'] },
+    { title: 'Düzleşen debi', kicker: 'Sanal Baraj · dolum gece ve öğlene yayılır', cam: [[-0.4, 3.0, 6.6], [-0.7, 0.7, 1.4]], dur: 15, hud: 'debi', labels: ['istasyon', 'kadran'],
+      text: `Dijital ikiz her deponun dolumunu planlar. İstasyonun gördüğü tepe debi ${nf(CMP.peak_inflow_m3h.on)} m³/sa seviyesine iner, yüzde ${nf(Math.abs(CMP.peak_inflow_m3h.pct), 1)} daha düşük. Günlük su aynı kalır; pompalar gün boyu daha düz bir yükte çalışır.`,
+      specs: () => spec([['Tepe debi', `${nf(CMP.peak_inflow_m3h.off)} → ${nf(CMP.peak_inflow_m3h.on)} m³/sa`], ['Değişim', `−%${nf(Math.abs(CMP.peak_inflow_m3h.pct), 1)}`],
+        ['Günlük su', `${nf(CMP.inflow_m3.off)} → ${nf(CMP.inflow_m3.on)} m³`], ['Pompa enerjisi', `${nf(CMP.pump_kwh.off)} → ${nf(CMP.pump_kwh.on)} kWh/gün`], ['Beyaz çerçeve', 'bugün']]), src: ['simülasyon'] },
+    { title: 'Ucuz saatte basmak', kicker: 'Üç zamanlı tarife', cam: [[-0.3, 2.6, 5.4], [-0.6, 0.5, 2.1]], dur: 15, hud: 'tarife', labels: ['kadran'],
+      text: `Elektrik puant saatte en pahalı. Dolum puanttan kayınca puant saatte basılan suyun payı yüzde ${nf(100 * CMP.puant_share.off, 1)} seviyesinden yüzde ${nf(100 * CMP.puant_share.on, 1)} seviyesine iner. İdarenin pompa faturası yüzde ${nf(Math.abs(CMP.pump_tl.pct), 1)} azalır, yılda yaklaşık ${nf(yTL, 1)} milyon lira.`,
+      specs: () => spec([['Puant saatteki pay', `%${nf(100 * CMP.puant_share.off, 1)} → %${nf(100 * CMP.puant_share.on, 1)}`], ['Pompa faturası', `${nf(CMP.pump_tl.off)} → ${nf(CMP.pump_tl.on)} TL/gün`],
+        ['Yılda', `~${nf(yTL, 1)} milyon TL`], ['Tarife (gece · gündüz · puant)', `${['gece', 'gunduz', 'puant'].map((k) => nf(S.tariff.tl_per_kwh[k], 2)).join(' · ')} TL/kWh`], ['Renk', 'mavi gece, yeşil gündüz, turuncu puant']]),
+      src: ['simülasyon', 'tarife yaklaşık', 'tahmin'] },
+    { title: 'Güneş saatinde basmak', kicker: `Gün öncesi piyasa · ${S.solar.date}`, cam: [[-0.1, 2.9, 5.8], [-0.3, 1.0, 1.8]], dur: 15, hud: 'gunes', labels: ['kadran', 'gunes'],
+      text: `Gün öncesi piyasada elektrik öğlen güneşle ucuzlar. Plan fiyatı da gözetirse dolumun güneş saatlerindeki payı yüzde ${nf(100 * S.solar.solar_share.off, 1)} seviyesinden yüzde ${nf(100 * S.solar.solar_share.solar, 1)} seviyesine çıkar; örnek günde piyasa maliyeti yüzde ${nf(Math.abs(solarPct), 1)} düşer. Bedeli: bu kipte tepe debi düşmez.`,
+      specs: () => spec([['Güneş saatleri', `${S.solar.hours[0]}:00–${S.solar.hours[1]}:00`], ['Güneş saatindeki dolum', `%${nf(100 * S.solar.solar_share.off, 1)} → %${nf(100 * S.solar.solar_share.solar, 1)}`],
+        ['Piyasa maliyeti (örnek gün)', `${nf(S.solar.ptf_tl.off)} → ${nf(S.solar.ptf_tl.solar)} TL`], ['Tepe debi', `${CMP.peak_inflow_m3h.pct_solar > 0 ? '+' : '−'}%${nf(Math.abs(CMP.peak_inflow_m3h.pct_solar), 1)}`], ['Renk', 'sarı ucuz, gri pahalı saat']]),
+      src: ['EPİAŞ', 'simülasyon'] },
+    { grp: 'Binada', title: 'Hidrofor', kicker: 'Bodrumdan dairelere', cam: [[2.0, 1.5, 2.8], [0.8, 0.6, -0.1]], dur: 12, labels: ['hidrofor', 'kolon', 'depo'],
+      text: `Bodrumdaki depodan dairelere suyu hidrofor basar; en üst kata çıkacak basıncı her gün yeniden üretir. İlçedeki ${nf(E.tank_buildings)} depolu binanın hidroforları günde ${nf(E.booster_kwh_d)} kWh harcar; bu yük sabah ve akşam tepesini izler.`,
+      specs: () => spec([['Hidrofor elektriği', `${nf(E.booster_kwh_d)} kWh/gün`], ['En yüksek saat', `${nf(Math.max(...S.scenarios.on.hourly.booster_kw))} kW`], ['En düşük saat', `${nf(Math.min(...S.scenarios.on.hourly.booster_kw))} kW`],
+        ['Depolu bina', nf(E.tank_buildings)]]), src: ['simülasyon', 'tahmin'] },
+    { title: 'Kit hidroforu izler', kicker: 'Tasarım · aynı akıllı kit', cam: [[1.7, 1.4, 2.4], [0.6, 0.45, -0.3]], dur: 12, labels: ['kit', 'hidrofor'],
+      text: 'Kit depo seviyesini bildiği için depo boşalırken hidrofor kuru çalışmaz. Hidrofor arayüzünden pompanın çalışma süresini ve çıkış basıncını okur; alışılmadık uzun çalışma ya da basınç düşüşü bir kaçağı veya arızayı erkenden haber verir ve dijital ikize düşer.',
+      specs: () => spec([['Kuru çalışma koruması', 'depo seviyesiyle'], ['İzlenen', 'çalışma süresi, çıkış basıncı'], ['Uyarı', 'uzun çalışma, basınç düşüşü → dijital ikiz'], ['Bağlantı', 'röle ve kuru kontak']]), src: ['tasarım'] },
+    { title: 'Basınçtan elektrik', kicker: 'Boşa giden basıncın bir kısmı geri', cam: [[-0.1, 1.35, 1.7], [-0.25, 0.75, 0]], dur: 12, labels: ['turbin', 'depo'],
+      text: `Depo girişine konan mikro türbin boşa giden basıncın bir kısmını elektriğe çevirir: ilçede günde ${nf(E.turbine_kwh_d)} kWh. Binaların yüzde ${nf(100 * E.self_powered_share, 1)} kadarında kit kendi elektriğini üretir.`,
+      specs: () => spec([['Girişte boşa giden', `${nf(E.inlet_kwh_d)} kWh/gün`], ['Türbinle geri', `${nf(E.turbine_kwh_d)} kWh/gün`], ['Türbin verimi', `%${nf(100 * E.turbine_efficiency)} (tahmin)`],
+        ['Kit ihtiyacı', `${nf(E.kit_w, 1)} W`], ['Kendi elektriğini üreten kit', `%${nf(100 * E.self_powered_share, 1)}`]]), src: ['simülasyon', 'tahmin'] },
+    { grp: 'Dürüst ödünleşim', title: 'Hidroforsuz besleme mi?', kicker: 'Bilerek seçmediğimiz yol', cam: [[2.2, 2.0, 4.6], [0.6, 1.2, -0.2]], dur: 14, labels: ['dogrudan', 'kolon'],
+      text: `Şebeke basıncı talebin yüzde ${nf(100 * E.direct_demand_share, 1)} kadarını hidroforsuz besleyebilir; hidrofor elektriği günde ${nf(E.direct_saving_kwh_d)} kWh azalır. Ama o su depodan geçmezse sanal baraj küçülür ve yük yeniden tepe saate biner. Bu yüzden önermiyoruz.`,
+      specs: () => spec([['Hidroforsuz beslenebilen talep', `%${nf(100 * E.direct_demand_share, 1)}`], ['Hidrofor tasarrufu', `${nf(E.direct_saving_kwh_d)} kWh/gün (%${nf(100 * E.direct_saving_kwh_d / E.booster_kwh_d)})`],
+        ['Bedeli', 'sanal baraj küçülür, tepe geri gelir'], ['Karar', 'önerilmiyor; ikizde ölçülebilir']]), src: ['simülasyon'] },
+    { grp: 'Birlikte', title: 'Pompa ile ikiz konuşursa', kicker: 'Öneri · pompa üreticisiyle ortak çalışma', cam: [[0.8, 3.4, 7.4], [-0.6, 1.6, 0]], dur: 14, labels: ['baglanti', 'istasyon', 'hidrofor'],
+      text: 'Akıllı pompalar debiyi, basıncı ve enerjiyi zaten ölçüyor. Bu veri dijital ikize akarsa plan tahminle değil ölçümle kurulur; ikiz de pompaya 24 saatlik dolum planını ve hedef basıncı verir. İstasyondan bodruma tek bir plan.',
+      specs: () => spec([['Pompadan ikize', 'debi, basınç, güç, çalışma süresi, arıza'], ['İkizden pompaya', '24 saatlik plan, hedef basınç'], ['Bağlantı', 'Modbus ya da BACnet (yaygın bina protokolleri)'],
+        ['Durum', 'öneri; bir pompa üreticisiyle henüz denenmedi']]), src: ['tasarım'] },
   ] },
   { id: 'gri', name: 'Gri su ünitesi', icon: '♻', build: buildGray, camK: 1.45, chapters: [
     { grp: 'Başlangıç', title: 'İçme suyu tuvalete gidiyor', kicker: 'Sorun', cam: [[2.4, 3.2, 4.4], [1.6, 2.5, 0]], dur: 10,
@@ -654,7 +856,7 @@ let prod = null, P = null, ci = 0, ct = 0, playing = true, explodeK = 0, explode
 // Konuşan Su: bölüm anlatımı (ilk dokunuştan sonra; tarayıcı sesi kullanıcı etkileşimi olmadan çalmaz)
 const VO = await createVoice();
 let voiceOn = true, armed = false, spoken = true;
-const narr = (c) => `${c.title}. ${c.text}`;
+const narr = (c) => `${c.title}${/[.?!]$/.test(c.title) ? '' : '.'} ${c.text}`;   // başlık soru işaretiyle bitebilir
 const labelsEl = $('#labels');
 function setProduct(id) {
   prod = PRODUCTS.find((p) => p.id === id) || PRODUCTS[0];
@@ -708,7 +910,17 @@ function placeLabels() {
 const TAR = { gece: 'gece', gunduz: 'gündüz', puant: 'puant' };
 function hud(st) {
   const c = prod.chapters[ci], el = $('#u-hud');
-  if (prod.id !== 'kit' || !c.hud) { if (el._h) { el.innerHTML = ''; el._h = ''; } return; }
+  if (!c.hud || (prod.id !== 'kit' && prod.id !== 'pompa')) { if (el._h) { el.innerHTML = ''; el._h = ''; } return; }
+  if (prod.id === 'pompa') {
+    const card = (l, v, u, cls = '') => `<div class="hud ${cls}"><small>${l}</small><b>${v}<i>${u}</i></b></div>`;
+    const Hp = S.scenarios[st.key].hourly, h = st.hour, hi = Math.floor(((h % 24) + 24) % 24);
+    let html = card('Saat', hh(h), '') + card('İstasyon debisi', nf(at(Hp.inflow_m3h, h)), 'm³/sa');
+    if (c.hud === 'debi') html += card('Çalışan pompa', st.pumps, '/ 3');
+    if (c.hud === 'tarife') html += card('Tarife', TAR[S.tariff.period[hi]], '', S.tariff.period[hi] === 'puant' ? 'alarm' : '') + card('Pompa gücü', nf(at(Hp.pump_kw, h)), 'kW');
+    if (c.hud === 'gunes') html += card('Piyasa fiyatı', nf(S.solar.price_tl_mwh[hi]), 'TL/MWh', hi >= S.solar.hours[0] && hi < S.solar.hours[1] ? 'ok' : '');
+    if (el._h !== html) { el.innerHTML = html; el._h = html; }
+    return;
+  }
   const H = S.scenarios.on.hourly, h = st.hour, fill = clamp(at(H.stored_m3, h) / S.tank_volume_m3 * 0.92 + 0.05, 0.05, 0.98);
   const card = (l, v, u, cls = '') => `<div class="hud ${cls}"><small>${l}</small><b>${v}<i>${u}</i></b></div>`;
   const bar = nf(at(H.p_mean, h) / 10.2, 2);

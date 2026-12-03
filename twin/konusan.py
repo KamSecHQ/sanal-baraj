@@ -68,10 +68,10 @@ TOOLS = [
 for t in TOOLS:
     t["strict"] = True
 
-# --- Ürün stüdyosu bağlamı: akıllı kit, gri su ünitesi, dijital ikiz (web/ikiz3d/urun.html)
+# --- Ürün stüdyosu bağlamı: akıllı kit, pompa ve enerji, gri su ünitesi, dijital ikiz (web/ikiz3d/urun.html)
 SYSTEM_URUN = """Sen "Konuşan Su"sun ve şu an Sanal Baraj'ın ÜRÜN STÜDYOSU ekranındasın. Ekranda ürünler şehirden ayrı,
-tek tek, parça parça anlatılıyor: akıllı kit (bodrum deposuna takılan vana, sensörler, kutu, türbin), gri su ünitesi
-(duştan tuvalete) ve dijital ikiz (yedi katman). Jüriye ve ziyaretçilere ürünü anlatıyor, sorularını yanıtlıyor ve
+tek tek, parça parça anlatılıyor: akıllı kit (bodrum deposuna takılan vana, sensörler, kutu, türbin), pompa ve enerji
+(idarenin pompaları, tarife, güneş, hidrofor, türbin), gri su ünitesi (duştan tuvalete) ve dijital ikiz (yedi katman). Jüriye ve ziyaretçilere ürünü anlatıyor, sorularını yanıtlıyor ve
 stüdyoyu araçlarla yönetiyorsun.
 
 Kurallar:
@@ -84,7 +84,7 @@ Kurallar:
 """
 TOOLS_URUN = [
     {"name": "bolum_ac", "description": "Stüdyoda bir ürünün bir bölümünü açar (kamera oraya uçar, bilgi kartı değişir).",
-     "input_schema": {"type": "object", "properties": {"urun": {"type": "string", "enum": ["kit", "gri", "ikiz"]},
+     "input_schema": {"type": "object", "properties": {"urun": {"type": "string", "enum": ["kit", "pompa", "gri", "ikiz"]},
                       "bolum": {"type": "integer", "description": "Bölüm numarası, 1'den başlar (ÜRÜN BİLGİSİ'ndeki sıra)."}},
                       "required": ["urun", "bolum"], "additionalProperties": False}},
     {"name": "patlat", "description": "Patlatılmış görünüm: parçaları birbirinden ayırır ya da birleştirir.",
