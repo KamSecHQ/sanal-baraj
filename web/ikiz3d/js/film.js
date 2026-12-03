@@ -164,7 +164,7 @@ export function createFilm(ctx) {
   const mmss = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
   function stop(msg) {
     if (!F) return;
-    clearTimeout(F.timer); F = null;
+    clearTimeout(F.timer); F.tok = null; F = null;
     document.body.classList.remove('film'); $('#film').hidden = true; W.controls.enabled = true;
     B.uni.uGrow.value = 1; NW.setVisible(true); ctx.LIFE?.setVisible(true); ctx.holoOff = false;
     ctx.stopVoice?.(); ctx.music?.stop();
@@ -173,7 +173,10 @@ export function createFilm(ctx) {
   function play(id) {
     const film = FILMS[id]; if (!film) return;
     api.stopTour?.(); stop();
-    F = { id, film, shots: film.shots(), i: -1, cam: null, t: 0, t0: performance.now(), total: duration(id) };
+    F = { id, film, shots: film.shots(), i: -1, cam: null, t: 0, t0: performance.now(), total: duration(id), paused: false };
+    // sahnelerin film içindeki başlangıç saniyeleri (ileri/geri sarma ve ilerleme çubuğu için)
+    F.starts = []; let acc = 2.6; for (const x of F.shots) { F.starts.push(acc); acc += shotDur(x) + 0.7; }
+    marks(); ui();
     $('#film-time').textContent = `0:00 / ${mmss(F.total)}`; $('#film-bar').style.width = '0%';
     document.body.classList.add('film'); $('#film').hidden = false; W.controls.enabled = false;
     ctx.music?.start();
@@ -207,11 +210,45 @@ export function createFilm(ctx) {
     let spoke = !voice || !ctx.speak, timed = false;
     const go = () => { if (F?.tok !== tok || tok.sent || !(spoke && timed)) return; tok.sent = true; F.timer = setTimeout(next, 700); };
     setTimeout(() => { timed = true; go(); }, F.dur * 1000);
-    if (!spoke) { setTimeout(() => ctx.speak(s.text, () => { spoke = true; go(); }), 500); setTimeout(() => { spoke = true; go(); }, (F.dur + 14) * 1000); }   // ses takılırsa da ilerle
+    if (!spoke) { setTimeout(() => { if (F?.tok === tok) ctx.speak(s.text, () => { spoke = true; go(); }); }, 500); setTimeout(() => { spoke = true; go(); }, (F.dur + 14) * 1000); }   // ses takılırsa da ilerle
+    ui();
   }
   const v = new THREE.Vector3(), tv = new THREE.Vector3();
+  // --- oynatıcı denetimleri: durdur/devam, önceki/sonraki sahne, çubukta tıklanan yere atla
+  function goto(k) {
+    if (!F) return;
+    k = Math.max(0, Math.min(F.shots.length - 1, k));
+    clearTimeout(F.timer); F.tok = null; ctx.stopVoice?.();
+    F.paused = false; F.i = k - 1; F.t0 = performance.now() - F.starts[k] * 1000;
+    $('#film-card').classList.remove('in');
+    next();
+  }
+  function pause(v) {
+    if (!F) return;
+    const want = v ?? !F.paused;
+    if (want === F.paused) return;
+    if (want) { F.paused = true; F.pausedAt = performance.now(); clearTimeout(F.timer); F.tok = null; ctx.stopVoice?.(); api.play(false); ui(); }
+    else goto(Math.max(F.i, 0));   // devam: içinde bulunulan sahne baştan (anlatım yarıda kalmasın)
+  }
+  const prev = () => { if (!F) return; goto(F.t > 3 || F.paused ? F.i : F.i - 1); };
+  const fwd = () => { if (!F) return; if (F.i >= F.shots.length - 1) stop(); else goto(F.i + 1); };
+  function seek(frac) {
+    if (!F) return;
+    const t = frac * F.total; let k = 0;
+    F.starts.forEach((s0, j) => { if (s0 <= t) k = j; });
+    goto(k);
+  }
+  function ui() {
+    const b = $('#film-play'); if (b) { b.textContent = F?.paused ? '▶' : '❚❚'; b.title = F?.paused ? 'Devam (boşluk)' : 'Durdur (boşluk)'; }
+    document.body.classList.toggle('film-paused', !!F?.paused);
+  }
+  function marks() {
+    const el = $('#film-marks'); if (!el || !F) return;
+    el.innerHTML = F.starts.map((s0, j) => `<i style="left:${(100 * s0 / F.total).toFixed(2)}%" title="Sahne ${j + 1}"></i>`).join('');
+  }
   function update(dt) {
     if (!F) return;
+    if (F.paused) return;
     F.t += dt;
     const el = Math.min((performance.now() - F.t0) / 1000, F.total);
     $('#film-time').textContent = `${mmss(el)} / ${mmss(F.total)}`; $('#film-bar').style.width = `${(100 * el / F.total).toFixed(2)}%`;
@@ -226,5 +263,5 @@ export function createFilm(ctx) {
   }
   // seslendirme için bütün metinler (scripts/film_sesleri.py okur)
   const texts = () => Object.fromEntries(Object.entries(FILMS).filter(([k]) => k !== 'tam').map(([k, f]) => [k, f.shots().map((x) => x.text)]));
-  return { FILMS, texts, duration, mmss, play, stop, update, get active() { return !!F; }, setVoice(x) { voice = x; } };
+  return { FILMS, texts, duration, mmss, play, stop, update, pause, prev, next: fwd, seek, get active() { return !!F; }, get paused() { return !!F?.paused; }, setVoice(x) { voice = x; } };
 }

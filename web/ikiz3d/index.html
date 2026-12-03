@@ -15,7 +15,7 @@
 
 <header id="brand">
   <div class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 26 L10 8 L22 8 L28 26 Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 20 Q16 16 24 20 L26 26 L6 26 Z" fill="currentColor" opacity=".8"/></svg></div>
-  <div><b>Sanal Baraj</b><span id="brand-sub">Bayrampaşa · 3B dijital ikiz</span>
+  <div><a id="home-link" href="../../" title="Ana sayfaya dön">← Ana sayfa</a><b>Sanal Baraj</b><span id="brand-sub">Bayrampaşa · 3B dijital ikiz</span>
     <label class="bolge"><span>İlçe</span><select id="bolge" aria-label="İlçe seç"></select></label></div>
 </header>
 
@@ -51,14 +51,23 @@
 </div>
 
 <div id="close-title" hidden></div>
+<button id="close-back" class="back-btn" hidden title="Yakın plandan çık (Esc)">← Genel görünüme dön</button>
+<button id="ist-back" class="back-btn" hidden title="İstanbul haritasından ilçeye dön">← İlçeye dön</button>
 <div id="film" hidden>
   <div class="bar top"></div><div class="bar bot"></div>
   <div id="film-card"><div class="fk">Sanal Baraj · Bayrampaşa</div><div id="film-title"></div><div id="film-sub"></div></div>
-  <div id="film-cap"></div><canvas id="wave"></canvas><div id="film-n"></div><div id="film-time"></div><div id="film-prog"><i id="film-bar"></i></div>
-  <button id="film-close">✕ Filmi kapat (Esc)</button>
+  <div id="film-cap"></div><canvas id="wave"></canvas><div id="film-n"></div><div id="film-time"></div>
+  <div id="film-prog" title="Tıkla: o sahneye git"><i id="film-bar"></i><div id="film-marks"></div></div>
+  <div id="film-ctl" role="group" aria-label="Film denetimi">
+    <button id="film-prev" title="Önceki sahne (←)">⏮</button><button id="film-play" title="Durdur (boşluk)">❚❚</button><button id="film-next" title="Sonraki sahne (→)">⏭</button>
+  </div>
+  <div id="film-paused">Duraklatıldı · devam için boşluk ya da ▶</div>
+  <button id="film-close">✕ Filmden çık (Esc)</button>
 </div>
-<div id="caption-wrap"><div id="caption" hidden></div><span id="caption-n"></span></div>
-<div id="split" hidden><i></i><span id="split-a" class="tag a"></span><span id="split-b" class="tag b"></span></div>
+<div id="caption-wrap"><div id="caption" hidden></div><span id="caption-n"></span>
+  <div id="tour-ctl" role="group" aria-label="Tur denetimi"><button id="tour-prev" title="Önceki adım (←)">⏮</button><button id="tour-play" title="Durdur/devam (boşluk)">❚❚</button><button id="tour-next" title="Sonraki adım (→)">⏭</button><button id="tour-exit" title="Turdan çık (Esc)">✕ Turdan çık</button></div>
+</div>
+<div id="split" hidden><i></i><span id="split-a" class="tag a"></span><span id="split-b" class="tag b"></span><button id="split-x" title="Karşılaştırmayı kapat (K)">✕ Karşılaştırmayı kapat</button></div>
 <div id="inspector" hidden></div>
 
 <section id="talk" aria-label="Konuşan Su">

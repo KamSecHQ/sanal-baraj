@@ -167,13 +167,13 @@ function enterClose() {
   W.flyTo({ target: v.target, dist: v.dist, tilt: v.tilt, heading: v.heading, dur: 3 });
   setHour(CLOSE[m.id].hour); togglePlay(!CLOSE[m.id].still); ctx.speed = 0.5;
   document.querySelectorAll('#speed button').forEach((x) => x.classList.toggle('on', +x.dataset.s === 0.5));
-  $('#close-title').textContent = v.title; $('#close-title').hidden = false;
+  $('#close-title').textContent = v.title; $('#close-title').hidden = false; $('#close-back').hidden = false;
   $('#btn-close')?.classList.add('on');
 }
 function exitClose(fly = true) {
   clearTimeout(closeTimer);
   if (!CU.active) return;
-  CU.hide(); B.hide(null); G.setHole?.(0, 0, 0); W.controls.maxPolarAngle = Math.PI * 0.47; $('#close-title').hidden = true; $('#btn-close')?.classList.remove('on');
+  CU.hide(); B.hide(null); G.setHole?.(0, 0, 0); W.controls.maxPolarAngle = Math.PI * 0.47; $('#close-title').hidden = true; $('#close-back').hidden = true; $('#btn-close')?.classList.remove('on');
   NW.inlets.visible = true; if (leakTrue) leakTrue.visible = true; if (ctx.mode) { NW.valves.visible = !!ctx.mode.valves; quakeFx.visible = !!ctx.mode.quake; rain.visible = !!ctx.mode.rain; LIFE.setStorm(!!ctx.mode.rain); }
   setLabels([]);
   if (ctx.mode) { setXray(ctx.mode.xray); if (fly && ctx.mode.cam) W.flyTo(ctx.mode.cam); }
@@ -252,12 +252,12 @@ function dogLabels() {
     note: 'Şebeke OpenStreetMap\'ten üretilmiş modeldir; mutlak basınç değil, mahalle sıralaması sınandı. Sonuç: ikizin basınç alanı borunun nerede daha çok kırıldığını gösteriyor (basınç pilotunun hedefi); susuzluk şikâyetini açıklamıyor, çünkü susuzluk büyük ölçüde iletim ve arz tarafından geliyor ve bu taraf modelde yok. Kaynak: İBB Açık Veri 2023.',
   });
 }
-let istSaved = null;
+let istSaved = null, istFrom = null;   // İstanbul haritasına hangi kipten girildi (geri dönüş için)
 function istLabels() {
   setLabels(IST.labelSpots().map(({ x, y, h, r }) => ({ v: new THREE.Vector3(x, h + 120, -y), html: `<b>${r.rank}. ${r.name}</b>${IST.f1(r.v)}${r.twin ? ' · ikiz hazır' : ''}`, cls: (r.slug === SLUG ? 'water' : r.rank <= 3 ? 'ochre' : '') + ' mini' })));
 }
 async function enterIstanbul() {
-  ctx.ist = true; IST.show(true); exitClose(false); clearTimeout(closeTimer);
+  ctx.ist = true; IST.show(true); exitClose(false); clearTimeout(closeTimer); $('#ist-back').hidden = false;
   await IST.load(); if (!ctx.ist) return;
   if (!istSaved) istSaved = { far: W.camera.far, max: W.controls.maxDistance, fog: W.scene.fog.density };
   W.camera.far = 400000; W.camera.updateProjectionMatrix(); W.controls.maxDistance = 260000; W.scene.fog.density = 0.0000022; W.sky.scale.setScalar(8);
@@ -266,7 +266,7 @@ async function enterIstanbul() {
   istLabels(); refresh(true);
 }
 function exitIstanbul() {
-  ctx.ist = false; IST.show(false);
+  ctx.ist = false; IST.show(false); $('#ist-back').hidden = true;
   if (istSaved) { W.camera.far = istSaved.far; W.camera.updateProjectionMatrix(); W.controls.maxDistance = istSaved.max; W.scene.fog.density = istSaved.fog; W.sky.scale.setScalar(1); istSaved = null; }
 }
 $('#panel-kpis').addEventListener('click', (e) => {
@@ -290,6 +290,7 @@ function setMode(id, opts = {}) {
   if (ctx.mode) ctx.userActed = true;
   if (document.body.classList.contains('intro')) { document.body.classList.remove('intro'); $('#intro').hidden = true; }
   exitClose(false);
+  const prevMode = ctx.mode?.id;
   if (ctx.mode && ctx.mode.id !== id) ripple(m.color);
   ctx.mode = m;
   nav.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.id === id));
@@ -305,6 +306,7 @@ function setMode(id, opts = {}) {
   renderScens(); renderKat(); setLabels([]);
   if (m.id === 'dogrulama') dogLabels();
   if (m.quake) setLabels(D.quake.breaks.map((b) => ({ v: toV(...b.ll, 40), html: `<b>${b.kind === 'kirik' ? 'Boru kırığı' : 'Sızıntı'}</b>${b.area} · Ø${b.d} mm`, cls: b.kind === 'kirik' ? 'alarm' : 'ochre' })));
+  if (m.istanbul && !ctx.ist) istFrom = prevMode;
   if (m.istanbul) enterIstanbul(); else if (ctx.ist) exitIstanbul();
   if (m.istanbul) { /* kamera enterIstanbul içinde */ } else
   if (m.cam && !opts.keepCam) W.flyTo(ctx.view === '2b' ? { target: m.cam.target, dist: Math.min(m.cam.dist * 1.1, 11000), tilt: 0.4, heading: 0 } : m.cam);
@@ -510,30 +512,47 @@ function tourSteps() {
     { m: 'bilanco', h: 13, d: 14, close: false, t: `Toplamda günde ${nfT(save)} m³, yılda ${nfT(save * 365 / 1e6, 2)} milyon m³ içme suyu şebekeden çekilmiyor. Yeni bir baraj kurmadan: Sanal Baraj.` },
   ];
 }
-let tour = null, tourVoice = true;
+let tour = null, tourVoice = true, tourList = null, tourIdx = 0, tourPaused = false;
 ctx.tourTexts = () => tourSteps().map((x) => x.t);
-function startTour() {
-  stopTour(); let i = 0; const steps = tourSteps(); document.body.classList.add('tour'); $('#btn-tour').classList.add('on'); ctx.music?.start();
-  ctx.userActed = true;
-  const step = () => {
-    if (i >= steps.length) return stopTour();
-    const st = steps[i++], tok = {};
-    tour = tok;
-    setMode(st.m, { scen: st.sc, hour: st.h, noClose: st.close === false || st.kat });
-    togglePlay(!!st.play); ctx.speed = 1;
-    $('#caption').textContent = st.t; $('#caption').hidden = false; $('#caption').classList.remove('in'); void $('#caption').offsetWidth; $('#caption').classList.add('in');
-    $('#caption-n').textContent = `${i} / ${steps.length}`;
-    if (st.kat && D.katilim) { setXray(true); D.katilim.forEach((r, k) => setTimeout(() => { if (tour !== tok) return; ctx.katilim = r.participation; renderKat(); refresh(true); }, 900 + k * 1700)); }
-    let spoke = !tourVoice, timed = false;
-    const next = () => { if (tour !== tok || tok.sent || !(spoke && timed)) return; tok.sent = true; if (st.kat) ctx.katilim = 1; tour.t = setTimeout(step, 900); };
-    tok.t = setTimeout(() => { timed = true; next(); }, st.d * 1000);
-    if (tourVoice && ctx.speak) { setTimeout(() => ctx.speak(st.t, () => { spoke = true; next(); }), 700); setTimeout(() => { spoke = true; next(); }, (st.d + 14) * 1000); }
-  };
-  step();
+function startTour(from = 0) {
+  stopTour(); tourList = tourSteps(); tourIdx = from; tourPaused = false;
+  document.body.classList.add('tour'); $('#btn-tour').classList.add('on'); ctx.music?.start();
+  ctx.userActed = true; tourStep();
 }
-function stopTour() { if (tour) clearTimeout(tour.t); tour = null; document.body.classList.remove('tour'); $('#btn-tour').classList.remove('on'); $('#caption').hidden = true; ctx.stopVoice?.(); ctx.music?.stop(); }
+function tourStep() {
+  if (tourIdx >= tourList.length) return stopTour();
+  const st = tourList[tourIdx++], tok = {}, n = tourIdx;
+  tour = tok; tourPaused = false; tourUi();
+  setMode(st.m, { scen: st.sc, hour: st.h, noClose: st.close === false || st.kat });
+  togglePlay(!!st.play); ctx.speed = 1;
+  $('#caption').textContent = st.t; $('#caption').hidden = false; $('#caption').classList.remove('in'); void $('#caption').offsetWidth; $('#caption').classList.add('in');
+  $('#caption-n').textContent = `${n} / ${tourList.length}`;
+  if (st.kat && D.katilim) { setXray(true); D.katilim.forEach((r, k) => setTimeout(() => { if (tour !== tok) return; ctx.katilim = r.participation; renderKat(); refresh(true); }, 900 + k * 1700)); }
+  let spoke = !tourVoice, timed = false;
+  const next = () => { if (tour !== tok || tok.sent || !(spoke && timed)) return; tok.sent = true; if (st.kat) ctx.katilim = 1; tok.t = setTimeout(tourStep, 900); };
+  tok.t = setTimeout(() => { timed = true; next(); }, st.d * 1000);
+  if (tourVoice && ctx.speak) { setTimeout(() => { if (tour === tok) ctx.speak(st.t, () => { spoke = true; next(); }); }, 700); setTimeout(() => { spoke = true; next(); }, (st.d + 14) * 1000); }
+}
+// tur denetimi: önceki/sonraki adım, durdur/devam (devamda adım baştan)
+function tourGoto(k) {
+  if (!tourList) return;
+  if (tour) clearTimeout(tour.t); ctx.stopVoice?.();
+  tourIdx = Math.max(0, Math.min(tourList.length - 1, k)); tourStep();
+}
+function tourPause(v) {
+  if (!tourList) return;
+  const want = v ?? !tourPaused; if (want === tourPaused) return;
+  if (want) { if (tour) clearTimeout(tour.t); tour = { paused: true }; tourPaused = true; ctx.stopVoice?.(); togglePlay(false); tourUi(); }
+  else tourGoto(tourIdx - 1);
+}
+function tourUi() { const b = $('#tour-play'); if (b) b.textContent = tourPaused ? '▶' : '❚❚'; document.body.classList.toggle('tour-paused', tourPaused); }
+function stopTour() { if (tour) clearTimeout(tour.t); tour = null; tourList = null; tourPaused = false; document.body.classList.remove('tour', 'tour-paused'); $('#btn-tour').classList.remove('on'); $('#caption').hidden = true; ctx.stopVoice?.(); ctx.music?.stop(); }
+$('#tour-prev').onclick = () => tourGoto(tourIdx - 2);
+$('#tour-next').onclick = () => (tourIdx >= tourList.length ? stopTour() : tourGoto(tourIdx));
+$('#tour-play').onclick = () => tourPause();
+$('#tour-exit').onclick = () => stopTour();
 $('#btn-voice').onclick = () => { tourVoice = !tourVoice; ctx.FILM?.setVoice(tourVoice); $('#btn-voice').classList.toggle('on', tourVoice); $('#btn-voice').textContent = tourVoice ? '🔊 Anlatım' : '🔇 Anlatım'; if (!tourVoice) ctx.stopVoice?.(); };
-$('#btn-tour').onclick = () => (tour ? stopTour() : startTour());
+$('#btn-tour').onclick = () => (tourList ? stopTour() : startTour());
 $('#drawer-close').onclick = () => ($('#drawer').hidden = true);
 $('#drawer').onclick = (e) => { if (e.target.id === 'drawer') $('#drawer').hidden = true; };
 
@@ -573,6 +592,19 @@ function inspect(bid) {
 // --- klavye
 addEventListener('keydown', (e) => {
   if (e.target.tagName === 'INPUT') return;
+  if (FILM.active) {   // film sırasında: boşluk durdur/devam, oklar sahne, Esc çık
+    if (e.key === ' ') { e.preventDefault(); return FILM.pause(); }
+    if (e.key === 'ArrowLeft') return FILM.prev();
+    if (e.key === 'ArrowRight') return FILM.next();
+    if (e.key === 'Escape') return FILM.stop();
+    return;
+  }
+  if (tourList) {   // tur sırasında da aynı tuşlar
+    if (e.key === ' ') { e.preventDefault(); return tourPause(); }
+    if (e.key === 'ArrowLeft') return tourGoto(tourIdx - 2);
+    if (e.key === 'ArrowRight') return (tourIdx >= tourList.length ? stopTour() : tourGoto(tourIdx));
+    if (e.key === 'Escape') return stopTour();
+  }
   const m = MODES.find((x) => x.key === e.key); if (m) return setMode(m.id);
   if (e.key === 'x' || e.key === 'X') setXray(!ctx.xray);
   else if (e.key === ' ') { e.preventDefault(); togglePlay(); }
@@ -581,7 +613,7 @@ addEventListener('keydown', (e) => {
   else if (e.key === 'ArrowLeft') { setHour(ctx.hour - 1); refresh(); }
   else if (e.key === 'Escape') { $('#drawer').hidden = true; $('#inspector').hidden = true; stopTour(); FILM.stop(); exitClose(); }
   else if (e.key === 'z' || e.key === 'Z') (CU.active ? exitClose() : enterClose());
-  else if (e.key === 't' || e.key === 'T') (tour ? stopTour() : startTour());
+  else if (e.key === 't' || e.key === 'T') (tourList ? stopTour() : startTour());
   else if (e.key === 'k' || e.key === 'K') setCompare(!ctx.compare);
   else if (e.key === 'h' || e.key === 'H') setView(ctx.view === '2b' ? '3b' : '2b');
   else if (e.key === 'u' || e.key === 'U') location.href = 'urun.html';
@@ -593,6 +625,13 @@ addEventListener('keydown', (e) => {
 ctx.api = { setView: (v) => setView(v), startVitrin: () => startVitrin(), setKatilim: (p) => { ctx.katilim = p; renderKat(); refresh(true); }, enterClose, exitClose, setCompare, startTour, stopTour, setMode, setScen, setHour: (h) => { setHour(h); refresh(); }, play: (v) => togglePlay(v), setXray, flyTo: W.flyTo, modes: MODES, toV, inspect };
 const FILM = createFilm(ctx); ctx.FILM = FILM; ctx.api.film = (id) => FILM.play(id);
 $('#film-close').onclick = () => FILM.stop();
+$('#close-back').onclick = () => exitClose();
+$('#ist-back').onclick = () => setMode(istFrom && istFrom !== 'istanbul' ? istFrom : 'bilanco');
+$('#split-x').onclick = () => setCompare(false);
+$('#film-play').onclick = () => FILM.pause();
+$('#film-prev').onclick = () => FILM.prev();
+$('#film-next').onclick = () => FILM.next();
+$('#film-prog').onclick = (e) => { const r = e.currentTarget.getBoundingClientRect(); FILM.seek((e.clientX - r.left) / r.width); };
 $('#btn-film').onclick = () => FILM.play('ikiz');
 $('#btn-tamfilm').onclick = () => FILM.play('tam');
 setTimeout(() => { $('#btn-film').textContent = `🎬 Dijital ikiz · ${FILM.mmss(FILM.duration('ikiz'))}`; $('#btn-tamfilm').textContent = `🎬 Tam film · ${FILM.mmss(FILM.duration('tam'))}`; }, 1500);
@@ -686,15 +725,20 @@ function firstFrame() {
   // ?kip=<kip>: o kiple aç (eski 2B arayüzden gelen bağlantılar da buraya çevrilir); ?tur=1: sunum turu düğmesi
   const KIP = QS.get('kip');
   if (KIP && MODES.find((m) => m.id === KIP)) setMode(KIP, { noClose: QS.get('gorunum') === '2b' });
-  if (QS.get('tur') === '1') {
-    const b = document.createElement('button'); b.id = 'film-start';
-    b.innerHTML = `<span>▶</span><b>Sunum turu</b><small>Bütün fikirler sırayla · anlatımlı</small>`;
-    b.onclick = () => { b.remove(); startTour(); }; document.body.appendChild(b); return;
-  }
+  // başlat ekranı: büyük düğme ve altında "geç" (filmi ya da turu açmadan ikize geç)
+  const overlay = (html, go) => {
+    const b = document.createElement('button'); b.id = 'film-start'; b.innerHTML = html;
+    const k = document.createElement('button'); k.id = 'film-skip'; k.textContent = 'Geç, dijital ikize git →';
+    b.onclick = () => { b.remove(); k.remove(); go(); };
+    k.onclick = () => { b.remove(); k.remove(); if (!KIP) setMode('bilanco'); };
+    document.body.append(b, k); return b;
+  };
+  if (QS.get('tur') === '1') { overlay(`<span>▶</span><b>Sunum turu</b><small>Bütün fikirler sırayla · anlatımlı</small>`, () => startTour()); return; }
   if (FILM_Q && FILM.FILMS[FILM_Q]) {
-    const b = document.createElement('button'); b.id = 'film-start';
-    b.innerHTML = `<span>▶</span><b>${FILM.FILMS[FILM_Q].title || 'Film'}</b><small>Filmi başlat · ${FILM.mmss(FILM.duration(FILM_Q))} · sesli</small>`;
-    b.onclick = () => { b.remove(); FILM.play(FILM_Q); }; document.body.appendChild(b); return;
+    const lbl = () => `<span>▶</span><b>${FILM.FILMS[FILM_Q].title || 'Film'}</b><small>Filmi başlat · ${FILM.mmss(FILM.duration(FILM_Q))} · sesli</small>`;
+    const b = overlay(lbl(), () => FILM.play(FILM_Q));
+    setTimeout(() => { if (b.isConnected) b.innerHTML = lbl(); }, 1500);   // ses süreleri yüklenince doğru süre
+    return;
   }
   startIntro();
 }

@@ -326,3 +326,42 @@ body.v2b .lab.dma b { font-size: 12px; color: #7FD8F2; }
 .dog-il { font-size: 12.5px; color: var(--ink-2); margin-top: 8px; line-height: 1.5; }
 .dog-il em { font-style: normal; font-size: 11px; padding: 1px 6px; border-radius: 6px; margin-left: 3px; }
 .dog-il em.ok { background: rgba(92,209,158,.16); color: var(--good); } .dog-il em.no { background: rgba(255,255,255,.06); color: var(--ink-3); }
+
+/* film oynatıcı denetimleri: önceki/oynat/sonraki, tıklanabilir ilerleme çubuğu (sahne işaretli), çıkış */
+#film-prog { height: 6px; bottom: calc(9vh - 2px); pointer-events: auto; cursor: pointer; transition: height .15s; }
+#film-prog:hover { height: 10px; }
+#film-marks { position: absolute; inset: 0; pointer-events: none; }
+#film-marks i { position: absolute; top: 0; bottom: 0; width: 2px; background: rgba(255,255,255,.55); }
+#film-ctl { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(9vh - 66px); display: flex; gap: 8px; pointer-events: auto; }
+#film-ctl button { width: 42px; height: 34px; border-radius: 10px; border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.08); color: #fff; font-size: 15px; cursor: pointer; }
+#film-ctl button:hover { background: rgba(66,185,221,.35); border-color: #42B9DD; }
+#film-play { width: 54px !important; background: rgba(66,185,221,.3) !important; border-color: #42B9DD !important; }
+#film-time { bottom: calc(9vh - 26px); }
+#film-close { bottom: calc(9vh - 60px); padding: 7px 14px; font-size: 13px; }
+#film-close:hover { background: rgba(242,90,67,.35); border-color: #F25A43; }
+#film-paused { position: absolute; left: 50%; top: 32vh; transform: translateX(-50%); padding: 8px 16px; border-radius: 999px; background: rgba(0,0,0,.6);
+  border: 1px solid rgba(255,255,255,.2); color: #fff; font: 600 14px 'IBM Plex Sans'; display: none; }
+body.film-paused #film-paused { display: block; }
+#film-n { bottom: calc(9vh - 26px); }
+
+/* geri ve çıkış düğmeleri */
+#home-link { display: block; font-size: 11.5px; color: var(--ink-3); text-decoration: none; margin-bottom: 2px; }
+#home-link:hover { color: var(--water-2); }
+.back-btn { position: fixed; left: 50%; transform: translateX(-50%); top: 188px; z-index: 4; padding: 8px 16px; border-radius: 999px; cursor: pointer;
+  background: rgba(4,12,18,.86); border: 1px solid var(--mc, var(--water)); color: var(--ink); font: 600 13px 'IBM Plex Sans'; }
+.back-btn:hover { background: var(--water); color: #04202B; }
+#ist-back { top: 96px; }
+#split-x { position: absolute; left: 50%; transform: translateX(-50%); top: 188px; pointer-events: auto; padding: 6px 14px; border-radius: 999px; cursor: pointer;
+  background: rgba(4,12,18,.86); border: 1px solid rgba(255,255,255,.3); color: #fff; font: 600 12.5px 'IBM Plex Sans'; }
+#split-x:hover { border-color: #F25A43; }
+#film-skip { position: fixed; left: 50%; top: calc(50% + 120px); transform: translateX(-50%); z-index: 30; background: none; border: 0; color: var(--ink-2);
+  font: 500 14px 'IBM Plex Sans'; text-decoration: underline; cursor: pointer; }
+#film-skip:hover { color: var(--water-2); }
+/* tur denetimi: alt yazının altında */
+#tour-ctl { position: absolute; top: -44px; display: none; gap: 6px; pointer-events: auto; }
+body.tour #tour-ctl { display: flex; }
+#tour-ctl button { height: 30px; min-width: 38px; border-radius: 9px; border: 1px solid var(--line-2); background: rgba(4,12,18,.86); color: var(--ink); font-size: 13px; cursor: pointer; padding: 0 10px; }
+#tour-ctl button:hover { border-color: var(--water); }
+#tour-play { background: var(--water) !important; color: #04202B !important; border-color: var(--water) !important; }
+#tour-exit:hover { border-color: #F25A43 !important; }
+body.gomulu .back-btn, body.film .back-btn, body.gomulu #split-x, body.film #split-x { display: none !important; }
