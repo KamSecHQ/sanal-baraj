@@ -8,7 +8,8 @@ export async function initTalk(ctx) {
   const log = $('#talk-log'), input = $('#talk-input'), mic = $('#talk-mic'), form = $('#talk-form');
   const history = [];
   let online = false, liveVoice = false;
-  try { const st = await fetch(API).then((r) => r.json()); online = st.hazir; liveVoice = !!st.ses; } catch { online = false; }
+  // statik sitede (GitHub Pages) sunucu yok: hiç sorma, konsolda 404 kalmasın
+  if (!/github\.io$/.test(location.hostname)) try { const st = await fetch(API).then((r) => r.json()); online = st.hazir; liveVoice = !!st.ses; } catch { online = false; }
   sys(online ? 'Konuşan Su hazır. Mikrofona dokunun ya da yazın.' : 'Konuşan Su çevrimdışı kipte: hazır yanıtlar, rakamlar simülasyondan.');
 
   function add(cls, html) { const d = document.createElement('div'); d.className = 'msg ' + cls; d.innerHTML = html; log.appendChild(d); log.scrollTop = log.scrollHeight; return d; }

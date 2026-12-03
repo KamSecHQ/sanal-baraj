@@ -9,7 +9,7 @@ const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt
 export async function createVoice() {
   let manifest = null, online = false, live = false, audio = null, seq = 0, ttsVoice = null;
   try { manifest = await fetch('ses/manifest.json').then((r) => (r.ok ? r.json() : null)); } catch { manifest = null; }
-  try { const st = await fetch('/api/konus').then((r) => r.json()); online = !!st.hazir; live = !!st.ses; } catch { /* sunucusuz (GitHub sitesi) */ }
+  if (!/github\.io$/.test(location.hostname)) try { const st = await fetch('/api/konus').then((r) => r.json()); online = !!st.hazir; live = !!st.ses; } catch { /* sunucusuz */ }
   const pick = () => { const vs = speechSynthesis.getVoices(); ttsVoice = vs.find((v) => /^tr/i.test(v.lang)) || null; };
   if ('speechSynthesis' in window) { pick(); speechSynthesis.onvoiceschanged = pick; }
   const okun = (t) => t.replace(/%(\d)/g, 'yüzde $1').replace(/m³\/gün/g, ' metreküp bölü gün').replace(/m³\/sa/g, ' metreküp bölü saat').replace(/m³/g, ' metreküp').replace(/(\d) €/g, '$1 euro').replace(/€/g, 'euro');
@@ -67,6 +67,8 @@ export function initTalk(studio, voice) {
       // kısa kelime (uv, su) yalnız tam kelime olarak: "uv" "tuvalet" içinde sayılmasın
       const has = (hay, w) => (w.length <= 3 ? hay.split(/\s+/).includes(w) : hay.includes(w));
       for (const w of words) { if (has(ti, w)) s += 4; else if (has(ku, w)) s += 2; else if (has(rest, w)) s += 1; if (has(pn, w)) s += 0.6; }
+      const first = stem(ti.split(/\s+/)[0] || '');   // başlığın ilk kelimesi bölümün konusudur: soruda geçiyorsa öne al
+      if (first.length >= 3 && words.some((w) => w.length >= 3 && (w.startsWith(first) || first.startsWith(w)))) s += 1.5;
       if (!best || s > best.s) best = { s, p, b };
     }
     if (!best || best.s < 1) return { metin: 'Bunu stüdyoda anlatmadım. Akıllı kitin parçalarını, pompa ve enerjiyi, gri su ünitesini, yapay zekâyı, iklim etkisini ya da dijital ikizin katmanlarını sorabilirsiniz.' };
