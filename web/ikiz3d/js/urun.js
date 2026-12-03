@@ -1,6 +1,7 @@
 // Ürün stüdyosu: Sanal Baraj'ın ürünleri şehirden ayrı, tek başına. Akıllı kit bodrumdaki depoya parça parça takılır,
 // sonra 24 saat çalışır, depremde kapanır; pompa ve enerji idarenin pompasından hidrofora; gri su ünitesi duştan tuvalete;
-// yapay zekâ ve bulut (optimizasyon, tahmin hatası, sızıntı avı, dil modeli, kenar); dijital ikiz katman katman kurulur.
+// yapay zekâ ve bulut (optimizasyon, tahmin hatası, sızıntı avı, dil modeli, kenar); iklim ve sürdürülebilirlik (su, enerji,
+// karbon, sel, dayanıklılık, göstergeler); dijital ikiz katman katman kurulur.
 // Rakamlar: simülasyon özeti (data/<ilçe>/summary.json), parça fiyatları maliyet tablosundan (tahmin, teklif alınmadı),
 // güvenlik kuralları saha simülatöründen (27 Ekim, ssd-eski dalı Faz 24, 31, 32). Minyatür şehir ve şebeke temsilîdir.
 import * as THREE from 'three';
@@ -28,6 +29,8 @@ const DOG = await fetch('../../data/dogrulama.json').then((r) => (r.ok ? r.json(
 // tahmin hatası dayanıklılığı (scripts/tahmin_dayaniklilik.py) ve sızıntı avı (leak.json): yoksa bölüm metinle kalır
 const DAY = await fetch(`../../data/${SLUG}/dayaniklilik.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 const LEAK = await fetch(`../../data/${SLUG}/leak.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+// iklim ve sürdürülebilirlik göstergeleri (scripts/iklim.py)
+const IK = await fetch(`../../data/${SLUG}/iklim.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 
 // ---------------------------------------------------------------- sahne
 const host = $('#gl');
@@ -798,6 +801,83 @@ function buildZeka() {
   return P;
 }
 
+// ================================================================= 6) İKLİM VE SÜRDÜRÜLEBİLİRLİK
+// Ortada temsilî ilçe (çatı depolarıyla), solda "sanal baraj" havuzu (kutu ilçenin bir yıllık suyu, su kazandırılan pay),
+// önde bölüme göre çubuklar (enerji, zamanlama, sel, deprem), üstte karbon küreleri ve sürdürülebilirlik göstergeleri.
+// Rakamlar data/<ilçe>/iklim.json (scripts/iklim.py, summary.json'dan) dosyasından.
+function buildIklim() {
+  const P = makeProduct();
+  let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  // --- ilçe ve çatı depoları
+  const city = new THREE.Group(), roofs = [];
+  city.add(mesh(new RoundedBoxGeometry(3.8, 0.06, 2.3, 3, 0.02), mat(0x18282f, { roughness: 0.85 }), [0.4, 0.03, -0.35]));
+  const bM = mat(0x3a4a51, { roughness: 0.75 }), fillM = new THREE.MeshPhysicalMaterial({ color: 0x2aa6de, transparent: true, opacity: 0.85, roughness: 0.1, emissive: 0x0b4f75, emissiveIntensity: 0.4 });
+  for (let i = 0; i < 110; i++) {
+    const x = -1.35 + 3.5 * rnd(), z = -1.35 + 2.0 * rnd(), h = 0.12 + 0.45 * rnd() * rnd();
+    city.add(mesh(new THREE.BoxGeometry(0.16, h, 0.16), bM, [x, 0.06 + h / 2, z]));
+    const tank = mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.08, 12), M.glass, [x, 0.06 + h + 0.04, z]);
+    const f = mesh(new THREE.CylinderGeometry(0.04, 0.04, 1, 12), fillM, [x, 0.06 + h, z]); f.scale.y = 0.02;
+    city.add(tank, f); roofs.push({ f, y0: 0.06 + h });
+  }
+  P.add('ilce', city, { step: 0, from: [0, -0.4, 0], label: 'İlçe: konut çatıları ve yağmur depoları (temsilî)', lo: [0.4, 1.0, -1.3] });
+  // --- sanal baraj havuzu: kutu = ilçenin bir yıllık suyu, su = yılda kazandırılan pay
+  const share = IK && IK.water_days_y ? Math.min(IK.water_days_y / 365, 1) : 0.25;
+  const bw = mesh(new THREE.BoxGeometry(1.06, 1, 1.06), M.water); bw.castShadow = false; bw.scale.y = 0.001;
+  const basin = grp(mesh(new RoundedBoxGeometry(1.14, 1.6, 1.14, 3, 0.03), M.glass, [0, 0.8, 0]), new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1.14, 1.6, 1.14)),
+    new THREE.LineBasicMaterial({ color: 0x7fd8f2, transparent: true, opacity: 0.6 })).translateY(0.8), bw);
+  basin.position.set(-2.1, 0, 0.85);
+  P.add('baraj', basin, { step: 0, delay: 0.4, from: [0, -1.2, 0], label: 'Kutu: ilçenin bir yıllık suyu · su: Sanal Baraj\'ın payı', lo: [0, 1.85, 0] });
+  // --- önde çubuk grupları (bölüme göre biri görünür)
+  const bars = (rows, unit, z = 2.15) => {   // rows: [etiket, değer, renk]
+    const g = new THREE.Group(), mx = Math.max(...rows.map((r) => Math.abs(r[1])), 1e-9);
+    rows.forEach(([lab, v, col], i) => { const x = (i - (rows.length - 1) / 2) * 0.95, h = 1.4 * Math.abs(v) / mx + 0.02;
+      g.add(mesh(new THREE.BoxGeometry(0.42, h, 0.42), mat(col, { roughness: 0.55 }), [x, h / 2, 0]));
+      const s = textSprite(lab, `${nf(v)} ${unit}`, 0.72); s.position.set(x, h + 0.25, 0.1); g.add(s); });
+    g.position.set(0.3, 0, z); return g; };
+  if (IK) {
+    P.add('enerji', bars([['Pompa: kazanılan', IK.pump_kwh_d, 0x2fa0cf], ['Kitlerin tüketimi (düşülür)', IK.kit_kwh_d, 0x7d8a91], ['Net', IK.net_kwh_d, 0x5cd19e]], 'kWh/gün'),
+      { step: 1, until: 3, from: [0, -1.6, 0], label: 'Elektrik: su tasarrufundan kazanılan, kitlerin harcadığı', lo: [0, 2.05, 0] });
+    P.add('zaman', bars([['Pompa enerjisi', IK.timing_pump_kwh_pct, 0x7d8a91], ['Pompa faturası', IK.timing_pump_tl_pct, 0xeba43c]], '%'),
+      { step: 3, until: 4, from: [0, -1.6, 0], label: 'Depo zamanlaması: enerji aynı, fatura düşük', lo: [0, 2.05, 0] });
+    const fl = new THREE.Group();
+    IK.flood.forEach((e, i) => { const x = (i - 1) * 1.15, hp = 1.5 * e.passive_share + 0.02, hs = 1.5 * e.smart_share + 0.02;
+      fl.add(mesh(new THREE.BoxGeometry(0.34, hp, 0.34), mat(0x7d8a91, { roughness: 0.6 }), [x - 0.21, hp / 2, 0]), mesh(new THREE.BoxGeometry(0.34, hs, 0.34), mat(0x2fa0cf, { roughness: 0.5 }), [x + 0.21, hs / 2, 0]));
+      const s = textSprite(`${nf(e.mm, e.mm % 1 ? 1 : 0)} mm sağanak`, `%${nf(100 * e.passive_share, 1)} → %${nf(100 * e.smart_share, 1)}`, 0.78); s.position.set(x, hs + 0.3, 0.1); fl.add(s); });
+    fl.position.set(0.3, 0, 2.15);
+    P.add('sel', fl, { step: 4, until: 5, from: [0, -1.6, 0], label: 'Çatı akışının tutulan payı: gri bugün, mavi akıllı depo', lo: [0, 2.05, 0] });
+    if (IK.quake_clean_m3) P.add('deprem', bars([['Temiz su, bugün', IK.quake_clean_m3.off, 0x7d8a91], ['Temiz su, kitle', IK.quake_clean_m3.on, 0x5cd19e]], 'm³'),
+      { step: 5, until: 6, from: [0, -1.6, 0], label: 'Deprem günü: gün sonunda depolarda kalan temiz su', lo: [0, 2.05, 0] });
+  }
+  // --- karbon: her küre 10 ton CO2e (temsilî sayım)
+  const nC = IK ? Math.round(IK.co2_t_y / 10) : 0, co2 = new THREE.Group(), cM = new THREE.MeshStandardMaterial({ color: 0x59646a, roughness: 0.9, transparent: true, opacity: 0.85 }), cs = [];
+  for (let i = 0; i < nC; i++) { const m = mesh(new THREE.SphereGeometry(0.07 + 0.03 * rnd(), 14, 10), cM, [-0.9 + 2.6 * rnd(), 2.0 + 0.9 * rnd(), -1.2 + 1.6 * rnd()]); m.userData.ph = rnd() * 6; co2.add(m); cs.push(m); }
+  P.add('karbon', co2, { step: 2, until: 3, from: [0, 0, 0], label: IK ? `${nC} küre: her biri 10 ton CO2e, yılda önlenen` : '', lo: [0.4, 3.2, -0.4] });
+  // --- sürdürülebilirlik göstergeleri (renkler: BM SKA renk kodları)
+  const tiles = new THREE.Group();
+  [['SKA 6.4', 'su verimliliği', 0x26bde2], ['SKA 11.5', 'afet kaybı', 0xfd9d24], ['SKA 13.1', 'iklime uyum', 0x3f7e44], ['GRI 303-5', 'su tüketimi', 0x4a5a63]].forEach(([a, b, c], i) => {
+    const t = grp(mesh(new RoundedBoxGeometry(0.8, 0.5, 0.06, 3, 0.03), mat(c, { roughness: 0.4 })));
+    const s = textSprite(a, b, 0.7); s.position.set(0, 0, 0.06); t.add(s); t.position.set(-1.5 + i * 1.0, 2.7, -0.6); tiles.add(t); });
+  P.add('gosterge', tiles, { step: 6, until: 7, from: [0, 1.2, 0], label: 'Ölçülebilir göstergeler: kit her binada ölçer', lo: [0, 3.25, -0.6] });
+  // --- yağmur damlaları (sel bölümünde)
+  const ND = 500, dg = new THREE.BufferGeometry(); dg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(ND * 3), 3));
+  const drops = new THREE.Points(dg, new THREE.PointsMaterial({ color: 0x9fdcf0, size: 0.025, transparent: true, opacity: 0.8, depthWrite: false })); P.root.add(drops);
+  const dd = Array.from({ length: ND }, () => [-1.4 + 3.6 * rnd(), rnd() * 3, -1.4 + 2.1 * rnd()]);
+
+  P.update = (dt, ch, ct, t) => {
+    const i = ch.idx;
+    bw.scale.y += ((i >= 0 ? 1.6 * share : 0.001) - bw.scale.y) * Math.min(dt * 1.2, 1); bw.position.y = bw.scale.y / 2 + 0.01;
+    // sel: akıllı depolar yağmurdan önce boşalır (ct < 3), yağmurla dolar
+    const rain = i === 4, fillTo = rain ? (ct < 3 ? 0.1 : Math.min(0.95, 0.1 + (ct - 3) * 0.12)) : 0.55;
+    roofs.forEach((r) => { r.f.scale.y += (0.075 * fillTo - r.f.scale.y) * Math.min(dt * 2, 1); r.f.position.y = r.y0 + r.f.scale.y / 2; });
+    drops.visible = rain && ct > 2.5; if (drops.visible) { const p = dg.attributes.position; dd.forEach((d, k) => { d[1] -= dt * 2.4; if (d[1] < 0.1) d[1] = 3; p.setXYZ(k, d[0], d[1], d[2]); }); p.needsUpdate = true; }
+    // karbon küreleri yavaşça yükselip söner
+    cs.forEach((m) => { m.position.y += Math.sin(t * 0.8 + m.userData.ph) * 0.0015; });
+    cM.opacity = i === 2 ? 0.45 + 0.4 * Math.max(0, 1 - ct / 10) : 0.85;
+    return {};
+  };
+  return P;
+}
+
 // ---------------------------------------------------------------- bölüm metinleri (rakamlar özetten)
 const E = S.energy, Q = S.quake, G = S.gray, C = S.counts;
 const turbW = (E.turbine_kwh_d * 1000) / 24 / E.tank_buildings;
@@ -968,6 +1048,39 @@ const PRODUCTS = [
       text: DAY ? `Bugün plan ortalama örüntüyle kuruluyor; ayrı bir talep tahmin modeli yok. Pilotta kitlerden gelen gerçek ölçümle bina bazında talep tahmini ve ikizin kendini düzeltmesi geliyor. Neden gerekli: talep yüzde ${nf(100 * DAY.levels[2].sigma)} saparsa en kötü yüzde 5 günde tepe bugünün yüzde ${nf(DAY.levels[2].feedback.peak_pct_p95, 1)} üstüne çıkabiliyor.`
         : 'Bugün plan ortalama örüntüyle kuruluyor; ayrı bir talep tahmin modeli yok. Pilotta kitlerden gelen gerçek ölçümle bina bazında talep tahmini ve ikizin kendini düzeltmesi geliyor.',
       specs: () => spec([['Bugün', 'İBB ortalama günlük örüntüsü'], ['Pilotta', '20–30 bina, 4 hafta ölçüm'], ['Sonra', 'bina bazında talep tahmini, ikiz kalibrasyonu'], ['Durum', 'planlandı, yapılmadı']]), src: ['tasarım'] },
+  ] },
+  { id: 'iklim', name: 'İklim ve sürdürülebilirlik', icon: '❋', build: buildIklim, camK: 1.35, chapters: [
+    { grp: 'Su', title: 'Sanal bir baraj', kicker: 'Kuraklığa karşı · üst sınır', cam: [[0.0, 2.8, 6.6], [-0.55, 0.9, 0.3]], dur: 13, labels: ['baraj', 'ilce'],
+      text: IK ? `Gri su, yağmur ve basınç pilotu birlikte ilçede günde ${nf(IK.water_m3_d)} m³ içme suyunu şebekeden almaz; yılda ${nf(IK.water_m3_y / 1e6, 2)} milyon m³. Bu, ilçenin ${nf(IK.water_days_y)} günlük suyu, her gün ${nf(IK.persons_equiv)} kişinin tüketimi kadar. Bütün konutlara kurulum varsayımıyla bir üst sınır.`
+        : 'Bu ilçe için iklim göstergeleri henüz üretilmedi.',
+      specs: () => (IK ? spec([['Gri su', `${nf(IK.gray_m3_d)} m³/gün`], ['Yağmur', `${nf(IK.rain_m3_d)} m³/gün`], ['Kaçak (basınç pilotu)', `${nf(IK.leak_m3_d)} m³/gün`], ['Toplam', `${nf(IK.water_m3_d)} m³/gün · yılda ${nf(IK.water_m3_y / 1e6, 2)} milyon m³`],
+        ['İlçe tüketiminin', `%${nf(100 * IK.water_m3_d / IK.consumption_m3_d, 1)} kadarı`]]) : ''), src: ['simülasyon', 'İBB 2023 tüketim', 'tahmin'] },
+    { grp: 'Enerji ve karbon', title: 'Su ve enerji', kicker: 'Şebekeye girmeyen su pompalanmaz', cam: [[0.6, 2.4, 7.0], [0.3, 0.8, 1.7]], dur: 13, labels: ['enerji'],
+      text: IK ? `İdarenin pompaları her metreküp için yaklaşık ${nf(IK.kwh_per_m3, 2)} kWh harcıyor. Kazanılan su günde ${nf(IK.pump_kwh_d)} kWh pompa enerjisi demek. Kitlerin kendi tüketimi ${nf(IK.kit_kwh_d)} kWh düşülünce net ${nf(IK.net_kwh_d)} kWh. Arıtma enerjisi modelde yok; gerçek kazanç daha büyük.` : '',
+      specs: () => (IK ? spec([['Pompa enerjisi / su', `${nf(IK.kwh_per_m3, 2)} kWh/m³`], ['Kazanılan pompa enerjisi', `${nf(IK.pump_kwh_d)} kWh/gün`], ['Kitlerin tüketimi', `${nf(IK.kit_kwh_d)} kWh/gün`], ['Net', `${nf(IK.net_kwh_d)} kWh/gün`],
+        ['Türbin üretimi (sayılmadı)', `${nf(IK.turbine_kwh_d)} kWh/gün`]]) : ''), src: ['simülasyon', 'tahmin'] },
+    { title: 'Karbon', kicker: 'Önlenen sera gazı', cam: [[0.8, 3.6, 7.8], [0.2, 1.5, 0.5]], dur: 13, labels: ['karbon', 'enerji'],
+      text: IK ? `Net elektrik kazancı, Enerji Bakanlığı'nın tüketim noktası emisyon faktörüyle yılda yaklaşık ${nf(IK.co2_t_y)} ton karbondioksit eşdeğeri demek. Kitlerin tüketimini düşmeden ${nf(IK.co2_gross_t_y)} ton. Temkinli bir hesap: arıtma ve türbin sayılmadı.` : '',
+      specs: () => (IK ? spec([['Önlenen (net)', `~${nf(IK.co2_t_y)} t CO2e/yıl`], ['Brüt', `~${nf(IK.co2_gross_t_y)} t CO2e/yıl`], ['Emisyon faktörü', `${nf(IK.ef_t_mwh, 3)} t CO2e/MWh`], ['Kaynak', IK.ef_source], ['Sayılmayan', 'arıtma enerjisi, türbin']]) : ''),
+      src: ['ETKB 2022', 'simülasyon', 'tahmin'] },
+    { title: 'Zamanlama enerji kazandırmaz', kicker: 'Dürüst bir ayrım', cam: [[0.6, 2.4, 6.0], [0.3, 0.6, 1.8]], dur: 12, labels: ['zaman'],
+      text: IK ? `Depoların dolum saatini kaydırmak pompa enerjisini neredeyse değiştirmiyor, fark yüzde ${nf(Math.abs(IK.timing_pump_kwh_pct), 1)}. Değişen fatura ve tepe yükü: fatura yüzde ${nf(Math.abs(IK.timing_pump_tl_pct), 1)} düşüyor. Güneş saatine kaydırmanın emisyona etkisini ölçmedik; bunun için saatlik emisyon faktörü gerekir.` : '',
+      specs: () => (IK ? spec([['Pompa enerjisi', `${sg(IK.timing_pump_kwh_pct)}`], ['Pompa faturası', `${sg(IK.timing_pump_tl_pct)}`], ['Güneş kipinde güneş saatindeki dolum', `%${nf(100 * IK.solar_share.off, 1)} → %${nf(100 * IK.solar_share.solar, 1)}`], ['Emisyon etkisi', 'ölçülmedi (saatlik faktör yok)']]) : ''),
+      src: ['simülasyon'] },
+    { grp: 'İklim riskleri', title: 'Sel tamponu', kicker: 'Sağanaktan önce boşalan depo', cam: [[0.8, 2.8, 6.4], [0.3, 0.9, 1.2]], dur: 15, labels: ['sel', 'ilce'],
+      text: IK ? `Klasik yağmur deposu yağışlı haftada zaten doludur, sağanağı tutamaz. Akıllı kit sağanak uyarısında depoyu önceden boşaltır. 50 mm sağanakta çatı akışının yüzde ${nf(100 * IK.flood[0].passive_share, 1)} yerine yüzde ${nf(100 * IK.flood[0].smart_share, 1)} kadarı depoda kalır. Eyüpsultan'a 13–14 Ekim 2026 tarihinde düşen ${nf(IK.flood[2].mm, 1)} mm gibi bir sağanakta yüzde ${nf(100 * IK.flood[2].smart_share, 1)}.` : '',
+      specs: () => (IK ? spec(IK.flood.map((e) => [`${nf(e.mm, e.mm % 1 ? 1 : 0)} mm sağanak`, `%${nf(100 * e.passive_share, 1)} → %${nf(100 * e.smart_share, 1)} tutulur`]).concat([['Toplam depo', `${nf(IK.rain_tank_m3)} m³`], [`${nf(IK.flood[2].mm, 1)} mm`, 'Eyüpsultan, 13–14 Ekim 2026 (İBB AKOM)']])) : ''),
+      src: ['simülasyon', 'İBB AKOM', 'tahmin'] },
+    { title: 'Deprem ve kesintiye dayanıklılık', kicker: 'Uyum: suyun binada kalması', cam: [[0.6, 2.4, 6.0], [0.3, 0.6, 1.8]], dur: 13, labels: ['deprem'],
+      text: IK && IK.quake_risk_persons ? `İklim uyumu yalnız yağmur değil; şokta suyun binada kalması. Deprem gününde kit kırık şebekeden gelen şüpheli suyu depoya sokmaz: kirli su riski olan kişi ${nf(IK.quake_risk_persons.off)} yerine ${nf(IK.quake_risk_persons.on)}, gün sonunda depolardaki temiz su ${nf(IK.quake_clean_m3.off)} yerine ${nf(IK.quake_clean_m3.on)} m³.` : 'Deprem günü bu ilçe için çalıştırılmadı.',
+      specs: () => (IK && IK.quake_risk_persons ? spec([['Kirli su riski olan kişi', `${nf(IK.quake_risk_persons.off)} → ${nf(IK.quake_risk_persons.on)}`], ['Gün sonu temiz su', `${nf(IK.quake_clean_m3.off)} → ${nf(IK.quake_clean_m3.on)} m³`], ['Senaryo', 'İBB 2019 deprem senaryosu']]) : ''),
+      src: ['simülasyon', 'İBB 2019'] },
+    { grp: 'Raporlama', title: 'Ölçülebilir göstergeler', kicker: 'Sürdürülebilirlik raporuna hazır', cam: [[0.4, 3.6, 6.4], [0.0, 2.2, -0.4]], dur: 13, labels: ['gosterge'],
+      text: 'Kit her binada depo seviyesini, girişi ve basıncı ölçtüğü için kazanımlar tahmin değil ölçüm olarak raporlanabilir. Göstergeler BM Sürdürülebilir Kalkınma Amaçları ve GRI 303 su standardıyla eşleşir: su kullanım verimliliği, afet kayıpları, iklime uyum ve su tüketimi.',
+      specs: () => spec([['SKA 6.4', 'su kullanım verimliliği'], ['SKA 11.5', 'su kaynaklı afet kayıpları'], ['SKA 13.1', 'iklim risklerine uyum'], ['GRI 303-5', 'su tüketimi'], ['Ölçüm', 'kit: seviye, basınç, giriş; ikiz: bilanço']]), src: ['BM SKA', 'GRI 303', 'tasarım'] },
+    { title: 'Dürüst sınırlar', kicker: 'Neyi saymadık', cam: [[0.2, 3.0, 7.2], [-0.4, 1.2, 0.2]], dur: 13, labels: ['baraj'],
+      text: 'Su tasarrufu bütün konutlara kurulum varsayımıyla bir üst sınır. Enerji hesabında arıtma yok, türbin sayılmadı. Gri su pompası hidroforun yerine basar; ek enerjisini ayrıca hesaplamadık. Emisyon faktörü yıllık ortalama. Rakamlar pilotta ölçümle doğrulanacak.',
+      specs: () => spec([['Su tasarrufu', 'üst sınır (%100 katılım)'], ['Enerji', 'yalnız dağıtım pompası'], ['Gri su pompası', 'hesaplanmadı'], ['Emisyon faktörü', 'yıllık ortalama, marjinal değil'], ['Doğrulama', 'pilotta ölçüm']]), src: ['tahmin'] },
   ] },
   { id: 'ikiz', name: 'Dijital ikiz', icon: '◈', build: buildTwin, camK: 1.15, chapters: [
     { grp: 'Katman katman', title: 'Gerçek veri', kicker: 'Katman 1', cam: [[3.4, 2.2, 4.8], [0, 0.4, 0]], dur: 9,

@@ -1,0 +1,62 @@
+{
+ "water_m3_d": 18362.477,
+ "water_m3_y": 6702304.1049999995,
+ "leak_m3_d": 1131.1720000000005,
+ "rain_m3_d": 6431.229295890411,
+ "gray_m3_d": 10800.07570410959,
+ "consumption_m3_d": 74161.0,
+ "water_days_y": 90.37505029597766,
+ "persons_equiv": 145965.6359300477,
+ "kwh_per_m3": 0.2775091456866652,
+ "pump_kwh_d": 5095.755304961039,
+ "kit_kwh_d": 1237.248,
+ "net_kwh_d": 3858.5073049610387,
+ "turbine_kwh_d": 1716.726,
+ "ef_t_mwh": 0.478,
+ "ef_source": "ETKB EVÇED, tüketim noktası emisyon faktörü 2022 (dağıtım hattı)",
+ "co2_t_y": 673.1937694965522,
+ "co2_gross_t_y": 889.0564280565524,
+ "timing_pump_kwh_pct": -1.0,
+ "timing_pump_tl_pct": -9.8,
+ "solar_share": {
+  "off": 0.3171,
+  "on": 0.2909,
+  "solar": 0.4229
+ },
+ "flood": [
+  {
+   "mm": 50.0,
+   "runoff_m3": 181689.8228,
+   "smart_m3": 143767.523,
+   "passive_m3": 14376.7523,
+   "smart_share": 0.7913,
+   "passive_share": 0.0791
+  },
+  {
+   "mm": 100.0,
+   "runoff_m3": 363379.6456,
+   "smart_m3": 143767.523,
+   "passive_m3": 14376.7523,
+   "smart_share": 0.3956,
+   "passive_share": 0.0396
+  },
+  {
+   "mm": 203.9,
+   "runoff_m3": 740931.0973,
+   "smart_m3": 143767.523,
+   "passive_m3": 14376.7523,
+   "smart_share": 0.194,
+   "passive_share": 0.0194
+  }
+ ],
+ "rain_tank_m3": 143767.523,
+ "quake_risk_persons": {
+  "off": 160296.0,
+  "on": 0.0
+ },
+ "quake_clean_m3": {
+  "off": 45097.4,
+  "on": 63684.8
+ },
+ "upper_bound": true
+}

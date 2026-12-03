@@ -277,3 +277,19 @@ def test_robust_forecast_error():
     z, big = r["levels"]
     assert z["open"]["floor_share"] == 0 and abs(z["open"]["peak_pct_mean"] - r["deterministic"]["peak_pct"]) < 1e-6
     assert big["feedback"]["below_reserve_share"] <= big["open"]["below_reserve_share"] + 1e-9
+
+
+def test_climate_from_summary():
+    """İklim göstergeleri özetten türetilir; kit tüketimi düşülür, karbon net enerjiyle orantılı."""
+    from twin.climate import study as climate_study
+    from twin.config import EMISSION_FACTOR_T_MWH
+    S = {"comparison": {"leak_m3": {"off": 100.0, "pilot": 80.0}, "pump_kwh": {"pct": -0.1}, "pump_tl": {"pct": -9.0}},
+         "gray": {"with_rain_rain_m3_y": 365 * 30.0, "with_rain_gray_m3_y": 365 * 50.0},
+         "energy": {"kit_w": 3.0, "turbine_kwh_d": 5.0}, "counts": {"smart_tanks": 100},
+         "rain": {"events": [], "tank_m3": 10.0}, "solar": {"solar_share": {}},
+         "scenarios": {"off": {"daily": {"pump_kwh": 500.0, "inflow_m3": 1000.0}}},
+         "calibration": {"official_daily_m3": 1000.0, "per_capita_lpd": 100.0}}
+    r = climate_study(S)
+    assert abs(r["water_m3_d"] - 100.0) < 1e-9 and abs(r["pump_kwh_d"] - 50.0) < 1e-9
+    assert abs(r["kit_kwh_d"] - 7.2) < 1e-9
+    assert abs(r["co2_t_y"] - (50.0 - 7.2) * 365 / 1000 * EMISSION_FACTOR_T_MWH) < 1e-9

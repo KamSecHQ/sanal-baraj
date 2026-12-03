@@ -243,6 +243,11 @@ RAIN_TANK_SHARE = 0.06
 RAIN_PASSIVE_START = 0.9
 # Denenen sağanaklar (mm/gün). 203,9 mm: 13–14 Ekim 2026'da Bayrampaşa'nın komşusu Eyüpsultan'da (İBB AKOM)
 RAIN_EVENTS_MM = (50.0, 100.0, 203.9)
+# Elektrik emisyon faktörü, dağıtım hattından bağlı tüketim noktası, 2022 (tCO2-eşd./MWh). Kaynak: ETKB EVÇED, "Türkiye Elektrik
+# Üretimi ve Elektrik Tüketim Noktası Emisyon Faktörleri Bilgi Formu" (ETKB-EVÇED-FRM-042, hesaplama yayımı 06.12.2024).
+# Yıllık ortalama faktör; saatlik (marjinal) faktör değil, güneş saatine kaydırmanın etkisi bununla ölçülemez.
+EMISSION_FACTOR_T_MWH = 0.478
+EMISSION_FACTOR_SOURCE = "ETKB EVÇED, tüketim noktası emisyon faktörü 2022 (dağıtım hattı)"
 # Yağmur suyunun kullanılabildiği içme dışı tüketim payı. Konutta klozet rezervuarı günlük tüketimin %25'i
 # (Karahan 2011, aktaran Kutlu vd., dergipark 645285). Yönetmelik yağmur suyunu tuvalet ve bahçede kullandırıyor.
 RAIN_NONPOTABLE_SHARE = 0.25
