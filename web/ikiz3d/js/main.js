@@ -5,7 +5,7 @@ import { createScene } from './sahne.js';
 import { createGround } from './zemin.js';
 import { createBuildings } from './binalar.js';
 import { createNetwork, DOT } from './sebeke.js';
-import { buildModes } from './modlar.js';
+import { buildModes, kpi, SRC } from './modlar.js';
 import { drawChart } from './grafik.js';
 import { openData } from './kaynaklar.js';
 import { initTalk } from './konusan.js';
@@ -202,6 +202,56 @@ const IST = createIstanbul(W.scene, (D.summary.ilce || D.summary.name).toLocaleU
     note: 'En çok su sorunu yaşayan ilçeler (Silivri, Çatalca, Şile, Beykoz, Arnavutköy, Sarıyer) apartman az olduğu için bu çözüme uygun değil; orada çözüm şebeke yenileme. Kaynak: İBB Açık Veri (susuzluk şikâyeti ve arıza 2023, kesintiler, abone, bina 2017, deprem senaryosu 2019); yöntem scripts/oncelik.py.',
   });
 }
+// --- saha doğrulaması: ikizin basınç alanı, İBB'nin 2023 mahalle kayıtlarıyla sıra korelasyonu (scripts/saha_dogrulama.py)
+let DOG = null;
+fetch('../../data/dogrulama.json').then((r) => (r.ok ? r.json() : null)).then((d) => { DOG = d; if (ctx.mode?.id === 'dogrulama') { refresh(true); dogLabels(); } }).catch(() => {});
+const dogRows = () => (DOG ? DOG.mahalleler.filter((r) => r.ilce === D.summary.name) : []);
+function dogLabels() {
+  if (!D.quake?.areas) return;
+  const rows = dogRows(), nfD = (v, d = 1) => Number(v).toLocaleString('tr-TR', { minimumFractionDigits: d, maximumFractionDigits: d });
+  setLabels(D.quake.areas.map((a) => {
+    const r = rows.find((x) => x.mahalle === a.name); if (!r || !a.geometry) return null;
+    const ring = a.geometry.type === 'Polygon' ? a.geometry.coordinates[0] : a.geometry.coordinates[0][0];
+    let x = 0, y = 0; for (const q of ring) { x += q[0]; y += q[1]; }
+    return { v: toV(x / ring.length, y / ring.length, 60), html: `<b>${a.name}</b>arıza ${nfD(r.ariza_1000)}/1.000 kişi · ikiz basınç ${nfD(r.basinc_min, 0)} m`, cls: 'mini' };
+  }).filter(Boolean));
+}
+{
+  const B0 = MODES[0], nfD = (v, d = 2) => Number(v).toLocaleString('tr-TR', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const ramp = [[31, 111, 139], [235, 164, 60], [242, 90, 67]];
+  MODES.push({
+    id: 'dogrulama', key: 'd', icon: '✓', color: '#5CD19E', group: 'İstanbul ölçeği', title: 'Saha doğrulaması',
+    kicker: 'İkiz gerçekle sınandı', lead: 'İkizin basınç alanı, İBB\'nin 2023 mahalle kayıtlarıyla karşılaştırıldı: mahalle sıralamaları tutuyor mu? Binalar gerçek arıza oranına göre boyalı.',
+    hour: 8, xray: false, cam: B0.cam, tanks: B0.tanks, pipes: B0.pipes, chart: B0.chart,
+    paint: (b, I) => {
+      const rows = dogRows(); if (!rows.length || I.p.ar == null) return null;
+      const a = D.quake.areas[+I.p.ar], r = a && rows.find((x) => x.mahalle === a.name); if (!r) return [60, 70, 76, 200];
+      const v = rows.map((x) => x.ariza_1000).sort((p, q) => p - q), t = v.indexOf(r.ariza_1000) / Math.max(v.length - 1, 1);
+      const [c0, c1] = t < 0.5 ? [ramp[0], ramp[1]] : [ramp[1], ramp[2]], k = t < 0.5 ? t * 2 : (t - 0.5) * 2;
+      return [0, 1, 2].map((i) => Math.round(c0[i] + (c1[i] - c0[i]) * k)).concat(235);
+    },
+    kpis: () => {
+      if (!DOG) return '<p class="ist-wait">Doğrulama verisi yükleniyor… (scripts/saha_dogrulama.py)</p>';
+      const h = (i, g) => DOG.havuz.find((t) => t.ikiz === i && t.gozlem === g);
+      const ar = h('basinc_min', 'ariza_1000'), kt = h('kot', 'ariza_1000'), su = h('basinc_min', 'susuzluk_1000');
+      const il = DOG.ilceler[D.summary.name], my = il?.testler || [], t1 = (i, g) => my.find((t) => t.ikiz === i && t.gozlem === g);
+      const pts = DOG.mahalleler.map((r) => `<circle cx="${(8 + 184 * r.basinc_min_sira).toFixed(1)}" cy="${(132 - 124 * r.ariza_1000_sira).toFixed(1)}" r="${r.ilce === D.summary.name ? 4 : 2.6}" fill="${r.ilce === D.summary.name ? '#7FD8F2' : 'rgba(235,164,60,.55)'}"/>`).join('');
+      const sig = (t) => (t.p < 0.05 ? '<em class="ok">anlamlı</em>' : '<em class="no">anlamlı değil</em>');
+      return `<div class="kpis">
+        ${kpi(nfD(ar.rho), 'rho', 'İkizin basıncı ↔ gerçek arıza ihbarı', SRC.sim(`Spearman sıra korelasyonu, ${ar.n} mahalle, 6 ilçe, ilçe içi sıralar; permütasyon testi`), `p = ${nfD(ar.p, 3)} · yüksek basınç, çok arıza`, 'wide')}
+        ${kpi(nfD(kt.rho), 'rho', 'Kot ↔ arıza', SRC.sim('Yüksek kot = düşük basınç = az arıza'), `p = ${nfD(kt.p, 3)}`)}
+        ${kpi(nfD(su.rho), 'rho', 'İkizin basıncı ↔ susuzluk şikâyeti', SRC.ref('İBB 2023 susuzluk şikâyeti, mahalle', 'İBB'), 'tutmuyor: arz tarafı modelde yok', '', 'bad')}
+        </div>
+        <div class="dog-sc"><svg viewBox="0 0 200 140" aria-label="Mahalle sıraları: ikiz basıncı ve arıza">
+          <line x1="8" y1="132" x2="192" y2="132" stroke="rgba(232,241,243,.25)"/><line x1="8" y1="8" x2="8" y2="132" stroke="rgba(232,241,243,.25)"/>${pts}
+          <text x="100" y="140" fill="#6F8790" font-size="7" text-anchor="middle">ikizin basıncı (ilçe içi sıra) →</text>
+          <text x="3" y="70" fill="#6F8790" font-size="7" text-anchor="middle" transform="rotate(-90 3 70)">arıza / kişi (sıra) →</text></svg>
+          <div class="dog-n">Her nokta bir mahalle (${DOG.mahalleler.length}); mavi: ${D.summary.name}.</div></div>
+        ${il ? `<div class="dog-il"><b>${D.summary.name}</b> · ${il.n} mahalle: basınç ↔ arıza rho ${nfD(t1('basinc_min', 'ariza_1000')?.rho ?? 0)} ${sig(t1('basinc_min', 'ariza_1000') || { p: 1 })}, basınç ↔ susuzluk rho ${nfD(t1('basinc_min', 'susuzluk_1000')?.rho ?? 0)} ${sig(t1('basinc_min', 'susuzluk_1000') || { p: 1 })}</div>` : ''}`;
+    },
+    note: 'Şebeke OpenStreetMap\'ten üretilmiş modeldir; mutlak basınç değil, mahalle sıralaması sınandı. Sonuç: ikizin basınç alanı borunun nerede daha çok kırıldığını gösteriyor (basınç pilotunun hedefi); susuzluk şikâyetini açıklamıyor, çünkü susuzluk büyük ölçüde iletim ve arz tarafından geliyor ve bu taraf modelde yok. Kaynak: İBB Açık Veri 2023.',
+  });
+}
 let istSaved = null;
 function istLabels() {
   setLabels(IST.labelSpots().map(({ x, y, h, r }) => ({ v: new THREE.Vector3(x, h + 120, -y), html: `<b>${r.rank}. ${r.name}</b>${IST.f1(r.v)}${r.twin ? ' · ikiz hazır' : ''}`, cls: (r.slug === SLUG ? 'water' : r.rank <= 3 ? 'ochre' : '') + ' mini' })));
@@ -253,6 +303,7 @@ function setMode(id, opts = {}) {
   NW.setParticleColor(m.particle || [0.45, 0.85, 1.0]);
   $('#panel-kicker').textContent = m.kicker; $('#panel-title').textContent = m.title; $('#panel-lead').textContent = m.lead;
   renderScens(); renderKat(); setLabels([]);
+  if (m.id === 'dogrulama') dogLabels();
   if (m.quake) setLabels(D.quake.breaks.map((b) => ({ v: toV(...b.ll, 40), html: `<b>${b.kind === 'kirik' ? 'Boru kırığı' : 'Sızıntı'}</b>${b.area} · Ø${b.d} mm`, cls: b.kind === 'kirik' ? 'alarm' : 'ochre' })));
   if (m.istanbul) enterIstanbul(); else if (ctx.ist) exitIstanbul();
   if (m.istanbul) { /* kamera enterIstanbul içinde */ } else

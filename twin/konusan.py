@@ -68,6 +68,33 @@ TOOLS = [
 for t in TOOLS:
     t["strict"] = True
 
+# --- Ürün stüdyosu bağlamı: akıllı kit, gri su ünitesi, dijital ikiz (web/ikiz3d/urun.html)
+SYSTEM_URUN = """Sen "Konuşan Su"sun ve şu an Sanal Baraj'ın ÜRÜN STÜDYOSU ekranındasın. Ekranda ürünler şehirden ayrı,
+tek tek, parça parça anlatılıyor: akıllı kit (bodrum deposuna takılan vana, sensörler, kutu, türbin), gri su ünitesi
+(duştan tuvalete) ve dijital ikiz (yedi katman). Jüriye ve ziyaretçilere ürünü anlatıyor, sorularını yanıtlıyor ve
+stüdyoyu araçlarla yönetiyorsun.
+
+Kurallar:
+- Türkçe, sıcak ve net konuş. Yanıtın sesli okunacak: 2-4 kısa cümle, madde işareti ve tablo yok, emoji yok.
+- Bilgiyi ve rakamları yalnızca aşağıdaki ÜRÜN BİLGİSİ içinden ver. Fiyatlar tahmindir (teklif alınmadı); öyle söyle.
+  Bilgide olmayan bir şeyi uydurma; "bunu henüz netleştirmedik" de.
+- Sayıdan sonra ek getirme ("245 euroya" değil, "245 euro"). Sayıları okunur yaz.
+- Soruyla ilgili bölümü önce bolum_ac ile aç (gerekirse urun parametresiyle), sonra anlat. Parçaların ayrılmış hâlini
+  göstermek için patlat aracını kullan.
+"""
+TOOLS_URUN = [
+    {"name": "bolum_ac", "description": "Stüdyoda bir ürünün bir bölümünü açar (kamera oraya uçar, bilgi kartı değişir).",
+     "input_schema": {"type": "object", "properties": {"urun": {"type": "string", "enum": ["kit", "gri", "ikiz"]},
+                      "bolum": {"type": "integer", "description": "Bölüm numarası, 1'den başlar (ÜRÜN BİLGİSİ'ndeki sıra)."}},
+                      "required": ["urun", "bolum"], "additionalProperties": False}},
+    {"name": "patlat", "description": "Patlatılmış görünüm: parçaları birbirinden ayırır ya da birleştirir.",
+     "input_schema": {"type": "object", "properties": {"acik": {"type": "boolean"}}, "required": ["acik"], "additionalProperties": False}},
+    {"name": "oynat", "description": "Bölümlerin kendiliğinden ilerlemesini başlatır ya da durdurur.",
+     "input_schema": {"type": "object", "properties": {"acik": {"type": "boolean"}}, "required": ["acik"], "additionalProperties": False}},
+]
+for t in TOOLS_URUN:
+    t["strict"] = True
+
 
 def _key() -> str | None:
     k = os.environ.get("ANTHROPIC_API_KEY")
@@ -92,9 +119,11 @@ def answer(payload: dict) -> dict:
     import anthropic
 
     client = anthropic.Anthropic(api_key=_key(), max_retries=1, timeout=40.0)
+    urun = payload.get("baglam") == "urun"
+    tools = TOOLS_URUN if urun else TOOLS
     system = [
-        {"type": "text", "text": SYSTEM},
-        {"type": "text", "text": "SİMÜLASYON VERİSİ (JSON):\n" + json.dumps(payload.get("veri", {}), ensure_ascii=False),
+        {"type": "text", "text": SYSTEM_URUN if urun else SYSTEM},
+        {"type": "text", "text": ("ÜRÜN BİLGİSİ (JSON):\n" if urun else "SİMÜLASYON VERİSİ (JSON):\n") + json.dumps(payload.get("veri", {}), ensure_ascii=False),
          "cache_control": {"type": "ephemeral"}},
     ]
     messages = []
@@ -116,7 +145,7 @@ def answer(payload: dict) -> dict:
     actions, text = [], ""
     for _ in range(4):
         resp = client.beta.messages.create(
-            model=MODEL, max_tokens=4000, system=system, tools=TOOLS, messages=messages,
+            model=MODEL, max_tokens=4000, system=system, tools=tools, messages=messages,
             output_config={"effort": "low"},
             betas=["server-side-fallback-2026-07-01"], fallbacks="default",
         )

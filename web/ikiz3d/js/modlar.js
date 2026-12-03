@@ -10,7 +10,7 @@ export const SRC = {
   ref: (t, l = 'kaynak') => `<span class="src ref" title="${t}">${l}</span>`,
   est: (t) => `<span class="src est" title="${t}">tahmin</span>`,
 };
-const kpi = (v, unit, label, src, delta, cls = '', dcls = 'good') =>
+export const kpi = (v, unit, label, src, delta, cls = '', dcls = 'good') =>
   `<div class="kpi ${cls}"><div class="v">${v}<small>${unit}</small></div><div class="l">${label}</div>${delta ? `<div class="d ${dcls}">${delta}</div>` : ''}${src}</div>`;
 const rgb = (hex, a = 255) => [(hex >> 16) & 255, (hex >> 8) & 255, hex & 255, a];
 const C = { water: 0x42b9dd, deep: 0x1f8fd0, ochre: 0xeba43c, alarm: 0xf25a43, good: 0x5cd19e, sun: 0xe9d25b, gray: 0x9be07a, dim: 0x23313a };

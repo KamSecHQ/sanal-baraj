@@ -39,7 +39,14 @@
   <button id="u-next" aria-label="Sonraki bölüm">›</button>
   <span id="u-n"></span>
   <button id="u-explode" title="Parçaları ayır (E)">Patlatılmış görünüm</button>
+  <button id="u-voice" class="on" title="Bölümleri Konuşan Su sesle anlatsın (S)">🔊 Anlatım</button>
 </footer>
+
+<section id="u-talk" class="glass" aria-label="Konuşan Su">
+  <button id="u-talk-toggle" title="Konuşan Su'ya sor">🎙 Konuşan Su'ya sor</button>
+  <div id="u-talk-log"></div>
+  <form id="u-talk-form"><button type="button" id="u-talk-mic" title="Sesle sor">🎙</button><input id="u-talk-in" placeholder="“Vana deprem anında nasıl kapanıyor?”" autocomplete="off"><button type="submit">Sor</button></form>
+</section>
 
 <div id="u-load"><div class="ld-logo">Sanal Baraj</div><div>Ürün stüdyosu hazırlanıyor…</div></div>
 <script type="module" src="js/urun.js"></script>

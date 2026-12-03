@@ -7,7 +7,8 @@ Dosya adı metnin FNV-1a özeti: metin değişirse eski ses kullanılmaz (taray�
 Kullanım:
   1) Metinleri çıkar: 3B ikizde tarayıcı konsolunda
        copy(JSON.stringify({films: ikiz.FILM.texts(), tur: ikiz.tourTexts()}))
-     ve web/ikiz3d/ses/metinler.json olarak kaydet (ya da scripts/film_metinleri.py).
+     ve web/ikiz3d/ses/metinler.json olarak kaydet; ürün stüdyosunun anlatımı için urun.html konsolunda
+       urun.texts()  → aynı dosyaya "urun" anahtarıyla ekle.
   2) .venv/bin/python scripts/film_sesleri.py [--ses Yelda] [--hiz 175]
 Varsayılan: sistem sesi (Sistem Ayarları > Erişilebilirlik > Seslendirilmiş İçerik'te seçilen Türkçe ses; bu Mac'te
 Siri "Elif", yapay sinir ağı sesi). Yeniden kaydetmek için web/ikiz3d/ses/*.m4a ve manifest.json silinir.
@@ -59,6 +60,9 @@ def ondalik(s: str) -> str:
 
 def okunus(t: str) -> str:
     t = t.replace("İBB", "İ Be Be").replace("EPİAŞ", "Epiaş").replace("OpenStreetMap", "Open Street Map")
+    t = (t.replace("ESP32-S3", "E S P otuz iki S üç").replace("LTE-M / NB-IoT", "L T E M ya da N B nesnelerin interneti")
+         .replace("LiFePO₄", "lityum demir fosfat").replace("IP65", "İ Pe altmış beş").replace("MEMS", "Mems")
+         .replace(" (cvxpy)", "").replace("kit–bulut", "kit bulut"))
     t = t.replace("EPANET", "Epanet").replace("Copernicus", "Kopernikus").replace("UV", "ultraviyole")
     t = re.sub(r"DMA-0?(\d+) bölgesinde", r"\1 numaralı ölçüm bölgesinde", t)
     t = re.sub(r"DMA-0?(\d+)", r"\1 numaralı bölge", t)
@@ -89,7 +93,7 @@ def main():
     ap.add_argument("--metinler", default=str(OUT / "metinler.json"))
     a = ap.parse_args()
     data = json.loads(Path(a.metinler).read_text(encoding="utf-8"))
-    texts = [t for lst in data.get("films", {}).values() for t in lst] + data.get("tur", [])
+    texts = [t for lst in data.get("films", {}).values() for t in lst] + data.get("tur", []) + data.get("urun", [])
     OUT.mkdir(parents=True, exist_ok=True)
     man_p = OUT / "manifest.json"
     man = json.loads(man_p.read_text()) if man_p.exists() else {}
