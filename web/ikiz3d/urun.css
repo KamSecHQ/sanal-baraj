@@ -1,0 +1,84 @@
+/* Ürün stüdyosu: tek ürün, koyu stüdyo, sağda bilgi kartı, solda bölümler, altta zaman çubuğu */
+body.studio { background: radial-gradient(120% 90% at 50% 40%, #10232d 0%, #061017 70%); }
+#u-top { position: fixed; left: 16px; right: 16px; top: 14px; display: flex; align-items: center; gap: 14px; z-index: 5; pointer-events: none; }
+#u-top > * { pointer-events: auto; }
+#u-back { padding: 8px 14px; color: var(--ink-2); text-decoration: none; font-size: 13px; }
+#u-back:hover { color: var(--ink); }
+#u-brand b { display: block; font: 800 20px/1.1 'Archivo', sans-serif; }
+#u-brand span { font-size: 12px; color: var(--ink-3); }
+#u-prod { margin-left: auto; margin-right: auto; display: flex; gap: 4px; padding: 4px; border-radius: 14px; }
+#u-prod button { border: 0; background: transparent; padding: 9px 16px; border-radius: 10px; color: var(--ink-2); font-weight: 600; font-size: 14px; display: flex; gap: 8px; align-items: center; }
+#u-prod button i { font-style: normal; opacity: .8; }
+#u-prod button.on { background: var(--water); color: #04202B; }
+
+#u-steps { position: fixed; left: 16px; top: 84px; width: 248px; max-height: calc(100vh - 180px); overflow: auto; padding: 8px; z-index: 4; }
+#u-steps button { display: grid; grid-template-columns: 26px 1fr; gap: 8px; width: 100%; text-align: left; border: 0; background: transparent;
+  padding: 8px 8px; border-radius: 10px; color: var(--ink-2); font-size: 13.5px; align-items: center; }
+#u-steps button span { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font: 600 11px 'IBM Plex Mono', monospace;
+  background: rgba(255,255,255,.06); color: var(--ink-3); }
+#u-steps button:hover { background: rgba(255,255,255,.05); color: var(--ink); }
+#u-steps button.done span { background: rgba(66,185,221,.25); color: var(--water-2); }
+#u-steps button.on { background: rgba(66,185,221,.14); color: var(--ink); box-shadow: inset 3px 0 0 var(--water); }
+#u-steps button.on span { background: var(--water); color: #04202B; }
+#u-steps .grp { font-size: 10.5px; text-transform: uppercase; letter-spacing: .14em; color: var(--ink-3); padding: 10px 10px 4px; }
+
+#u-card { position: fixed; right: 16px; top: 84px; width: 380px; max-height: calc(100vh - 180px); overflow: auto; padding: 18px 20px; z-index: 4; }
+#u-kicker { font-size: 11px; text-transform: uppercase; letter-spacing: .16em; color: var(--water); font-weight: 600; }
+#u-title { font: 800 26px/1.1 'Archivo', sans-serif; margin: 6px 0 10px; }
+#u-text { margin: 0 0 14px; color: var(--ink-2); font-size: 14.5px; }
+#u-card.anim #u-title, #u-card.anim #u-text, #u-card.anim #u-specs { animation: cardIn .7s cubic-bezier(.2,.8,.2,1) both; }
+#u-card.anim #u-text { animation-delay: .08s; } #u-card.anim #u-specs { animation-delay: .16s; }
+@keyframes cardIn { from { opacity: 0; transform: translateY(10px); } }
+.spec { display: grid; grid-template-columns: 1fr auto; gap: 10px; padding: 7px 0; border-top: 1px solid var(--line); font-size: 13.5px; }
+.spec span { color: var(--ink-3); }
+.spec b { color: var(--ink); font-weight: 600; text-align: right; }
+.big { display: flex; align-items: baseline; gap: 6px; margin: 4px 0 12px; }
+.big b { font: 800 40px/1 'Archivo', sans-serif; color: var(--water-2); font-variant-numeric: tabular-nums; }
+.big small { color: var(--ink-2); font-size: 14px; }
+.cost { margin-top: 6px; }
+.cost .row { display: grid; grid-template-columns: 1fr 120px 64px; gap: 8px; align-items: center; font-size: 12.5px; padding: 4px 0; }
+.cost .tr { height: 8px; border-radius: 6px; background: rgba(255,255,255,.06); position: relative; }
+.cost .tr i { position: absolute; top: 0; bottom: 0; border-radius: 6px; background: linear-gradient(90deg, var(--water), var(--good)); }
+.cost .row b { text-align: right; font: 600 12px 'IBM Plex Mono', monospace; color: var(--ink-2); }
+.rules { margin: 6px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.rules li { font-size: 13px; color: var(--ink-2); padding-left: 16px; position: relative; }
+.rules li::before { content: ''; position: absolute; left: 2px; top: 7px; width: 6px; height: 6px; border-radius: 2px; background: var(--water); }
+#u-src { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 6px; }
+#u-src span { font: 500 10.5px 'IBM Plex Mono', monospace; color: var(--ink-3); border: 1px solid var(--line); border-radius: 6px; padding: 2px 7px; }
+#u-src span.est { color: var(--ochre); border-color: rgba(235,164,60,.35); }
+
+#u-bar { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); width: min(720px, calc(100vw - 32px)); display: flex; align-items: center; gap: 8px; padding: 8px 10px; z-index: 5; }
+#u-bar button { border: 1px solid var(--line-2); background: transparent; border-radius: 10px; padding: 7px 12px; color: var(--ink); font-size: 13px; }
+#u-bar button.on { background: var(--water); color: #04202B; border-color: var(--water); }
+#u-play { width: 42px; height: 42px; border-radius: 50% !important; background: var(--water) !important; color: #04202B !important; border: 0 !important; font-size: 14px !important; padding: 0 !important; }
+#u-prog { flex: 1; height: 6px; border-radius: 4px; background: rgba(255,255,255,.08); overflow: hidden; }
+#u-prog i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--water), var(--water-2)); }
+#u-n { font: 500 12px 'IBM Plex Mono', monospace; color: var(--ink-3); min-width: 44px; text-align: center; }
+
+#u-hud { position: fixed; left: 50%; top: 84px; transform: translateX(-50%); display: flex; gap: 8px; z-index: 4; pointer-events: none; }
+.hud { padding: 8px 12px; border-radius: 12px; background: rgba(8,20,28,.72); border: 1px solid var(--line-2); backdrop-filter: blur(10px); min-width: 108px; }
+.hud small { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: .12em; color: var(--ink-3); }
+.hud b { font: 800 20px/1.15 'Archivo', sans-serif; font-variant-numeric: tabular-nums; }
+.hud b i { font: 500 11px 'IBM Plex Sans'; font-style: normal; color: var(--ink-2); margin-left: 3px; }
+.hud.alarm { border-color: var(--alarm); } .hud.alarm b { color: var(--alarm); }
+.hud.ok b { color: var(--good); }
+
+.lab.part { cursor: default; }
+.lab.part b { font-size: 13px; }
+.lab.part em { font-style: normal; color: var(--ochre); font-size: 11.5px; display: block; }
+.lab.new { border-color: var(--ochre); } .lab.new b { color: var(--ochre); }
+
+#u-load { position: fixed; inset: 0; display: grid; place-content: center; text-align: center; gap: 8px; background: var(--bg); z-index: 20; color: var(--ink-3); transition: opacity .6s; }
+#u-load .ld-logo { font: 900 40px 'Archivo', sans-serif; color: var(--water); }
+#u-load.done { opacity: 0; pointer-events: none; }
+
+@media (max-width: 1100px) { #u-steps { width: 200px; } #u-card { width: 320px; } }
+@media (max-width: 820px) {
+  #u-steps { display: none; }
+  #u-card { left: 12px; right: 12px; width: auto; top: auto; bottom: 86px; max-height: 38vh; }
+  #u-hud { top: 74px; flex-wrap: wrap; justify-content: center; width: calc(100vw - 24px); }
+  #u-brand { display: none; }
+  #u-prod button { padding: 8px 10px; font-size: 12.5px; }
+}
+/* stüdyoda paneller bulanıklaştırma yapmaz: değişen 3B sahnenin arkasını her karede bulanıklaştırmak pahalı */
+body.studio .glass, body.studio .hud { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(8,20,28,.86); }

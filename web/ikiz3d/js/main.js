@@ -533,6 +533,7 @@ addEventListener('keydown', (e) => {
   else if (e.key === 't' || e.key === 'T') (tour ? stopTour() : startTour());
   else if (e.key === 'k' || e.key === 'K') setCompare(!ctx.compare);
   else if (e.key === 'h' || e.key === 'H') setView(ctx.view === '2b' ? '3b' : '2b');
+  else if (e.key === 'u' || e.key === 'U') location.href = 'urun.html';
   else if (e.key === 'f' || e.key === 'F') (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.());
   else if (e.key === 'm' || e.key === 'M') $('#talk-mic').click();
 });

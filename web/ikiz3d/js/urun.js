@@ -1,0 +1,636 @@
+// Ürün stüdyosu: Sanal Baraj'ın ürünleri şehirden ayrı, tek başına. Akıllı kit bodrumdaki depoya parça parça takılır,
+// sonra 24 saat çalışır, depremde kapanır; gri su ünitesi duştan tuvalete; dijital ikiz katman katman kurulur.
+// Rakamlar: simülasyon özeti (data/<ilçe>/summary.json), parça fiyatları maliyet tablosundan (tahmin, teklif alınmadı),
+// güvenlik kuralları saha simülatöründen (27 Ekim, ssd-eski dalı Faz 24, 31, 32). Minyatür şehir ve şebeke temsilîdir.
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+const $ = (s) => document.querySelector(s);
+const nf = (v, d = 0) => Number(v).toLocaleString('tr-TR', { minimumFractionDigits: d, maximumFractionDigits: d });
+const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const at = (a, h) => { const x = ((h % 24) + 24) % 24, i = Math.floor(x), f = x - i; return a[i] * (1 - f) + a[(i + 1) % 24] * f; };
+const hh = (h) => { const x = ((h % 24) + 24) % 24; return `${String(Math.floor(x)).padStart(2, '0')}:${String(Math.floor((x % 1) * 60)).padStart(2, '0')}`; };
+
+const SLUG = new URLSearchParams(location.search).get('bolge') || 'bayrampasa';
+const S = await fetch(`../../data/${SLUG}/summary.json`).then((r) => r.json());
+
+// ---------------------------------------------------------------- sahne
+const host = $('#gl');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(1); renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+host.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0x061017, 14, 34);
+const pm = new THREE.PMREMGenerator(renderer);
+scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+const camera = new THREE.PerspectiveCamera(36, innerWidth / innerHeight, 0.05, 200);
+camera.position.set(4, 3, 6);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = 0.07; controls.minDistance = 0.8; controls.maxDistance = 22; controls.maxPolarAngle = Math.PI * 0.49;
+const key = new THREE.DirectionalLight(0xfff3e2, 2.4); key.position.set(4, 7, 5); key.castShadow = true;
+key.shadow.mapSize.set(1024, 1024); Object.assign(key.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 1, far: 20 }); key.shadow.bias = -0.0005;
+scene.add(key);
+const rim = new THREE.DirectionalLight(0x6fc8ff, 1.6); rim.position.set(-6, 4, -5); scene.add(rim);
+scene.add(new THREE.HemisphereLight(0x9fd0ff, 0x0b1820, 0.55));
+// stüdyo zemini: koyu disk, ince ızgara, kenara doğru kaybolan halka
+const floor = new THREE.Mesh(new THREE.CircleGeometry(14, 96), new THREE.MeshStandardMaterial({ color: 0x0c1a22, roughness: 0.55, metalness: 0.2 }));
+floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+const grid = new THREE.GridHelper(28, 56, 0x1e4a5c, 0x12303c); grid.position.y = 0.002; grid.material.transparent = true; grid.material.opacity = 0.35; scene.add(grid);
+const halo = new THREE.Mesh(new THREE.RingGeometry(3.6, 3.66, 128), new THREE.MeshBasicMaterial({ color: 0x42b9dd, transparent: true, opacity: 0.35 }));
+halo.rotation.x = -Math.PI / 2; halo.position.y = 0.004; scene.add(halo);
+
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth / 2, innerHeight / 2), 0.5, 0.5, 0.86); composer.addPass(bloom);
+composer.addPass(new OutputPass());
+
+// ---------------------------------------------------------------- malzeme ve yardımcılar
+const mat = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.45, metalness: 0.1, ...o });
+const M = {
+  brass: mat(0xc9a24c, { metalness: 0.95, roughness: 0.28 }), steel: mat(0xc3ccd2, { metalness: 0.9, roughness: 0.26 }),
+  dark: mat(0x262e33, { roughness: 0.55, metalness: 0.3 }), gray: mat(0x6c777d, { roughness: 0.5 }), pvc: mat(0xe7eaec, { roughness: 0.42 }),
+  copper: mat(0xbd7650, { metalness: 0.9, roughness: 0.3 }), pcb: mat(0x15603a, { roughness: 0.55 }), chip: mat(0x111417, { roughness: 0.35 }),
+  shield: mat(0xd5d9dc, { metalness: 0.9, roughness: 0.22 }), concrete: mat(0x5d5a55, { roughness: 0.95 }), wall: mat(0x37403f, { roughness: 0.95 }),
+  blue: mat(0x1d6fb6, { metalness: 0.3, roughness: 0.35 }), red: mat(0xc8402f, { metalness: 0.3, roughness: 0.4 }), orange: mat(0xeb8b2c, { roughness: 0.4, metalness: 0.2 }),
+  bat: mat(0x2a7fc8, { roughness: 0.35, metalness: 0.2 }), black: mat(0x0b0d0f, { roughness: 0.6 }),
+  glass: new THREE.MeshPhysicalMaterial({ color: 0xd6eef6, transparent: true, opacity: 0.16, roughness: 0.08, metalness: 0, side: THREE.DoubleSide, depthWrite: false, clearcoat: 1 }),
+  glassT: new THREE.MeshPhysicalMaterial({ color: 0xffd9a8, transparent: true, opacity: 0.22, roughness: 0.1, side: THREE.DoubleSide, depthWrite: false }),
+  water: new THREE.MeshPhysicalMaterial({ color: 0x2aa6de, transparent: true, opacity: 0.72, roughness: 0.05, emissive: 0x0b4f75, emissiveIntensity: 0.5, depthWrite: false }),
+  gwater: new THREE.MeshPhysicalMaterial({ color: 0x8fae9a, transparent: true, opacity: 0.75, roughness: 0.1, emissive: 0x213a2a, emissiveIntensity: 0.4, depthWrite: false }),
+  green: new THREE.MeshPhysicalMaterial({ color: 0x86e07a, transparent: true, opacity: 0.7, roughness: 0.08, emissive: 0x2f6b28, emissiveIntensity: 0.6, depthWrite: false }),
+};
+const glow = (c, i = 2) => new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(i) });
+const mesh = (geo, m, p, r) => { const o = new THREE.Mesh(geo, m); if (p) o.position.set(...p); if (r) o.rotation.set(...r); o.castShadow = true; o.receiveShadow = true; return o; };
+const grp = (...c) => { const g = new THREE.Group(); c.forEach((x) => x && g.add(x)); return g; };
+function pipe(a, b, r, m) {
+  const d = new THREE.Vector3().subVectors(b, a), L = d.length();
+  const o = mesh(new THREE.CylinderGeometry(r, r, L, 20), m);
+  o.position.copy(a).addScaledVector(d, 0.5); o.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize()); return o;
+}
+function tube(points, r, m) { const c = new THREE.CatmullRomCurve3(points); const g = new THREE.TubeGeometry(c, 120, r, 8); const o = mesh(g, m); o.userData.curve = c; return o; }
+function ringPulse(color) { const m = new THREE.Mesh(new THREE.RingGeometry(0.06, 0.075, 48), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false })); m.rotation.x = -Math.PI / 2; return m; }
+
+// ---------------------------------------------------------------- parçalar ve bölümler (ortak motor)
+// Her parça bir bölümde sahneye girer (uçarak), istenirse bir bölümde çıkar. "Patlatılmış görünüm" parçaları ayırır.
+function makeProduct() {
+  const root = new THREE.Group(); root.visible = false; scene.add(root);
+  const parts = [];
+  return {
+    root, parts,
+    add(id, g, o = {}) {
+      root.add(g);
+      const p = { id, g, home: g.position.clone(), from: V(...(o.from || [0, 1.4, 0])), ex: V(...(o.ex || [0, 0, 0])), step: o.step ?? 0, until: o.until ?? 99,
+        delay: o.delay || 0, label: o.label, price: o.price, isNew: o.isNew, grow: o.grow, lo: V(...(o.lo || [0, 0.25, 0])), k: 0, t0: null, shown: false };
+      g.visible = false; parts.push(p); return p;
+    },
+  };
+}
+
+// ================================================================= 1) AKILLI KİT
+function buildKit() {
+  const P = makeProduct();
+  const pipeY = 1.42, tankTop = 1.2;
+  // bodrum: zemin plakası, arka duvar, şebeke duvarı
+  P.add('oda', grp(
+    mesh(new THREE.BoxGeometry(7.2, 0.06, 2.6), M.concrete, [-0.9, 0.03, -0.1]),
+    mesh(new THREE.BoxGeometry(7.2, 2.9, 0.12), M.wall, [-0.9, 1.45, -1.06]),
+    mesh(new THREE.BoxGeometry(0.14, 2.9, 2.6), M.wall, [-4.43, 1.45, -0.1]),
+  ), { step: 0, from: [0, -0.3, 0] });
+  // depo
+  const water = mesh(new THREE.BoxGeometry(1.42, 1, 0.98), M.water); water.castShadow = false;
+  const tank = grp(mesh(new RoundedBoxGeometry(1.52, 1.1, 1.08, 4, 0.07), M.glass, [0, 0.61, 0]), water,
+    mesh(new THREE.BoxGeometry(1.56, 0.06, 1.12), M.gray, [0, 0.06, 0]), mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.05, 32), M.gray, [0.3, tankTop, 0.1]));
+  const tankP = P.add('depo', tank, { step: 0, from: [0, -0.5, 0], label: 'Bina deposu', lo: [0, 1.45, 0] });
+  // şebeke hattı: duvardan girer, depo kapağından iner
+  const inlet = grp(pipe(V(-4.4, pipeY, 0), V(-0.45, pipeY, 0), 0.045, M.copper), pipe(V(-0.45, pipeY, 0), V(-0.45, tankTop - 0.02, 0), 0.045, M.copper),
+    mesh(new THREE.SphereGeometry(0.06, 16, 12), M.copper, [-0.45, pipeY, 0]));
+  P.add('hat', inlet, { step: 0, from: [-1.5, 0, 0], label: 'Şebekeden gelen hat', lo: [-3.7, pipeY + 0.25, 0] });
+  // şamandıralı vana (bugün): kol ve top; vana gelince çıkar
+  const flt = grp(pipe(V(-0.45, tankTop - 0.08, 0), V(-0.05, 1.0, 0.05), 0.012, M.brass), mesh(new THREE.SphereGeometry(0.1, 20, 14), mat(0xe9d6a0, { roughness: 0.4 }), [-0.02, 0.98, 0.05]));
+  P.add('samandira', flt, { step: 0, until: 1, from: [0, 0.6, 0], label: 'Şamandıra (bugün)', lo: [0.05, 0.5, 0] });
+  // hidrofor
+  const hyd = grp(mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.62, 28), M.blue, [1.55, 0.4, 0.25]), mesh(new THREE.SphereGeometry(0.2, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), M.blue, [1.55, 0.71, 0.25]),
+    mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.34, 24), M.red, [1.55, 0.18, -0.25], [0, 0, Math.PI / 2]), mesh(new THREE.BoxGeometry(0.22, 0.12, 0.2), M.dark, [1.36, 0.18, -0.25]),
+    pipe(V(0.76, 0.2, 0), V(1.2, 0.2, -0.25), 0.035, M.copper), pipe(V(1.72, 0.18, -0.25), V(1.95, 0.18, -0.25), 0.035, M.copper), pipe(V(1.95, 0.18, -0.25), V(1.95, 2.9, -0.25), 0.035, M.copper));
+  P.add('hidrofor', hyd, { step: 0, from: [1, 0, 0], label: 'Hidrofor → daireler', lo: [1.6, 1.2, 0.2] });
+
+  // 1. motorlu küresel vana: pirinç gövde, kesitte top, üstte motor ve konum göstergesi
+  const ball = mesh(new THREE.SphereGeometry(0.075, 28, 18), M.steel); const bore = mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.2, 16), M.black, [0, 0, 0], [0, 0, Math.PI / 2]);
+  const ballG = grp(ball, bore);
+  const ind = mesh(new THREE.BoxGeometry(0.2, 0.02, 0.04), glow(0x42b9dd, 1.6), [0, 0.43, 0]);
+  const valve = grp(mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.24, 6), M.brass, [0, 0, 0], [0, 0, Math.PI / 2]), ballG,
+    mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.12, 12), M.steel, [0, 0.14, 0]),
+    mesh(new RoundedBoxGeometry(0.26, 0.2, 0.2, 3, 0.03), mat(0x3b4a52, { roughness: 0.4 }), [0, 0.3, 0]), ind,
+    mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.05, 6), M.brass, [-0.15, 0, 0], [0, 0, Math.PI / 2]), mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.05, 6), M.brass, [0.15, 0, 0], [0, 0, Math.PI / 2]));
+  valve.position.set(-1.3, pipeY, 0);
+  P.add('vana', valve, { step: 1, from: [0, 1.6, 0.6], ex: [0, 0.9, 0.7], label: 'Motorlu küresel vana', price: '60–90 €', lo: [0, 0.62, 0] });
+  // 2. basınç transmitteri
+  const pt = grp(mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.08, 16), M.copper, [0, 0.07, 0]), mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.06, 6), M.steel, [0, 0.14, 0]),
+    mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.22, 24), M.steel, [0, 0.28, 0]), mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.06, 16), M.dark, [0, 0.42, 0]));
+  pt.position.set(-2.85, pipeY, 0);
+  P.add('basinc', pt, { step: 2, from: [0, 1.5, 0.5], ex: [0, 0.9, 0.7], label: 'Basınç transmitteri', price: '40–70 €', lo: [0, 0.68, 0] });
+  // 3. seviye sensörü + darbe halkaları
+  const lvl = grp(mesh(new THREE.CylinderGeometry(0.11, 0.12, 0.09, 32), mat(0xe8ecee, { roughness: 0.3 }), [0, 0.05, 0]), mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.012, 32), glow(0x42b9dd, 1.2), [0, -0.0, 0]),
+    mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.08, 12), M.dark, [0, 0.13, 0]));
+  lvl.position.set(0.3, tankTop + 0.03, -0.25);
+  const lvlP = P.add('seviye', lvl, { step: 3, from: [0, 1.3, 0], ex: [0, 0.8, 0], label: 'Seviye sensörü', price: '35–80 €', lo: [0, 0.4, 0] });
+  const pulses = [0, 1, 2].map(() => { const r = ringPulse(0x7fd8f2); r.position.set(0.3, tankTop, -0.25); P.root.add(r); return r; });
+  // 4–5. kit kutusu: taban, kart, ESP32-S3, modem, anten, ivmeölçer, batarya, kapak
+  const BX = V(-2.25, 2.15, -0.9);
+  const boxBase = mesh(new RoundedBoxGeometry(0.46, 0.56, 0.1, 3, 0.02), mat(0xb8bfc4, { roughness: 0.35 }));
+  const boxG = grp(boxBase); boxG.position.copy(BX);
+  P.add('kutu', boxG, { step: 4, from: [0, 0, 1.2], ex: [0, 0, 0.3], label: 'IP65 kit kutusu', price: '20–35 €', lo: [0, 0.48, 0.1] });
+  const pcb = mesh(new THREE.BoxGeometry(0.36, 0.42, 0.012), M.pcb); pcb.position.copy(BX).add(V(0, 0, 0.06));
+  P.add('kart', pcb, { step: 4, delay: 0.5, from: [0, 0, 1], ex: [0, 0, 0.55] });
+  const esp = grp(mesh(new THREE.BoxGeometry(0.1, 0.13, 0.012), M.shield), mesh(new THREE.BoxGeometry(0.1, 0.03, 0.006), M.chip, [0, -0.08, 0]));
+  esp.position.copy(BX).add(V(-0.08, 0.1, 0.073));
+  P.add('esp', esp, { step: 4, delay: 1.0, from: [0, 0.2, 1], ex: [-0.2, 0.15, 0.8], label: 'ESP32-S3 + LTE-M', price: '25–40 €', lo: [0, 0.12, 0] });
+  const modem = grp(mesh(new THREE.BoxGeometry(0.09, 0.07, 0.012), M.shield), mesh(new THREE.BoxGeometry(0.03, 0.02, 0.008), M.chip, [0.02, -0.015, 0.008]));
+  modem.position.copy(BX).add(V(0.08, 0.12, 0.073));
+  P.add('modem', modem, { step: 4, delay: 1.3, from: [0, 0.2, 1], ex: [0.2, 0.2, 0.8] });
+  const ant = grp(mesh(new THREE.CylinderGeometry(0.012, 0.016, 0.26, 10), M.black, [0, 0.13, 0]), mesh(new THREE.SphereGeometry(0.018, 10, 8), glow(0x42b9dd, 2), [0, 0.27, 0]));
+  ant.position.copy(BX).add(V(0.16, 0.28, 0));
+  P.add('anten', ant, { step: 4, delay: 1.6, from: [0, 0.6, 0], ex: [0.1, 0.35, 0] });
+  const acc = mesh(new THREE.BoxGeometry(0.035, 0.035, 0.01), M.chip.clone()); acc.position.copy(BX).add(V(-0.06, -0.06, 0.073));
+  P.add('ivme', acc, { step: 5, from: [0, 0, 1], ex: [-0.25, -0.05, 0.8], label: 'MEMS ivmeölçer', price: '10–20 €', lo: [0, 0.03, 0.02] });
+  const bat = grp(mesh(new RoundedBoxGeometry(0.2, 0.1, 0.05, 2, 0.01), M.bat), mesh(new THREE.BoxGeometry(0.06, 0.02, 0.052), glow(0x5cd19e, 1.2), [0.05, 0.02, 0]));
+  bat.position.copy(BX).add(V(0.05, -0.15, 0.09));
+  P.add('batarya', bat, { step: 5, delay: 0.6, from: [0, -0.4, 1], ex: [0.25, -0.25, 0.8], label: 'LiFePO₄ batarya', price: '25–40 €', lo: [0, 0.07, 0] });
+  const lid = mesh(new RoundedBoxGeometry(0.46, 0.56, 0.03, 3, 0.012), new THREE.MeshPhysicalMaterial({ color: 0xcfe4ec, transparent: true, opacity: 0.25, roughness: 0.15, depthWrite: false }));
+  lid.position.copy(BX).add(V(0, 0, 0.13));
+  P.add('kapak', lid, { step: 5, delay: 1.6, from: [0, 0, 0.8], ex: [0, 0, 1.25] });
+  const leds = [0, 1, 2].map((i) => { const l = mesh(new THREE.SphereGeometry(0.01, 8, 6), glow([0x5cd19e, 0x42b9dd, 0xeba43c][i], 2.5)); l.position.copy(BX).add(V(-0.15 + i * 0.03, 0.22, 0.148)); P.root.add(l); l.visible = false; return l; });
+  // 6. kablolar ve hidrofor arayüzü
+  const cabM = mat(0x111518, { roughness: 0.6 });
+  const cables = [
+    [BX.clone().add(V(-0.1, -0.28, 0.05)), V(-2.5, 1.9, -0.6), V(-2.85, pipeY + 0.6, -0.1), V(-2.85, pipeY + 0.43, 0)],
+    [BX.clone().add(V(0.05, -0.28, 0.05)), V(-1.8, 1.95, -0.5), V(-1.3, pipeY + 0.55, -0.1), V(-1.3, pipeY + 0.4, 0)],
+    [BX.clone().add(V(0.2, -0.2, 0.05)), V(-0.8, 2.05, -0.7), V(0.2, 1.7, -0.4), V(0.3, tankTop + 0.2, -0.25)],
+    [BX.clone().add(V(0.22, -0.1, 0.05)), V(0.2, 2.25, -0.85), V(1.3, 1.1, -0.5), V(1.36, 0.27, -0.25)],
+  ].map((pts) => tube(pts, 0.012, cabM));
+  cables.forEach((c, i) => P.add('kablo' + i, c, { step: 6, delay: i * 0.3, from: [0, 0, 0], grow: true }));
+  const relay = mesh(new RoundedBoxGeometry(0.12, 0.1, 0.08, 2, 0.01), M.dark); relay.position.set(1.36, 0.32, -0.25);
+  P.add('role', relay, { step: 6, delay: 1.2, from: [0, 0.6, 0], ex: [0, 0.4, 0.3], label: 'Hidrofor arayüzü', lo: [0, 0.2, 0] });
+  // 7. mikro türbin (yeni fikir): turuncu saydam gövde, dönen kanat
+  const rotor = grp(...[0, 1, 2, 3, 4].map((i) => { const b = mesh(new THREE.BoxGeometry(0.012, 0.1, 0.035), M.orange); b.rotation.x = (i / 5) * Math.PI * 2; b.position.set(0, 0.04 * Math.cos((i / 5) * Math.PI * 2), 0.04 * Math.sin((i / 5) * Math.PI * 2)); return b; }));
+  const turb = grp(mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.22, 28, 1, true), M.glassT, [0, 0, 0], [0, 0, Math.PI / 2]), rotor,
+    mesh(new THREE.BoxGeometry(0.1, 0.1, 0.08), M.orange, [0, -0.14, 0.04]), mesh(new THREE.CylinderGeometry(0.105, 0.105, 0.02, 28), M.orange, [-0.11, 0, 0], [0, 0, Math.PI / 2]), mesh(new THREE.CylinderGeometry(0.105, 0.105, 0.02, 28), M.orange, [0.11, 0, 0], [0, 0, Math.PI / 2]));
+  turb.position.set(-2.1, pipeY, 0);
+  P.add('turbin', turb, { step: 7, from: [0, 1.4, 0.6], ex: [0, -0.7, 0.7], label: 'Mikro türbin', isNew: true, lo: [0, 0.35, 0] });
+  // bulut (dijital ikiz) ve veri yayı
+  const cloud = grp(mesh(new THREE.IcosahedronGeometry(0.16, 1), new THREE.MeshStandardMaterial({ color: 0x42b9dd, emissive: 0x42b9dd, emissiveIntensity: 1.4, wireframe: true })),
+    mesh(new THREE.IcosahedronGeometry(0.1, 1), glow(0x7fd8f2, 1.5)));
+  cloud.position.set(-0.7, 3.25, -0.6);
+  P.add('bulut', cloud, { step: 8, from: [0, 1.5, 0], label: 'Dijital ikiz (bulut)', lo: [0, 0.32, 0] });
+  const arcCurve = new THREE.QuadraticBezierCurve3(BX.clone().add(V(0.16, 0.56, 0)), V(-1.6, 3.5, -0.75), cloud.position.clone());
+  const arc = new THREE.Line(new THREE.BufferGeometry().setFromPoints(arcCurve.getPoints(60)), new THREE.LineDashedMaterial({ color: 0x42b9dd, dashSize: 0.06, gapSize: 0.05, transparent: true, opacity: 0.8 }));
+  arc.computeLineDistances(); P.add('yay', arc, { step: 8, from: [0, 0, 0], grow: true });
+  const packets = [0, 1].map((i) => { const m = mesh(new THREE.SphereGeometry(0.035, 12, 8), glow(i ? 0xeba43c : 0x7fd8f2, 2.4)); P.root.add(m); m.visible = false; return m; });
+  // akan su parçacıkları (hat boyunca)
+  const flowPts = [V(-4.4, pipeY, 0), V(-0.45, pipeY, 0), V(-0.45, tankTop, 0)];
+  const flowCurve = new THREE.CatmullRomCurve3(flowPts, false, 'catmullrom', 0);
+  const NF = 70, fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(NF * 3), 3));
+  const flow = new THREE.Points(fg, new THREE.PointsMaterial({ color: 0x9fe4ff, size: 0.045, transparent: true, opacity: 0.95, depthWrite: false })); P.root.add(flow);
+  const fu = Array.from({ length: NF }, (_, i) => i / NF);
+
+  // canlı durum: 24 saat (orkestratörlü ilçe ortalaması, summary.json)
+  const H = S.scenarios.on.hourly, cap = S.tank_volume_m3;
+  const st = { hour: 2, valve: 0, quakeT: -1, seal: 0 };
+  P.update = (dt, ch, ct, t) => {
+    const live = ch.live || ch.quake;
+    if (live) st.hour = (st.hour + dt * (ch.quake ? 0.12 : 1.1)) % 24; else st.hour = ch.hour ?? st.hour;
+    const fill = clamp(at(H.stored_m3, st.hour) / cap * 0.92 + 0.05, 0.05, 0.98);
+    const dS = at(H.stored_m3, st.hour + 0.5) - at(H.stored_m3, st.hour - 0.5);
+    let want = ch.idx === 0 ? (fill < 0.9 ? 1 : 0) : ch.idx === 1 ? 0.5 + 0.5 * Math.sin(t * 1.3) : live ? clamp(0.25 + dS / 900, 0, 1) : 0.6;
+    if (ch.quake) { const q = ct - 3; st.seal = q > 0 ? clamp(q / 2.2) : 0; want = q > 0 ? 0 : want; }
+    else st.seal = 0;
+    st.valve += (want - st.valve) * Math.min(dt * 3, 1);
+    // su seviyesi
+    water.scale.y = fill; water.position.y = 0.1 + fill * 0.5;
+    // vana: top döner, gösterge açıklığı gösterir
+    ballG.rotation.y = (1 - st.valve) * Math.PI / 2; ind.rotation.y = (1 - st.valve) * Math.PI / 2;
+    ind.material.color.setHex(st.seal > 0.5 ? 0xf25a43 : 0x42b9dd).multiplyScalar(1.6);
+    // akış parçacıkları
+    const pos = fg.attributes.position, sp = st.valve * 0.35;
+    for (let i = 0; i < NF; i++) { fu[i] = (fu[i] + dt * sp) % 1; const p = flowCurve.getPointAt(fu[i]); pos.setXYZ(i, p.x, p.y + (Math.random() - 0.5) * 0.02, p.z + (Math.random() - 0.5) * 0.02); }
+    pos.needsUpdate = true; flow.visible = st.valve > 0.05 && P.parts.find((p) => p.id === 'hat').shown;
+    flow.material.opacity = clamp(st.valve * 1.4) * 0.95;
+    // türbin döner (akışla)
+    rotor.rotation.x += dt * st.valve * 14;
+    // seviye sensörü darbeleri
+    const lv = lvlP.shown && lvlP.k > 0.9;
+    pulses.forEach((r, i) => { const k = ((t * 0.7 + i / 3) % 1); r.visible = lv; r.position.y = tankTop - k * (tankTop - (0.1 + fill)); r.scale.setScalar(1 + k * 3.5); r.material.opacity = (1 - k) * 0.7; });
+    // LED'ler ve paketler
+    const boxOn = P.parts.find((p) => p.id === 'kapak').shown;
+    leds.forEach((l, i) => { l.visible = boxOn; l.scale.setScalar(0.6 + 0.6 * (Math.sin(t * (3 + i) + i) > 0.6 ? 1 : 0.3)); });
+    const cl = P.parts.find((p) => p.id === 'bulut');
+    packets.forEach((m, i) => { m.visible = cl.shown && cl.k > 0.9; const k = ((t * 0.45 + i * 0.5) % 1); m.position.copy(arcCurve.getPointAt(i ? 1 - k : k)); });
+    // deprem: titreşim
+    if (ch.quake) { const q = ct - 1.2, a = q > 0 && q < 2.4 ? Math.sin(q * 40) * 0.018 * (1 - q / 2.4) : 0; P.root.position.x = a; P.root.position.z = a * 0.6; acc.material.emissive?.setHex(q > 0 && q < 4 ? 0xff3322 : 0); }
+    else { P.root.position.set(0, 0, 0); acc.material.emissive?.setHex(0); }
+    return st;
+  };
+  P.state = st;
+  return P;
+}
+
+// ================================================================= 2) GRİ SU ÜNİTESİ
+function buildGray() {
+  const P = makeProduct();
+  // kesit: üst katta duş, altta bodrumda ünite, ortada tuvalet
+  P.add('kat', grp(mesh(new THREE.BoxGeometry(6.4, 0.08, 2.2), M.concrete, [0, 0.04, 0]), mesh(new THREE.BoxGeometry(6.4, 0.1, 2.2), M.concrete, [0, 2.2, 0]),
+    mesh(new THREE.BoxGeometry(6.4, 4.4, 0.1), M.wall, [0, 2.2, -1.1])), { step: 0, from: [0, -0.3, 0] });
+  // tuvalet ve rezervuar, şebekeden mavi besleme
+  const toilet = grp(mesh(new THREE.CylinderGeometry(0.2, 0.14, 0.38, 28), M.pvc, [0, 0.19, 0]), mesh(new THREE.TorusGeometry(0.2, 0.035, 10, 32), M.pvc, [0, 0.39, 0], [Math.PI / 2, 0, 0]),
+    mesh(new RoundedBoxGeometry(0.42, 0.34, 0.16, 3, 0.03), M.pvc, [0, 0.6, -0.22]));
+  toilet.position.set(1.9, 2.25, 0);
+  P.add('tuvalet', toilet, { step: 0, from: [0, 1, 0], label: 'Klozet rezervuarı', lo: [0, 1.05, 0] });
+  const blue = pipe(V(2.9, 2.6, -0.95), V(2.12, 2.85, -0.3), 0.025, M.blue);
+  P.add('icme', blue, { step: 0, until: 5, from: [0.8, 0, 0], label: 'İçme suyu (bugün)', lo: [-0.4, 0.3, 0] });
+  // duş
+  const shower = grp(mesh(new THREE.BoxGeometry(0.8, 0.06, 0.8), M.pvc, [0, 2.3, 0]), pipe(V(0.3, 2.3, -0.35), V(0.3, 3.9, -0.35), 0.02, M.steel),
+    pipe(V(0.3, 3.9, -0.35), V(0, 3.9, -0.1), 0.02, M.steel), mesh(new THREE.CylinderGeometry(0.1, 0.06, 0.05, 20), M.steel, [0, 3.87, -0.1]));
+  shower.position.set(-1.9, 0, 0);
+  P.add('dus', shower, { step: 1, from: [0, 1.2, 0], label: 'Duş ve lavabo', lo: [0, 4.1, 0] });
+  const drops = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(120 * 3), 3)), new THREE.PointsMaterial({ color: 0xa9dcff, size: 0.03, transparent: true, opacity: 0.85 }));
+  P.root.add(drops);
+  const gpipeM = mat(0x8a8f8c, { roughness: 0.5 });
+  const drain = grp(pipe(V(-1.9, 2.3, 0), V(-1.9, 1.35, 0), 0.04, gpipeM));
+  P.add('toplama', drain, { step: 1, delay: 0.4, from: [0, 0.8, 0] });
+  // bodrum ünitesi: toplama deposu → filtre → UV → temiz depo → pompa
+  const gwater = mesh(new THREE.BoxGeometry(0.66, 1, 0.56), M.gwater); const cleanW = mesh(new THREE.BoxGeometry(0.66, 1, 0.56), M.green);
+  const tankA = grp(mesh(new RoundedBoxGeometry(0.72, 0.9, 0.62, 3, 0.05), M.glass, [0, 0.5, 0]), gwater); tankA.position.set(-1.9, 0.08, 0);
+  P.add('depoA', tankA, { step: 1, delay: 0.8, from: [0, -0.6, 0], label: 'Gri su toplama deposu', lo: [0, 1.15, 0] });
+  const filt = grp(mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.62, 28, 1, true), M.glass, [0, 0.45, 0]),
+    ...[0, 1, 2, 3, 4, 5].map((i) => mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.06, 24), mat(0xe9e2c8, { roughness: 0.9 }), [0, 0.2 + i * 0.1, 0])),
+    mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.06, 28), M.gray, [0, 0.8, 0]));
+  filt.position.set(-0.85, 0.08, 0);
+  P.add('filtre', filt, { step: 2, from: [0, 1.2, 0.5], ex: [0, 0.6, 0.6], label: 'Filtre (kaba + ince)', lo: [0, 1.05, 0] });
+  const lamp = mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.6, 16), glow(0xb07bff, 2.2));
+  const uv = grp(mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.7, 28, 1, true), new THREE.MeshPhysicalMaterial({ color: 0xc8cfd6, metalness: 0.6, roughness: 0.25, transparent: true, opacity: 0.45, side: THREE.DoubleSide, depthWrite: false }), [0, 0.45, 0]), lamp);
+  lamp.position.y = 0.45; uv.position.set(-0.15, 0.08, 0);
+  P.add('uv', uv, { step: 3, from: [0, 1.2, 0.5], ex: [0, 0.6, 0.6], label: 'UV dezenfeksiyon', lo: [0, 1.05, 0] });
+  const tankB = grp(mesh(new RoundedBoxGeometry(0.72, 0.9, 0.62, 3, 0.05), M.glass, [0, 0.5, 0]), cleanW); tankB.position.set(0.75, 0.08, 0);
+  P.add('depoB', tankB, { step: 4, from: [0, -0.6, 0], label: 'Arıtılmış gri su deposu', lo: [0, 1.15, 0] });
+  const pump = grp(mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.26, 20), M.red, [0, 0.12, 0], [0, 0, Math.PI / 2]), mesh(new THREE.BoxGeometry(0.16, 0.12, 0.14), M.dark, [0.17, 0.12, 0]));
+  pump.position.set(1.45, 0.08, 0.15);
+  P.add('pompa', pump, { step: 4, delay: 0.5, from: [0.6, 0.6, 0], ex: [0.3, 0.3, 0.5], label: 'Pompa', lo: [0, 0.4, 0] });
+  const gpipe = grp(pipe(V(-1.55, 0.3, 0), V(-0.98, 0.3, 0), 0.03, gpipeM), pipe(V(-0.72, 0.3, 0), V(-0.26, 0.3, 0), 0.03, gpipeM), pipe(V(-0.04, 0.3, 0), V(0.39, 0.3, 0), 0.03, gpipeM));
+  P.add('baglanti', gpipe, { step: 3, delay: 0.6, from: [0, 0, 0] });
+  const green = grp(pipe(V(1.11, 0.2, 0.15), V(1.3, 0.2, 0.15), 0.03, mat(0x5cb85c)), pipe(V(1.6, 0.2, 0.15), V(2.6, 0.2, 0.15), 0.03, mat(0x5cb85c)),
+    pipe(V(2.6, 0.2, 0.15), V(2.6, 2.86, 0.15), 0.03, mat(0x5cb85c)), pipe(V(2.6, 2.86, 0.15), V(2.12, 2.86, -0.22), 0.03, mat(0x5cb85c)));
+  P.add('yesil', green, { step: 5, from: [0, -0.5, 0], label: 'Tuvalete arıtılmış gri su', lo: [2.6, 1.4, 0.15] });
+  const over = pipe(V(-2.3, 0.75, 0), V(-2.8, 0.1, 0), 0.03, gpipeM);
+  P.add('tasma', over, { step: 4, delay: 1, from: [0, 0, 0], label: 'Taşma → kanalizasyon', lo: [-2.6, 0.6, 0] });
+  // yağmur deposu (çatı) ve aylık denge halkası
+  const roof = grp(mesh(new RoundedBoxGeometry(0.9, 0.5, 0.6, 3, 0.05), M.glass, [0, 0.25, 0]), mesh(new THREE.BoxGeometry(0.84, 0.32, 0.54), M.water, [0, 0.18, 0]));
+  roof.position.set(2.65, 4.45, -0.3);
+  P.add('yagmur', roof, { step: 6, from: [0, 1.2, 0], label: 'Yağmur deposu (çatı)', lo: [0, 0.75, 0] });
+  const bars = new THREE.Group(); bars.position.set(0, 0, 2.2);
+  const mo = S.gray.monthly, mx = Math.max(...mo.map((m) => m.rain_m3_d + m.gray_m3_d));
+  mo.forEach((m, i) => {
+    const a = (i / 12) * Math.PI * 2, r = 1.15, x = Math.cos(a) * r, z = Math.sin(a) * r;
+    const hr = 1.3 * m.rain_m3_d / mx, hg = 1.3 * m.gray_m3_d / mx;
+    bars.add(mesh(new THREE.BoxGeometry(0.16, hr, 0.16), M.water, [x, hr / 2, z]), mesh(new THREE.BoxGeometry(0.16, hg, 0.16), M.green, [x, hr + hg / 2, z]));
+  });
+  P.add('halka', bars, { step: 6, delay: 0.6, from: [0, -1.5, 0], label: '12 ay: yağmur (mavi) + gri su (yeşil)', lo: [0, 1.7, 0] });
+  // akış yolu (gri → temiz)
+  const path = new THREE.CatmullRomCurve3([V(-1.9, 2.3, 0), V(-1.9, 0.6, 0), V(-1.55, 0.3, 0), V(-0.85, 0.3, 0), V(-0.15, 0.3, 0), V(0.75, 0.4, 0), V(1.45, 0.2, 0.15), V(2.6, 0.2, 0.15), V(2.6, 2.86, 0.15), V(2.12, 2.86, -0.22)], false, 'catmullrom', 0);
+  const NF = 90, fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(NF * 3), 3)); fg.setAttribute('color', new THREE.BufferAttribute(new Float32Array(NF * 3), 3));
+  const flow = new THREE.Points(fg, new THREE.PointsMaterial({ size: 0.05, vertexColors: true, transparent: true, depthWrite: false })); P.root.add(flow);
+  const fu = Array.from({ length: NF }, (_, i) => i / NF), cG = new THREE.Color(0xb8b8a8), cC = new THREE.Color(0x9be07a), cc = new THREE.Color();
+  P.update = (dt, ch, ct, t) => {
+    // duştan damla
+    const dp = drops.geometry.attributes.position, dOn = P.parts.find((p) => p.id === 'dus').shown;
+    drops.visible = dOn; for (let i = 0; i < 120; i++) { const k = (t * 1.6 + i / 120) % 1; dp.setXYZ(i, -1.9 + Math.sin(i * 7.3) * 0.08, 3.84 - k * 1.5, -0.1 + Math.cos(i * 3.1) * 0.08); } dp.needsUpdate = true;
+    // dolan depolar
+    gwater.scale.y = 0.45 + 0.15 * Math.sin(t * 0.5); gwater.position.y = 0.06 + gwater.scale.y * 0.5;
+    cleanW.scale.y = 0.55 + 0.1 * Math.sin(t * 0.4 + 1); cleanW.position.y = 0.06 + cleanW.scale.y * 0.5;
+    lamp.material.color.setHex(0xb07bff).multiplyScalar(1.8 + 0.6 * Math.sin(t * 9));
+    // akış: hangi aşamaya kadar kurulduysa oraya kadar
+    const reach = [0, 0.18, 0.33, 0.48, 0.62, 1, 1, 1][Math.min(ch.idx, 7)];
+    const pos = fg.attributes.position, col = fg.attributes.color;
+    for (let i = 0; i < NF; i++) { fu[i] = (fu[i] + dt * 0.08) % 1; const u = fu[i] * reach, p = path.getPointAt(u); pos.setXYZ(i, p.x, p.y, p.z); cc.copy(cG).lerp(cC, clamp((u - 0.4) / 0.15)); col.setXYZ(i, cc.r, cc.g, cc.b); }
+    pos.needsUpdate = true; col.needsUpdate = true; flow.visible = ch.idx >= 1;
+    P.parts.find((p) => p.id === 'halka').g.rotation.y += dt * 0.15;
+    return {};
+  };
+  return P;
+}
+
+// ================================================================= 3) DİJİTAL İKİZ
+function buildTwin() {
+  const P = makeProduct();
+  const Y = [0.15, 0.85, 1.55, 2.25, 2.95, 3.65, 4.35];
+  const slab = (y, c) => grp(mesh(new RoundedBoxGeometry(3.6, 0.04, 2.4, 3, 0.02), new THREE.MeshPhysicalMaterial({ color: c, transparent: true, opacity: 0.16, roughness: 0.1, side: THREE.DoubleSide, depthWrite: false }), [0, y, 0]),
+    new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(3.6, 0.04, 2.4)), new THREE.LineBasicMaterial({ color: c, transparent: true, opacity: 0.7 })).translateY(y));
+  let seed = 3; const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  // 0 veri: minyatür binalar (temsilî)
+  const city = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0), mat(0x9f9a90, { roughness: 0.8 }), 700);
+  const m4 = new THREE.Matrix4();
+  for (let i = 0; i < 700; i++) { const x = (rnd() - 0.5) * 3.2, z = (rnd() - 0.5) * 2.0, h = 0.03 + rnd() * rnd() * 0.22; m4.makeScale(0.05 + rnd() * 0.06, h, 0.05 + rnd() * 0.06); m4.setPosition(x, Y[0] + 0.02, z); city.setMatrixAt(i, m4); }
+  P.add('veri', grp(slab(Y[0], 0x9fb8c0), city), { step: 0, from: [0, -0.8, 0], label: 'Gerçek veri', lo: [-1.95, Y[0] + 0.3, 1.1] });
+  // 1 şebeke modeli: ızgara + düğümler
+  const net = []; const nodes = [];
+  for (let i = 0; i < 9; i++) for (let j = 0; j < 6; j++) nodes.push(V(-1.6 + i * 0.4 + (rnd() - 0.5) * 0.12, Y[1] + 0.03, -1.0 + j * 0.4 + (rnd() - 0.5) * 0.12));
+  for (let i = 0; i < 9; i++) for (let j = 0; j < 6; j++) { const a = nodes[i * 6 + j]; if (i < 8) net.push(a, nodes[(i + 1) * 6 + j]); if (j < 5) net.push(a, nodes[i * 6 + j + 1]); }
+  const netL = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(net), new THREE.LineBasicMaterial({ color: 0x42b9dd }));
+  const nodeP = new THREE.Points(new THREE.BufferGeometry().setFromPoints(nodes), new THREE.PointsMaterial({ color: 0x9fe4ff, size: 0.06 }));
+  P.add('ag', grp(slab(Y[1], 0x42b9dd), netL, nodeP), { step: 1, from: [0, -0.8, 0], label: 'Hidrolik model', lo: [-1.95, Y[1] + 0.3, 1.1] });
+  // 2 depolar: dolan silindirler
+  const tanks = new THREE.Group(), fills = [];
+  for (let i = 0; i < 8; i++) for (let j = 0; j < 5; j++) {
+    const x = -1.4 + i * 0.4, z = -0.8 + j * 0.4;
+    tanks.add(mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.24, 18, 1, true), M.glass, [x, Y[2] + 0.14, z]));
+    const f = mesh(new THREE.CylinderGeometry(0.1, 0.1, 1, 18), M.water, [x, Y[2] + 0.03, z]); f.userData.ph = rnd(); tanks.add(f); fills.push(f);
+  }
+  P.add('depolar', grp(slab(Y[2], 0x7fd8f2), tanks), { step: 2, from: [0, -0.8, 0], label: 'Bina depoları', lo: [-1.95, Y[2] + 0.3, 1.1] });
+  // 3 orkestratör: gerçek 24 saatlik giriş eğrileri (bugün kırmızı, Sanal Baraj mavi) şerit olarak
+  const off = S.scenarios.off.hourly.inflow_m3h, onA = S.scenarios.on.hourly.inflow_m3h, qm = Math.max(...off, ...onA);
+  const ribbon = (arr, z, c) => { const pts = arr.concat(arr[0]).map((q, h) => V(-1.6 + h * 3.2 / 24, Y[3] + 0.04 + 0.55 * q / qm, z));
+    const shape = []; pts.forEach((p) => shape.push(p.x, Y[3] + 0.03, z, p.x, p.y, z));
+    const g = new THREE.BufferGeometry(); const idx = []; for (let i = 0; i < pts.length - 1; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+    g.setAttribute('position', new THREE.Float32BufferAttribute(shape, 3)); g.setIndex(idx); g.computeVertexNormals();
+    return grp(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false })),
+      new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: c }))); };
+  const cursor = mesh(new THREE.BoxGeometry(0.01, 0.6, 1.1), new THREE.MeshBasicMaterial({ color: 0x7fd8f2, transparent: true, opacity: 0.35, depthWrite: false }), [0, Y[3] + 0.32, 0]);
+  P.add('yz', grp(slab(Y[3], 0xeba43c), ribbon(off, -0.35, 0xf25a43), ribbon(onA, 0.35, 0x42b9dd), cursor), { step: 3, from: [0, -0.8, 0], label: 'Orkestratör (yapay zekâ)', lo: [-1.95, Y[3] + 0.3, 1.1] });
+  // 4 kit filosu: küçük kutular, yanıp sönen LED'ler
+  const kits = new THREE.Group(), kleds = [];
+  for (let i = 0; i < 10; i++) for (let j = 0; j < 4; j++) { const x = -1.5 + i * 0.33, z = -0.6 + j * 0.4;
+    kits.add(mesh(new RoundedBoxGeometry(0.12, 0.1, 0.06, 2, 0.01), mat(0xb8bfc4, { roughness: 0.35 }), [x, Y[4] + 0.07, z]));
+    const l = mesh(new THREE.SphereGeometry(0.012, 8, 6), glow(0x5cd19e, 2.5), [x + 0.035, Y[4] + 0.12, z + 0.03]); l.userData.ph = rnd(); kleds.push(l); kits.add(l); }
+  P.add('kitler', grp(slab(Y[4], 0x5cd19e), kits), { step: 4, from: [0, -0.8, 0], label: 'Kit filosu', lo: [-1.95, Y[4] + 0.3, 1.1] });
+  // 5 Konuşan Su: dalga halkası
+  const wave = new THREE.Group(), wv = [];
+  for (let i = 0; i < 48; i++) { const b = mesh(new THREE.BoxGeometry(0.04, 1, 0.04), glow(0x42b9dd, 1.6), [-1.2 + i * 0.05, Y[5] + 0.05, 0]); wv.push(b); wave.add(b); }
+  P.add('konusan', grp(slab(Y[5], 0x42b9dd), wave), { step: 5, from: [0, -0.8, 0], label: 'Konuşan Su', lo: [-1.95, Y[5] + 0.3, 1.1] });
+  // 6 senaryolar: halka
+  const ring = new THREE.Group(); const names = ['Kesinti', 'Deprem', 'Sızıntı', 'Güneş', 'Enerji', 'Yağmur', 'Gri su', 'Basınç', 'Katılım'];
+  names.forEach((n, i) => { const a = (i / names.length) * Math.PI * 2; ring.add(mesh(new THREE.OctahedronGeometry(0.09), glow([0xf25a43, 0xf25a43, 0xeba43c, 0xe9d25b, 0xeba43c, 0x7fd8f2, 0x9be07a, 0xeba43c, 0x42b9dd][i], 1.5), [Math.cos(a) * 1.3, Y[6] + 0.1, Math.sin(a) * 1.0])); });
+  P.add('senaryo', grp(slab(Y[6], 0xeaf3f5), ring), { step: 6, from: [0, -0.8, 0], label: 'Senaryolar', lo: [-1.95, Y[6] + 0.3, 1.1] });
+  // katmanlar arası veri akışı (aşağıdan yukarı)
+  const NS = 160, sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(NS * 3), 3));
+  const streams = new THREE.Points(sg, new THREE.PointsMaterial({ color: 0x7fd8f2, size: 0.04, transparent: true, opacity: 0.9, depthWrite: false })); P.root.add(streams);
+  const sx = Array.from({ length: NS }, () => [(rnd() - 0.5) * 3, (rnd() - 0.5) * 1.9, rnd()]);
+  const Hs = S.scenarios.on.hourly.stored_m3, smax = Math.max(...Hs);
+  let hour = 0;
+  P.update = (dt, ch, ct, t) => {
+    hour = (hour + dt * 1.2) % 24;
+    const top = Y[Math.min(ch.idx, 6)] + 0.1;
+    const sp = streams.geometry.attributes.position;
+    for (let i = 0; i < NS; i++) { const s = sx[i]; s[2] = (s[2] + dt * 0.25) % 1; sp.setXYZ(i, s[0], Y[0] + s[2] * (top - Y[0]), s[1]); }
+    sp.needsUpdate = true; streams.visible = ch.idx >= 1;
+    fills.forEach((f) => { const k = clamp(at(Hs, hour + f.userData.ph * 3) / smax * 0.9 + (f.userData.ph - 0.5) * 0.2, 0.08, 1); f.scale.y = 0.22 * k; f.position.y = Y[2] + 0.03 + 0.11 * k; });
+    cursor.position.x = -1.6 + hour * 3.2 / 24;
+    kleds.forEach((l) => l.scale.setScalar(Math.sin(t * 4 + l.userData.ph * 20) > 0.7 ? 1.6 : 0.6));
+    wv.forEach((b, i) => { b.scale.y = 0.04 + 0.32 * Math.abs(Math.sin(t * 3 + i * 0.35) * Math.sin(t * 1.3 + i * 0.12)); b.position.y = Y[5] + 0.03 + b.scale.y / 2; });
+    ring.rotation.y += dt * 0.25;
+    return { hour };
+  };
+  P.hour = () => hour;
+  return P;
+}
+
+// ---------------------------------------------------------------- bölüm metinleri (rakamlar özetten)
+const E = S.energy, Q = S.quake, G = S.gray, C = S.counts;
+const turbW = (E.turbine_kwh_d * 1000) / 24 / E.tank_buildings;
+const spec = (rows) => rows.map(([k, v]) => `<div class="spec"><span>${k}</span><b>${v}</b></div>`).join('');
+const COST = [['Motorlu küresel vana', 60, 90], ['Basınç transmitteri', 40, 70], ['Seviye sensörü', 35, 80], ['ESP32-S3 + LTE-M modem', 25, 40],
+  ['MEMS ivmeölçer', 10, 20], ['LiFePO₄ batarya, 24 V besleme', 25, 40], ['IP65 kutu ve bağlantılar', 20, 35], ['Montaj (~2 saat tesisatçı)', 30, 50]];
+const cmin = COST.reduce((a, c) => a + c[1], 0), cmax = COST.reduce((a, c) => a + c[2], 0);
+const costHtml = () => `<div class="big"><b>${cmin}–${cmax} €</b><small>bina başına, montaj dahil (tahmin)</small></div>
+  <div class="cost">${COST.map(([n, a, b]) => `<div class="row"><span>${n}</span><span class="tr"><i style="left:${(100 * a / 100).toFixed(0)}%;width:${(100 * (b - a) / 100).toFixed(0)}%"></i></span><b>${a}–${b} €</b></div>`).join('')}</div>
+  ${spec([['İlçedeki depolu bina', nf(C.smart_tanks)], ['Bina başına ~300 € ile toplam', `~${nf(C.smart_tanks * 300 / 1e6, 1)} milyon € (tahmin)`]])}`;
+
+const PRODUCTS = [
+  { id: 'kit', name: 'Akıllı kit', icon: '◧', build: buildKit, chapters: [
+    { grp: 'Başlangıç', title: 'Bugünkü bodrum', kicker: 'Sorun', cam: [[2.6, 2.3, 4.6], [-1.2, 1.1, 0]], dur: 10, hour: 7,
+      text: 'Binanın deposu şamandıralı vanayla dolar: su eksildiği an vana açılır. Sabah herkes aynı anda su çekince binlerce depo aynı anda dolar, şebeke basıncı düşer.',
+      specs: () => spec([['İlçede depolu bina', nf(C.smart_tanks)], ['Toplam depo hacmi', `${nf(S.tank_volume_m3)} m³`], ['Bugünkü kontrol', 'yok: şamandıra']]), src: ['simülasyon'] },
+    { grp: 'Kit, parça parça', title: 'Motorlu küresel vana', kicker: 'Parça 1 · şamandıranın yerine', cam: [[-0.2, 1.9, 1.5], [-1.3, 1.45, 0]], dur: 11, labels: ['vana'],
+      text: 'Şamandıra sökülür, hatta motorlu küresel vana takılır. İçindeki top döner, suyu açar ya da keser. Kararı artık depo değil, plan verir.',
+      specs: () => spec([['Çap', 'DN25–32'], ['Besleme', '24 V'], ['Gövde', 'pirinç'], ['Kapanma süresi', '≤10 sn'], ['Fiyat', '60–90 € (tahmin)']]), src: ['maliyet tablosu', 'tahmin'] },
+    { title: 'Basınç transmitteri', kicker: 'Parça 2 · şebekenin nabzı', cam: [[-2.0, 2.0, 1.6], [-2.85, 1.55, 0]], dur: 10, labels: ['basinc'], hud: 'basinc',
+      text: 'Şebeke hattındaki basıncı 15 dakikada bir ölçer. Dijital ikiz bu ölçümlerle şebekeyi izler; gece sessiz şebekede ani basınç düşüşü yeni bir sızıntının izidir.',
+      specs: () => spec([['Aralık', '0–10 bar'], ['Çıkış', '4–20 mA'], ['Gövde', 'paslanmaz çelik'], ['Fiyat', '40–70 € (tahmin)']]), src: ['maliyet tablosu', 'tahmin'] },
+    { title: 'Seviye sensörü', kicker: 'Parça 3 · deponun gözü', cam: [[1.6, 2.3, 1.8], [0.25, 0.9, -0.2]], dur: 10, labels: ['seviye'], hud: 'seviye',
+      text: 'Depo kapağına oturur, ses dalgasıyla su yüzeyine kadar mesafeyi ölçer. Plan her deponun doluluğunu bilerek yapılır.',
+      specs: () => spec([['Tür', 'ultrasonik ya da radar'], ['Koruma', 'IP67'], ['Fiyat', '35–80 € (tahmin)']]), src: ['maliyet tablosu', 'tahmin'] },
+    { title: 'Kit kutusu: denetleyici ve modem', kicker: 'Parça 4 · beyin', cam: [[-1.7, 2.35, 0.55], [-2.25, 2.15, -0.85]], dur: 11, labels: ['kutu', 'esp'],
+      text: 'Duvardaki IP65 kutuda ESP32-S3 denetleyici ve LTE-M / NB-IoT modem. Kit planı buluttan alır, kendi kurallarıyla uygular.',
+      specs: () => spec([['Denetleyici', 'ESP32-S3'], ['Haberleşme', 'LTE-M / NB-IoT, eSIM'], ['Kutu', 'IP65 polikarbonat'], ['Fiyat', '25–40 € + 20–35 € (tahmin)']]), src: ['maliyet tablosu', 'tahmin'] },
+    { title: 'İvmeölçer ve batarya', kicker: 'Parça 5 · deprem ve kesinti için', cam: [[-1.75, 2.25, 0.5], [-2.25, 2.1, -0.85]], dur: 10, labels: ['ivme', 'batarya'],
+      text: 'Düşük gürültülü MEMS ivmeölçer sarsıntıyı hisseder; vana buluta sormadan kapanır. LiFePO₄ batarya elektrik kesilince kiti çalışır tutar.',
+      specs: () => spec([['İvmeölçer', 'MEMS, düşük gürültü · 10–20 €'], ['Batarya', 'LiFePO₄ + 24 V besleme · 25–40 €'], ['Kitin ortalama gücü', `${nf(E.kit_w, 1)} W (tahmin)`]]), src: ['maliyet tablosu', 'tahmin'] },
+    { title: 'Kablolama ve hidrofor arayüzü', kicker: 'Parça 6 · binada hiçbir şey değişmez', cam: [[0.8, 3.0, 4.6], [-0.9, 1.3, -0.3]], dur: 10, labels: ['role'],
+      text: 'Kutudan vanaya, iki sensöre ve hidrofora kablo. Hidrofor arayüzü pompayı plana bağlar. Tesisatçı kiti yaklaşık iki saatte takar.',
+      specs: () => spec([['Montaj', '~2 saat (tahmin)'], ['Parça', 'hepsi sanayide hazır'], ['Değişen tesisat', 'yalnız şamandıra → vana']]), src: ['tahmin'] },
+    { title: 'Mikro türbin', kicker: 'Yeni fikir · basınçtan elektrik', cam: [[-1.5, 1.85, 1.3], [-2.1, 1.42, 0]], dur: 11, labels: ['turbin'], hud: 'turbin',
+      text: 'Depo girişinde şebeke basıncı vanada boşa harcanır. Girişe konan küçük türbin bunun bir kısmını elektriğe çevirir ve kiti besler.',
+      specs: () => spec([['Bina başına ortalama türbin gücü', `${nf(turbW, 1)} W`], ['Kitin ihtiyacı', `${nf(E.kit_w, 1)} W (tahmin)`], ['Kendi elektriğini karşılayan kit', `%${nf(100 * E.self_powered_share, 1)}`], ['Türbin verimi', `%${nf(100 * E.turbine_efficiency)} (tahmin)`]]), src: ['simülasyon', 'tahmin'] },
+    { grp: 'Kit iş başında', title: '24 saat çalışırken', kicker: 'Canlı · plana göre dolum', cam: [[3.2, 3.4, 5.4], [-0.9, 1.4, -0.2]], dur: 22, live: true, hud: 'canli', labels: ['bulut', 'vana', 'seviye'],
+      text: 'Dijital ikiz her depo için 24 saatlik plan yapar; kit 15 dakikada bir durumunu gönderir. Depolar gece ve sakin saatlerde dolar, sabah tepesinde şebekeye yük olmaz.',
+      specs: () => spec([['Telemetri', 'her 15 dakikada'], ['Tepe yükü, bugün', `${nf(S.scenarios.off.daily.peak_inflow_m3h)} m³/sa`], ['Tepe yükü, Sanal Baraj', `${nf(S.scenarios.on.daily.peak_inflow_m3h)} m³/sa`]]), src: ['simülasyon'] },
+    { title: 'Deprem anı', kicker: 'Canlı · saniyeler içinde mühür', cam: [[2.0, 2.6, 3.6], [-1.3, 1.4, -0.3]], dur: 13, quake: true, hud: 'deprem', labels: ['ivme', 'vana'],
+      text: 'İvmeölçer sarsıntıyı algılar, vana on saniyeden kısa sürede kapanır. Kırık şebekeden gelen şüpheli su depoya girmez; depodaki temiz su binada kalır.',
+      specs: () => spec([['Kirlenme riskindeki depo, bugün', nf(Q.off.daily.risk_tanks)], ['Kirlenme riskindeki depo, kitle', nf(Q.on.daily.risk_tanks)],
+        ['Temiz içme suyu, bugün', `${nf(1000 * Q.off.daily.clean_m3_end / (Q.drink_lpcd * Q.population), 1)} gün`], ['Temiz içme suyu, kitle', `${nf(1000 * Q.on.daily.clean_m3_end / (Q.drink_lpcd * Q.population), 1)} gün`]]), src: ['simülasyon', 'İBB 2019 deprem senaryosu'] },
+    { title: 'Bağlantı koparsa, biri saldırırsa', kicker: 'Güvenlik · kitin kendi kuralları', cam: [[-0.5, 3.3, 2.6], [-1.6, 2.3, -0.6]], dur: 13, live: true, labels: ['bulut', 'kutu'],
+      text: 'Kit buluta körü körüne uymaz. Kurallar saha simülatöründe (kit–bulut protokolü) denendi.',
+      specs: () => `<ul class="rules"><li>Bulut susarsa kit son 24 saatlik planı sürdürür; şamandıraya dönmek her saatte bugünden kötü çıktı.</li>
+        <li>Komut çift imzalı: planlayıcı ve planı dijital ikizin güvenli zarfına göre denetleyen bağımsız doğrulayıcı.</li>
+        <li>Kit başına ayrı anahtar (HMAC-SHA256), artan sıra numarası: eski komut yeniden oynatılamaz.</li>
+        <li>Yerel sınırlar her zaman geçerli: %20 alt doluluk, şamandıra üst sınırı, hattın fiziksel kapasitesi.</li></ul>
+        ${spec([['Komut (24 saatlik plan, çift imza)', '373 bayt'], ['Telemetri', '119 bayt / 15 dk'], ['Kit başına veri', '~20 KB/gün']])}`, src: ['saha simülatörü, 27 Ekim'] },
+    { grp: 'Özet', title: 'Maliyet', kicker: 'Hazır parçalar · özel donanım yok', cam: [[1.4, 3.0, 5.6], [-1.1, 1.6, -0.3]], dur: 12, explode: true, prices: true,
+      text: 'Bütün parçalar sanayide hazır bulunan standart parçalar. Fiyatlar 2026 piyasa tahmini; tedarikçi teklifiyle doğrulanacak.',
+      specs: costHtml, src: ['maliyet tablosu', 'tahmin'] },
+  ] },
+  { id: 'gri', name: 'Gri su ünitesi', icon: '♻', build: buildGray, camK: 1.45, chapters: [
+    { grp: 'Başlangıç', title: 'İçme suyu tuvalete gidiyor', kicker: 'Sorun', cam: [[2.4, 3.2, 4.4], [1.6, 2.5, 0]], dur: 10,
+      text: 'Klozet rezervuarı bugün içme suyuyla dolar. Oysa tuvaletin içme suyu kalitesine ihtiyacı yok.',
+      specs: () => spec([['Tuvaletin konut tüketimindeki payı', `%${nf(100 * G.toilet_share)}`], [`${S.name}: tuvalete giden içme suyu`, `${nf(G.toilet_m3_d)} m³/gün`]]), src: ['Karahan 2011', 'simülasyon'] },
+    { grp: 'Ünite, adım adım', title: 'Toplama', kicker: 'Adım 1 · duştan ve lavabodan', cam: [[0.6, 3.0, 5.2], [-1.6, 1.8, 0]], dur: 10,
+      text: 'Duş ve lavabodan gelen az kirli su ayrı hatla bodrumdaki toplama deposuna iner. Mutfak ve tuvalet suyu bu hatta girmez.',
+      specs: () => spec([['Gri su kaynağı (duş, banyo)', `tüketimin %${nf(100 * G.source_share)} kadarı`], [`${S.name}: günlük gri su arzı`, `${nf(G.gray_supply_m3_d)} m³/gün`]]), src: ['Karahan 2011', 'simülasyon'] },
+    { title: 'Filtre', kicker: 'Adım 2 · saç, tortu, köpük', cam: [[0.1, 1.4, 2.0], [-0.85, 0.5, 0]], dur: 9,
+      text: 'Kaba ve ince filtre saçı, tortuyu ve askıdaki maddeyi tutar.', specs: () => spec([['Arıtma verimi', `%${nf(100 * G.treat_yield)} (tahmin)`]]), src: ['tahmin'] },
+    { title: 'UV dezenfeksiyon', kicker: 'Adım 3 · mikroplar', cam: [[0.6, 1.4, 1.9], [-0.15, 0.5, 0]], dur: 9,
+      text: 'Ultraviyole ışık suyun içinden geçerken bakterileri etkisizleştirir. Kimyasal kullanılmaz.', specs: () => spec([['Kimyasal', 'yok']]), src: ['tasarım'] },
+    { title: 'Depo ve pompa', kicker: 'Adım 4', cam: [[2.0, 1.6, 2.4], [1.0, 0.5, 0]], dur: 9,
+      text: 'Arıtılmış su ayrı depoda bekler; pompa onu rezervuarlara basar. Depo taşarsa fazlası kanalizasyona gider.', specs: () => spec([['Taşma', 'kanalizasyona']]), src: ['tasarım'] },
+    { title: 'Tuvalete', kicker: 'Adım 5 · içme suyu tasarrufu', cam: [[3.6, 2.8, 3.6], [1.6, 1.6, 0]], dur: 11,
+      text: 'Rezervuar artık gri suyla dolar; içme suyu hattı yalnız yedek kalır.',
+      specs: () => `<div class="big"><b>${nf(G.alone_m3_d)}</b><small>m³/gün içme suyu tuvalete gitmiyor</small></div>${spec([['Konut tüketiminin', `%${nf(100 * G.alone_share, 1)} kadarı`], ['Ünite kurulan konut', `${nf(G.buildings)} bina`]])}`, src: ['simülasyon'] },
+    { grp: 'Birlikte', title: 'Yağmurla birlikte', kicker: '12 ay · su dengesi', cam: [[0.2, 3.2, 6.4], [0.5, 1.4, 1.2]], dur: 12,
+      text: 'Kışın çatıdaki yağmur deposu tuvaleti besler, yazın gri su. İkisi birlikte yıl boyunca aynı ihtiyacı karşılar.',
+      specs: () => spec([['Yılda gri su', `${nf(G.with_rain_gray_m3_y / 1e6, 2)} milyon m³`], ['Yılda yağmur suyu', `${nf(G.with_rain_rain_m3_y / 1e6, 2)} milyon m³`]]), src: ['simülasyon', 'MGM yağış 1950–2025'] },
+    { title: 'Yönetmelik', kicker: 'Planlı Alanlar İmar Yönetmeliği', cam: [[3.0, 3.6, 5.6], [0.2, 2.0, 0]], dur: 10,
+      text: 'Arıtılmış gri su yalnızca tuvalet rezervuarında kullanılabilir; yönetmelik bugün bunu büyük binalarda istiyor. Sanal Baraj konutlara taşıyor.',
+      specs: () => spec([['Kaynak', 'Resmî Gazete 11.03.2025, sayı 32838'], ['Kullanım', 'yalnız tuvalet']]), src: ['Resmî Gazete'] },
+  ] },
+  { id: 'ikiz', name: 'Dijital ikiz', icon: '◈', build: buildTwin, camK: 1.15, chapters: [
+    { grp: 'Katman katman', title: 'Gerçek veri', kicker: 'Katman 1', cam: [[3.4, 2.2, 4.8], [0, 0.4, 0]], dur: 9,
+      text: 'Her şey gerçek veriyle başlar: OpenStreetMap bina ve yolları, Copernicus uydu kotu, İBB tüketim ve nüfus verisi. (Buradaki minyatür şehir temsilîdir.)',
+      specs: () => spec([['Bina', nf(C.buildings)], ['İlçe tüketimi', `${nf(S.calibration.official_daily_m3)} m³/gün (İBB)`], ['Nüfus', nf(S.population)]]), src: ['OpenStreetMap', 'Copernicus', 'İBB'] },
+    { title: 'Hidrolik model', kicker: 'Katman 2 · EPANET', cam: [[3.4, 2.8, 4.6], [0, 1.0, 0]], dur: 9,
+      text: 'Yol ağından boru şebekesi, binalardan talep. Model her saat her düğümün basıncını ve her borunun debisini hesaplar.',
+      specs: () => spec([['Boru', `${nf(C.pipes)} · ${nf(C.pipe_km, 1)} km`], ['Düğüm', nf(C.junctions)], ['Ölçüm bölgesi (DMA)', nf(C.dmas)]]), src: ['simülasyon (WNTR)'] },
+    { title: 'Bina depoları', kicker: 'Katman 3 · sanal baraj', cam: [[3.4, 3.4, 4.6], [0, 1.7, 0]], dur: 9,
+      text: 'Bodrumlardaki depolar tek bir rezervuar gibi görünür. Doluluklar saat saat değişir.',
+      specs: () => spec([['Depolu bina', nf(C.smart_tanks)], ['Toplam hacim', `${nf(S.tank_volume_m3)} m³`]]), src: ['simülasyon'] },
+    { title: 'Orkestratör', kicker: 'Katman 4 · yapay zekâ', cam: [[3.2, 3.8, 4.4], [0, 2.4, 0]], dur: 11,
+      text: 'Optimizasyon (cvxpy) her deponun ne zaman dolacağını planlar: tepe yükünü ve pompa faturasını en aza indirir. Kırmızı bugünkü giriş, mavi planlı giriş.',
+      specs: () => spec([['Tepe yükü, bugün', `${nf(S.scenarios.off.daily.peak_inflow_m3h)} m³/sa`], ['Tepe yükü, plan', `${nf(S.scenarios.on.daily.peak_inflow_m3h)} m³/sa`],
+        ['Pompa faturası', `${nf(S.scenarios.off.daily.pump_tl)} → ${nf(S.scenarios.on.daily.pump_tl)} TL/gün`]]), src: ['simülasyon'] },
+    { title: 'Kit filosu', kicker: 'Katman 5 · sahaya', cam: [[3.2, 4.4, 4.4], [0, 3.0, 0]], dur: 9,
+      text: 'Plan, binalardaki kitlere imzalı komut olarak iner; kitler 15 dakikada bir durumlarını gönderir.',
+      specs: () => spec([['Kit', nf(C.smart_tanks)], ['Telemetri', 'her 15 dakikada']]), src: ['simülasyon', 'saha simülatörü'] },
+    { title: 'Konuşan Su', kicker: 'Katman 6 · sesli ve yazılı', cam: [[3.0, 5.0, 4.4], [0, 3.7, 0]], dur: 9,
+      text: 'İşletmeci ikize sorar: "Gece depolar nasıl doluyor?" Konuşan Su yanıtı simülasyondan okur, ikizi kendisi yönetir (kip, saat, film).',
+      specs: () => spec([['Dil modeli', 'Claude (çevrimiçi) · hazır yanıtlar (çevrimdışı)'], ['Rakamlar', 'yalnız simülasyondan']]), src: ['tasarım'] },
+    { title: 'Senaryolar', kicker: 'Katman 7 · her gün ve kriz günü', cam: [[3.4, 5.6, 4.8], [0, 4.1, 0]], dur: 9,
+      text: 'Aynı ikiz normal günü, kesintiyi, depremi, sızıntıyı, güneşle dolumu, yağmuru ve gri suyu dener; her karar önce burada sınanır.',
+      specs: () => spec([['Senaryo', '9'], ['İlçe', 'Bayrampaşa + 5 doğrulama ilçesi']]), src: ['simülasyon'] },
+    { grp: 'Bütün', title: 'Hepsi birlikte', kicker: 'Veri aşağıdan yukarı akar', cam: [[5.6, 4.0, 6.2], [0, 2.2, 0]], dur: 12, explode: true,
+      text: 'Veriden modele, modelden plana, plandan kite. Kitten gelen ölçüm yeniden modele döner: ikiz şehirle birlikte yaşar.',
+      specs: () => spec([['Döngü', 'veri → model → plan → kit → ölçüm'], ['Kaynak kod', 'github.com/KamSecHQ/sanal-baraj']]), src: ['tasarım'] },
+  ] },
+];
+
+// ---------------------------------------------------------------- oynatıcı
+const built = {};
+let prod = null, P = null, ci = 0, ct = 0, playing = true, explodeK = 0, explodeOn = false, camFly = null, T = 0;
+const labelsEl = $('#labels');
+function setProduct(id) {
+  prod = PRODUCTS.find((p) => p.id === id) || PRODUCTS[0];
+  Object.values(built).forEach((b) => (b.root.visible = false));
+  P = built[prod.id] ||= prod.build(); P.root.visible = true;
+  prod.chapters.forEach((c, i) => (c.idx = i));
+  P.parts.forEach((p) => { p.shown = false; p.k = 0; p.g.visible = false; });
+  $('#u-prod').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.id === prod.id));
+  const st = $('#u-steps'); st.innerHTML = ''; let g = '';
+  prod.chapters.forEach((c, i) => {
+    if (c.grp && c.grp !== g) { g = c.grp; st.insertAdjacentHTML('beforeend', `<div class="grp">${g}</div>`); }
+    const b = document.createElement('button'); b.innerHTML = `<span>${i + 1}</span>${c.title}`; b.onclick = () => go(i); st.appendChild(b);
+  });
+  const q = new URLSearchParams(location.search); q.set('urun', prod.id); history.replaceState(null, '', '?' + q);
+  go(0);
+}
+function go(i) {
+  ci = clamp(i, 0, prod.chapters.length - 1); ct = 0;
+  const c = prod.chapters[ci];
+  $('#u-steps').querySelectorAll('button').forEach((b, k) => { b.classList.toggle('on', k === ci); b.classList.toggle('done', k < ci); });
+  $('#u-kicker').textContent = c.kicker || ''; $('#u-title').textContent = c.title; $('#u-text').textContent = c.text;
+  $('#u-specs').innerHTML = c.specs ? c.specs() : '';
+  $('#u-src').innerHTML = (c.src || []).map((s) => `<span class="${s === 'tahmin' ? 'est' : ''}">${s}</span>`).join('');
+  const card = $('#u-card'); card.classList.remove('anim'); void card.offsetWidth; card.classList.add('anim');
+  $('#u-n').textContent = `${ci + 1} / ${prod.chapters.length}`;
+  explodeOn = !!c.explode; $('#u-explode').classList.toggle('on', explodeOn);
+  if (c.cam) { const q1 = V(...c.cam[1]), p1 = V(...c.cam[0]).sub(q1).multiplyScalar((prod.camK || 1) * (camera.aspect < 1 ? 1.9 : 1)).add(q1);   // dikey ekranda geri çekil
+    camFly = { t: 0, p0: camera.position.clone(), q0: controls.target.clone(), p1, q1 }; }
+  setLabels();
+}
+// etiketler
+let labs = [];
+function setLabels() {
+  labelsEl.innerHTML = '';
+  const c = prod.chapters[ci], want = c.prices || c.explode ? P.parts.filter((p) => p.label) : P.parts.filter((p) => p.label && (c.labels ? c.labels.includes(p.id) : p.step <= ci));
+  labs = want.map((p) => { const el = document.createElement('div'); el.className = 'lab part' + (p.isNew ? ' new' : '');
+    el.innerHTML = `<b>${p.label}</b>${c.prices && p.price ? `<em>${p.price}</em>` : p.isNew ? '<em>yeni fikir</em>' : ''}`; labelsEl.appendChild(el); return { p, el }; });
+}
+const pv = new THREE.Vector3();
+function placeLabels() {
+  for (const { p, el } of labs) {
+    const vis = p.g.visible && p.k > 0.6; el.style.display = vis ? '' : 'none'; if (!vis) continue;
+    p.g.getWorldPosition(pv); pv.add(p.lo); pv.project(camera);
+    if (pv.z > 1) { el.style.display = 'none'; continue; }
+    el.style.left = ((pv.x + 1) / 2 * innerWidth) + 'px'; el.style.top = ((1 - pv.y) / 2 * innerHeight) + 'px';
+  }
+}
+// canlı göstergeler
+const TAR = { gece: 'gece', gunduz: 'gündüz', puant: 'puant' };
+function hud(st) {
+  const c = prod.chapters[ci], el = $('#u-hud');
+  if (prod.id !== 'kit' || !c.hud) { if (el._h) { el.innerHTML = ''; el._h = ''; } return; }
+  const H = S.scenarios.on.hourly, h = st.hour, fill = clamp(at(H.stored_m3, h) / S.tank_volume_m3 * 0.92 + 0.05, 0.05, 0.98);
+  const card = (l, v, u, cls = '') => `<div class="hud ${cls}"><small>${l}</small><b>${v}<i>${u}</i></b></div>`;
+  const bar = nf(at(H.p_mean, h) / 10.2, 2);
+  let html = '';
+  if (c.hud === 'basinc') html = card('Hat basıncı', bar, 'bar') + card('Ölçüm', 'her 15', 'dk');
+  if (c.hud === 'seviye') html = card('Depo doluluğu', '%' + nf(100 * fill), '');
+  if (c.hud === 'turbin') html = card('Türbin', nf(turbW * (0.6 + 0.8 * st.valve), 1), 'W') + card('Kit ihtiyacı', nf(E.kit_w, 1), 'W');
+  if (c.hud === 'canli') html = card('Saat', hh(h), '') + card('Depo', '%' + nf(100 * fill), '') + card('Vana', '%' + nf(100 * st.valve), 'açık') + card('Hat basıncı', bar, 'bar') + card('Tarife', TAR[S.tariff.period[Math.floor(((h % 24) + 24) % 24)]], '');
+  if (c.hud === 'deprem') { const q = ct - 1.2; html = card('İvme', q > 0 && q < 2.4 ? 'SARSINTI' : q >= 2.4 ? 'sakin' : 'sakin', '', q > 0 && q < 2.4 ? 'alarm' : '') + card('Vana', st.seal > 0.98 ? 'MÜHÜRLÜ' : st.seal > 0 ? 'kapanıyor' : 'açık', '', st.seal > 0.98 ? 'ok' : st.seal > 0 ? 'alarm' : '') + card('Süre', st.seal > 0 ? nf(Math.min((ct - 3) * 4.5, 10)) : '0', 'sn'); }
+  if (el._h !== html) { el.innerHTML = html; el._h = html; }   // değişmediyse dokunma
+}
+
+// ---------------------------------------------------------------- arayüz
+const pn = $('#u-prod');
+PRODUCTS.forEach((p) => { const b = document.createElement('button'); b.dataset.id = p.id; b.innerHTML = `<i>${p.icon}</i>${p.name}`; b.onclick = () => setProduct(p.id); pn.appendChild(b); });
+$('#u-play').onclick = () => { playing = !playing; $('#u-play').textContent = playing ? '❚❚' : '▶'; };
+$('#u-prev').onclick = () => go(ci - 1);
+$('#u-next').onclick = () => go(ci + 1);
+$('#u-explode').onclick = () => { explodeOn = !explodeOn; $('#u-explode').classList.toggle('on', explodeOn); };
+addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight') go(ci + 1); else if (e.key === 'ArrowLeft') go(ci - 1);
+  else if (e.key === ' ') { e.preventDefault(); $('#u-play').click(); } else if (e.key === 'e' || e.key === 'E') $('#u-explode').click();
+});
+controls.addEventListener('start', () => (camFly = null));
+// dikey ekranda bilgi kartı altta: sahneyi üst yarıya kaydır
+function fit() { camera.aspect = innerWidth / innerHeight;
+  if (camera.aspect < 1) camera.setViewOffset(innerWidth, innerHeight, 0, innerHeight * 0.2, innerWidth, innerHeight); else camera.clearViewOffset();
+  camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); }
+addEventListener('resize', fit); fit();
+
+window.urun = { camera, controls, go, renderer, composer, scene, bloom, get P() { return P; }, get ci() { return ci; } };   // hata ayıklama
+setProduct(new URLSearchParams(location.search).get('urun') || 'kit');
+$('#u-load').classList.add('done');
+
+let last = performance.now(), perf = { n: 0 };
+renderer.setAnimationLoop(() => {
+  const now = performance.now();
+  const dt = clamp((now - last) / 1000, 0, 0.25); last = now; T += dt; ct += dt;   // ilk karede now < last olabilir
+  const c = prod.chapters[ci];
+  if (playing && ct > (c.dur || 10)) { if (ci < prod.chapters.length - 1) go(ci + 1); else { ct = 0; } }
+  $('#u-prog i').style.width = `${100 * ((ci + clamp(ct / (c.dur || 10))) / prod.chapters.length)}%`;
+  // kamera
+  if (camFly) { camFly.t = Math.min(camFly.t + dt / 1.8, 1); const e = ease(camFly.t); camera.position.lerpVectors(camFly.p0, camFly.p1, e); controls.target.lerpVectors(camFly.q0, camFly.q1, e); if (camFly.t >= 1) camFly = null; }
+  else if (!c.quake) { // hafif süzülme
+    const a = dt * 0.04, x = camera.position.x - controls.target.x, z = camera.position.z - controls.target.z;
+    camera.position.x = controls.target.x + x * Math.cos(a) - z * Math.sin(a); camera.position.z = controls.target.z + x * Math.sin(a) + z * Math.cos(a);
+  }
+  controls.update();
+  // parçalar
+  explodeK += ((explodeOn ? 1 : 0) - explodeK) * Math.min(dt * 2.5, 1);
+  for (const p of P.parts) {
+    const want = p.step <= ci && ci < p.until;
+    if (want && !p.shown) { p.shown = true; p.t0 = ct; p.k = 0; p.g.visible = true; }
+    if (!want && p.shown) { p.shown = false; }
+    if (p.shown) { const tt = p.step === ci ? clamp((ct - p.delay - 0.2) / 1.3) : 1; p.k = Math.max(p.k, tt); }
+    else p.k = Math.max(0, p.k - dt * 2.5);
+    p.g.visible = p.k > 0.001;
+    const e = ease(p.k);
+    p.g.position.copy(p.home).addScaledVector(p.from, 1 - e).addScaledVector(p.ex, explodeK);
+    if (p.grow) { const g = p.g.geometry, n = g.index ? g.index.count : g.attributes.position.count; g.setDrawRange(0, Math.floor(n * e)); }
+    else if (p.home.lengthSq() > 0) p.g.scale.setScalar(0.7 + 0.3 * e);   // dünya koordinatlı gruplar ölçeklenmez (kayar)
+  }
+  const st = P.update(dt, c, ct, T);
+  hud(st);
+  halo.material.opacity = 0.25 + 0.1 * Math.sin(T * 1.5);
+  // kalite: ilk 3 sn ölç; yavaşsa parlama ve gölge kapanır (zaman yine gerçek hızında akar)
+  if (perf && T > 0.5) { perf.n++; if (T > 3.5) { const fps = perf.n / 3; perf = null; if (fps < 28) { bloom.enabled = false; renderer.shadowMap.enabled = false; key.castShadow = false; scene.traverse((o) => o.material && (o.material.needsUpdate = true)); console.log('[stüdyo] hafif kip', fps.toFixed(1)); } } }
+  composer.render();
+  placeLabels();
+});

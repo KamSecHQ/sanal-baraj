@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sanal Baraj · Ürün stüdyosu</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M20 5h5l3 22h-8z' fill='%23586A70'/%3E%3Cpath d='M3 27h17V12C14 12 8 19 3 27z' fill='%2342B9DD'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../vendor/fonts/fonts.css">
+<link rel="stylesheet" href="ikiz.css">
+<link rel="stylesheet" href="urun.css">
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js","three/addons/":"../vendor/three/addons/"}}</script>
+</head>
+<body class="studio">
+<div id="gl"></div>
+<div id="labels"></div>
+
+<header id="u-top">
+  <a id="u-back" class="glass" href="./?giris=0" title="Dijital ikize dön">← Dijital ikiz</a>
+  <div id="u-brand"><b>Ürün stüdyosu</b><span>Sanal Baraj'ın parçaları, tek tek</span></div>
+  <nav id="u-prod" class="glass" aria-label="Ürün"></nav>
+</header>
+
+<aside id="u-steps" class="glass" aria-label="Bölümler"></aside>
+
+<aside id="u-card" class="glass" aria-live="polite">
+  <div id="u-kicker"></div>
+  <h1 id="u-title"></h1>
+  <p id="u-text"></p>
+  <div id="u-specs"></div>
+  <div id="u-src"></div>
+</aside>
+
+<div id="u-hud"></div>
+
+<footer id="u-bar" class="glass">
+  <button id="u-play" aria-label="Oynat / durdur">❚❚</button>
+  <button id="u-prev" aria-label="Önceki bölüm">‹</button>
+  <div id="u-prog"><i></i></div>
+  <button id="u-next" aria-label="Sonraki bölüm">›</button>
+  <span id="u-n"></span>
+  <button id="u-explode" title="Parçaları ayır (E)">Patlatılmış görünüm</button>
+</footer>
+
+<div id="u-load"><div class="ld-logo">Sanal Baraj</div><div>Ürün stüdyosu hazırlanıyor…</div></div>
+<script type="module" src="js/urun.js"></script>
+</body>
+</html>
