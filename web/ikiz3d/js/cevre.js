@@ -55,10 +55,11 @@ export function createSurroundings(scene, D, B) {
   const xs = [...out(X0, X1, -1).reverse(), ...sub(nx, X0, T.d), ...out(X0, X1, 1)];
   const ys = [...out(Y0, Y1, -1).reverse(), ...sub(ny, Y0, T.d), ...out(Y0, Y1, 1)];
   const pos = [], col = [], idx = [];
+  let hMin = Infinity; for (const v of h) if (v < hMin) hMin = v;   // bir kez (her noktada yeniden hesaplamak yüklemeyi dakikaya çıkarıyordu)
   const base = new THREE.Color(0x3b2e26), c = new THREE.Color();
   for (let j = 0; j < ys.length; j++) for (let i = 0; i < xs.length; i++) {
     const x = xs[i], y = ys[j], inside = x > X0 + 1 && x < X1 - 1 && y > Y0 + 1 && y < Y1 - 1;
-    const z = inside ? Math.min(...h) - 120 : apronH(x, y);
+    const z = inside ? hMin - 120 : apronH(x, y);
     pos.push(x, z - Z0, -y);
     const n = 0.85 + 0.15 * Math.sin(x * 0.004 + y * 0.003) * Math.cos(y * 0.005);
     c.copy(base).multiplyScalar(n); col.push(c.r, c.g, c.b);
@@ -101,6 +102,7 @@ export function createSurroundings(scene, D, B) {
       const inRect = px > X0 && px < X1 && py > Y0 && py < Y1;
       if (inRect && nearDistrict(px, py)) continue;
       const zz = inRect ? heightAt(px, py) : apronH(px, py);
+      if (zz < 2.5) continue;                                              // deniz ve göl: bina yok
       const fl = 2 + Math.floor(rnd() * rnd() * 8);
       items.push([px, py, zz, CELL * (0.55 + rnd() * 0.35), CELL * (0.5 + rnd() * 0.35), fl * 3, ang]);
     }

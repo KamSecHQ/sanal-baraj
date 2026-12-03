@@ -1,6 +1,6 @@
 // Sanal Baraj · 3B dijital ikiz: parçaları bağlar, zamanı akıtır, kipleri ve arayüzü yönetir.
 import * as THREE from 'three';
-import { load, at, ll2xy, heightAt, Z0, PIPE_DEPTH } from './veri.js';
+import { load, at, ll2xy, heightAt, Z0, PIPE_DEPTH, SLUG, ek } from './veri.js';
 import { createScene } from './sahne.js';
 import { createGround } from './zemin.js';
 import { createBuildings } from './binalar.js';
@@ -15,6 +15,7 @@ import { createHolo } from './holo.js';
 import { createSurroundings } from './cevre.js';
 import { createLive } from './canli.js';
 import { createFilm } from './film.js';
+import { createIstanbul } from './istanbul.js';
 
 const $ = (s) => document.querySelector(s);
 const ld = (msg, k) => { console.log('[yükleme]', msg, Math.round(performance.now())); $('#ld-msg').textContent = msg; if (k != null) $('#ld-fill').style.width = `${k}%`; };
@@ -155,6 +156,7 @@ const CLOSE = { dolum: { hour: 0.5 }, gunes: { hour: 7.5 }, enerji: { hour: 5.5 
 let closeTimer = null;
 function enterClose() {
   const m = ctx.mode; if (!CLOSE[m.id]) return;
+  if (ctx.view === '2b') setView('3b');
   clearTimeout(closeTimer);
   setXray(false);
   const v = CU.show(m.id);
@@ -179,6 +181,49 @@ function exitClose(fly = true) {
 }
 ctx.closeLabels = (list) => { if (CU.active) setLabels(list); };
 ctx.setStorm = (v) => { LIFE.setStorm(v); rain.visible = v; };
+
+// --- İstanbul ölçeği: 39 ilçe öncelik haritası (eski 2B arayüzdeki "Nereden başlamalı")
+const IST = createIstanbul(W.scene, (D.summary.ilce || D.summary.name).toLocaleUpperCase('tr'));
+{
+  const B0 = MODES[0], nfI = (v) => Number(v).toLocaleString('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  MODES.push({
+    id: 'istanbul', key: 'i', icon: '◈', color: '#EBA43C', group: 'İstanbul ölçeği', title: 'Nereden başlamalı', istanbul: true,
+    kicker: "İstanbul'un 39 ilçesi", lead: 'Sanal Baraj nereden başlamalı? Su sorunu çok, apartmanı çok olan yerden. Sütun yüksekliği seçilen gösterge; İBB açık verisinden.',
+    hour: 13, xray: false, paint: B0.paint, tanks: B0.tanks, pipes: B0.pipes, chart: B0.chart,
+    kpis: () => {
+      if (!IST.ready) return '<p class="ist-wait">İlçe verisi yükleniyor…</p>';
+      const M = IST.METRICS.find((x) => x.key === IST.state.metric), rk = IST.ranking(), mx = Math.max(...rk.map((r) => r.v));
+      return `<div class="ist-m">${IST.METRICS.map((x) => `<button data-ist-m="${x.key}" class="${x.key === M.key ? 'on' : ''}">${x.label}</button>`).join('')}</div>
+        <p class="ist-d">${M.desc}.</p>
+        <ol class="ist-r">${rk.map((r) => `<li class="${r.slug === SLUG ? 'cur' : ''}"><span class="n">${r.rank}</span><span class="nm">${r.name}${r.main ? '<em>ana ilçe</em>' : r.val ? '<em class="v">doğrulama</em>' : ''}</span>
+          <span class="b"><i style="width:${(100 * r.v / mx).toFixed(1)}%"></i></span><span class="vv">${nfI(r.v)}</span>
+          ${r.twin && r.slug !== SLUG ? `<button data-ist-open="${r.slug}" title="Bu ilçenin dijital ikizini aç">ikizi aç ↗</button>` : r.slug === SLUG ? '<span class="here">açık</span>' : ''}</li>`).join('')}</ol>`;
+    },
+    note: 'En çok su sorunu yaşayan ilçeler (Silivri, Çatalca, Şile, Beykoz, Arnavutköy, Sarıyer) apartman az olduğu için bu çözüme uygun değil; orada çözüm şebeke yenileme. Kaynak: İBB Açık Veri (susuzluk şikâyeti ve arıza 2023, kesintiler, abone, bina 2017, deprem senaryosu 2019); yöntem scripts/oncelik.py.',
+  });
+}
+let istSaved = null;
+function istLabels() {
+  setLabels(IST.labelSpots().map(({ x, y, h, r }) => ({ v: new THREE.Vector3(x, h + 120, -y), html: `<b>${r.rank}. ${r.name}</b>${IST.f1(r.v)}${r.twin ? ' · ikiz hazır' : ''}`, cls: (r.slug === SLUG ? 'water' : r.rank <= 3 ? 'ochre' : '') + ' mini' })));
+}
+async function enterIstanbul() {
+  ctx.ist = true; IST.show(true); exitClose(false); clearTimeout(closeTimer);
+  await IST.load(); if (!ctx.ist) return;
+  if (!istSaved) istSaved = { far: W.camera.far, max: W.controls.maxDistance, fog: W.scene.fog.density };
+  W.camera.far = 400000; W.camera.updateProjectionMatrix(); W.controls.maxDistance = 260000; W.scene.fog.density = 0.0000022; W.sky.scale.setScalar(8);
+  const [cx, cz, size] = IST.center();
+  W.flyTo(ctx.view === '2b' ? { target: [cx, 0, cz], dist: size * 1.25, tilt: 0.4, heading: 0, dur: 2.6 } : { target: [cx, 0, cz], dist: size * 1.05, tilt: 50, heading: 8, dur: 2.8 });
+  istLabels(); refresh(true);
+}
+function exitIstanbul() {
+  ctx.ist = false; IST.show(false);
+  if (istSaved) { W.camera.far = istSaved.far; W.camera.updateProjectionMatrix(); W.controls.maxDistance = istSaved.max; W.scene.fog.density = istSaved.fog; W.sky.scale.setScalar(1); istSaved = null; }
+}
+$('#panel-kpis').addEventListener('click', (e) => {
+  const m = e.target.closest('[data-ist-m]'), o = e.target.closest('[data-ist-open]');
+  if (m) { IST.state.metric = m.dataset.istM; refresh(true); istLabels(); }
+  if (o) { const q = new URLSearchParams(location.search); q.set('bolge', o.dataset.istOpen); q.set('giris', '0'); location.search = '?' + q; }
+});
 
 // --- kip listesi
 const nav = $('#modes');
@@ -209,9 +254,12 @@ function setMode(id, opts = {}) {
   $('#panel-kicker').textContent = m.kicker; $('#panel-title').textContent = m.title; $('#panel-lead').textContent = m.lead;
   renderScens(); renderKat(); setLabels([]);
   if (m.quake) setLabels(D.quake.breaks.map((b) => ({ v: toV(...b.ll, 40), html: `<b>${b.kind === 'kirik' ? 'Boru kırığı' : 'Sızıntı'}</b>${b.area} · Ø${b.d} mm`, cls: b.kind === 'kirik' ? 'alarm' : 'ochre' })));
-  if (m.cam && !opts.keepCam) W.flyTo(m.cam);
+  if (m.istanbul) enterIstanbul(); else if (ctx.ist) exitIstanbul();
+  if (m.istanbul) { /* kamera enterIstanbul içinde */ } else
+  if (m.cam && !opts.keepCam) W.flyTo(ctx.view === '2b' ? { target: m.cam.target, dist: Math.min(m.cam.dist * 1.1, 11000), tilt: 0.4, heading: 0 } : m.cam);
+  if (ctx.view === '2b' && !labels.length && !m.istanbul) dmaNames();
   refresh(true);
-  if (CLOSE[m.id] && !CLOSE[m.id].manual && !opts.noClose) closeTimer = setTimeout(enterClose, opts.closeAfter ?? 3200);
+  if (ctx.view !== '2b' && CLOSE[m.id] && !CLOSE[m.id].manual && !opts.noClose) closeTimer = setTimeout(enterClose, opts.closeAfter ?? 3200);
 }
 function renderScens() {
   const m = ctx.mode, box = $('#panel-scen'); box.innerHTML = '';
@@ -259,6 +307,51 @@ function renderKat() {
 
 function setXray(v) { ctx.xray = !!v; $('#btn-xray').classList.toggle('on', ctx.xray); }
 
+// --- 2B harita görünümü: aynı ikiz, kuşbakışı. Binalar yere iner (kipin boyası kalır), şebeke yüzeye kalkar, DMA sınırları
+// ve adları çizilir, kamera dönmez. 3B'ye dönünce her şey geri yükselir. Kip, saat ve senaryo korunur.
+ctx.view = '3b';
+const dmaLines = (() => {
+  const pos = [];
+  for (const f of D.dmas.features) {
+    const g = f.geometry, rings = g.type === 'Polygon' ? [g.coordinates[0]] : g.coordinates.map((p) => p[0]);
+    for (const r of rings) for (let i = 0; i < r.length - 1; i++) { const a = toV(...r[i], 4), b = toV(...r[i + 1], 4); pos.push(a.x, a.y, a.z, b.x, b.y, b.z); }
+  }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  const l = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: 0x7fd8f2, transparent: true, opacity: 0, depthTest: false }));
+  l.renderOrder = 9; l.visible = false; W.scene.add(l); return l;
+})();
+const dmaCenter = (f) => { const r = f.geometry.type === 'Polygon' ? f.geometry.coordinates[0] : f.geometry.coordinates[0][0];
+  let x = 0, y = 0; for (const p of r) { x += p[0]; y += p[1]; } return [x / r.length, y / r.length]; };
+function dmaNames() {
+  const list = D.dmas.features.map((f) => ({ v: toV(...dmaCenter(f), 6), html: `<b>${f.properties.name}</b>`, cls: 'mini dma' }));
+  setLabels(list); labels.dmaNames = true;
+}
+function setView(v) {
+  if (v === ctx.view) return;
+  if (v === '2b') { ctx.FILM?.stop(); stopTour(); exitClose(false); clearTimeout(closeTimer); if (vitrin) stopVitrin(); }
+  ctx.view = v; document.body.classList.toggle('v2b', v === '2b');
+  $('#btn-2b').classList.toggle('on', v === '2b'); $('#btn-3b').classList.toggle('on', v === '3b');
+  const c = W.controls, t = c.target, d = W.camera.position.distanceTo(t);
+  if (v === '2b') {
+    c.enableRotate = false;
+    W.flyTo({ target: [t.x, t.y, t.z], dist: ctx.ist ? d * 1.15 : Math.min(Math.max(d * 1.15, 900), 11000), tilt: 0.4, heading: 0, dur: 1.6 });
+    dmaLines.visible = true; if (!labels.length && !ctx.ist) dmaNames();
+  } else {
+    c.enableRotate = true; c.minPolarAngle = 0; c.maxPolarAngle = Math.PI * 0.47;
+    const cam = ctx.mode?.cam || {};
+    W.flyTo({ target: [t.x, t.y, t.z], dist: ctx.ist ? d : Math.min(d, 9000), tilt: ctx.ist ? 50 : cam.tilt ?? 52, heading: ctx.ist ? 8 : cam.heading ?? 18, dur: 1.8 });
+    if (labels.dmaNames) setLabels([]);
+  }
+  refresh(true);
+}
+function stepView(dt) {
+  const k = Math.min(dt * 3, 1), two = ctx.view === '2b';
+  if (!FILM.active) B.uni.uGrow.value += ((two ? 0.02 : 1) - B.uni.uGrow.value) * k;
+  ctx.lift = (ctx.lift || 0) + ((two ? PIPE_DEPTH + 1.5 : 0) - (ctx.lift || 0)) * k; NW.setLift(ctx.lift); fx.position.y = ctx.lift;
+  dmaLines.material.opacity += ((two ? 0.8 : 0) - dmaLines.material.opacity) * k; dmaLines.visible = dmaLines.material.opacity > 0.02;
+  if (two && !W.flying) W.controls.maxPolarAngle = 0.01;
+}
+
 // --- yenileme: kipin boyası, depolar, borular, panel
 let lastQ = -1;
 const SNAP = { a: null, b: null };
@@ -266,7 +359,7 @@ function refresh(force = false) {
   const m = ctx.mode; if (!m) return;
   const q = Math.floor(ctx.hour * 4);
   NW.setScenario(['off', 'on', 'pilot', 'solar'].includes(ctx.scen) ? ctx.scen : 'on');
-  HOLO.set(HOLO_MODES.has(m.id) && !CU.active && !ctx.compare && !ctx.holoOff, ['off', 'on', 'pilot', 'solar'].includes(ctx.scen) ? ctx.scen : 'on');
+  HOLO.set(HOLO_MODES.has(m.id) && !CU.active && !ctx.compare && !ctx.holoOff && ctx.view !== '2b', ['off', 'on', 'pilot', 'solar'].includes(ctx.scen) ? ctx.scen : 'on');
   if (force || q !== lastQ) {
     lastQ = q;
     const katPaint = (b, I) => { if (+I.p.tv <= 0) return m.paint(b, I); return hashB(b) < ctx.katilim ? (m.paint(b, I) || [66, 185, 221, 150]) : [70, 82, 90, 200]; };
@@ -280,7 +373,7 @@ function refresh(force = false) {
     } else { fillScene(); NW.colorPipes(m.pipes); }
     if (m.id === 'dolum' && !CU.active) dmaLabels();
     if (m.leak) paintLeak();
-    $('#panel-kpis').innerHTML = m.kpis(ctx.scen);
+    if (force || !m.istanbul) $('#panel-kpis').innerHTML = m.kpis(ctx.scen);
     $('#panel-note').innerHTML = m.note || '';
   }
   const ch = m.chart();
@@ -303,6 +396,19 @@ $('#play').onclick = () => togglePlay();
 function togglePlay(v) { ctx.playing = v ?? !ctx.playing; $('#play').textContent = ctx.playing ? '❚❚' : '▶'; }
 document.querySelectorAll('#speed button').forEach((b) => (b.onclick = () => { ctx.speed = +b.dataset.s; document.querySelectorAll('#speed button').forEach((x) => x.classList.toggle('on', x === b)); }));
 $('#btn-xray').onclick = () => { setXray(!ctx.xray); };
+$('#btn-2b').onclick = () => setView('2b');
+$('#btn-3b').onclick = () => setView('3b');
+// ilçe seçici: 3B zemin verisi üretilmiş ilçeler (scripts/ikiz3d_veri.py); seçince sayfa o ilçeyle açılır
+$('#brand-sub').textContent = `${D.summary.name} · dijital ikiz`; document.title = `Sanal Baraj · ${D.summary.name} 3B Dijital İkiz`;
+document.querySelector('#film-card .fk').textContent = `Sanal Baraj · ${D.summary.name}`;
+(async () => {
+  const sel = $('#bolge'); if (!sel) return;
+  const idx = await fetch('../../data/ikiz3d_ilceler.json').then((r) => r.json()).catch(() => []);
+  const list = idx.slice().sort((a, b) => (a.slug === 'bayrampasa' ? -1 : b.slug === 'bayrampasa' ? 1 : a.name.localeCompare(b.name, 'tr')));
+  for (const i of list) sel.add(new Option(i.name, i.slug, false, i.slug === SLUG));
+  sel.closest('.bolge').hidden = list.length < 2;
+  sel.onchange = () => { const q = new URLSearchParams(location.search); q.set('bolge', sel.value); q.set('giris', '0'); if (ctx.view === '2b') q.set('gorunum', '2b'); else q.delete('gorunum'); location.search = '?' + q; };
+})();
 $('#btn-data').onclick = () => openData(D);
 
 // --- 4B karşılaştırma: ekranın solu bugün, sağı Sanal Baraj; aynı kamera, aynı saat, zaman birlikte akar
@@ -338,7 +444,7 @@ function tourSteps() {
   const save = c.leak_m3.off - c.leak_m3.pilot + S.gray.with_rain_rain_m3_y / 365 + S.gray.with_rain_gray_m3_y / 365;
   const L = S.leak.metrics.dense, O = S.outage, Q = S.quake;
   return [
-    { m: 'bilanco', h: 13, d: 11, t: `Bayrampaşa günde ${nfT(S.calibration.official_daily_m3)} m³ su tüketiyor. Şebekeye verilen suyun ${nfT(c.leak_m3.off)} m³ kadarı yolda kaçıyor.` },
+    { m: 'bilanco', h: 13, d: 11, t: `${S.name} günde ${nfT(S.calibration.official_daily_m3)} m³ su tüketiyor. Şebekeye verilen suyun ${nfT(c.leak_m3.off)} m³ kadarı yolda kaçıyor.` },
     { m: 'dolum', sc: 'off', h: 6.5, d: 11, play: true, close: false, t: `Bugün sabah sekizde ${nfT(S.counts.smart_tanks)} bina deposu aynı anda şebekeden su çekiyor. Tepe yükü saatte ${nfT(sc.off.daily.peak_inflow_m3h)} m³.` },
     { m: 'dolum', sc: 'on', h: 0.5, d: 15, play: true, t: `Sanal Baraj bu depoları tek bir rezervuar gibi yönetiyor. Depolar gece doluyor, sabah tepesi yüzde ${nfT(Math.abs(c.peak_inflow_m3h.pct), 1)} düşüyor.` },
     ...(half ? [{ m: 'dolum', sc: 'on', h: 8, d: 13, kat: true, close: false, t: `Herkesin kiti takması gerekmiyor. Binaların yarısı taktığında tepe yükündeki azalma yüzde ${nfT(Math.abs(half.peak_pct), 1)} oluyor.` }] : []),
@@ -348,7 +454,7 @@ function tourSteps() {
     { m: 'kesinti', sc: 'on', h: 9, d: 15, play: true, t: `${O.dma} bölgesinde planlı kesinti. Depolu binalar susuz kalmıyor; su dönünce en düşük basınç ${nfT(O.on.daily.min_pressure_after, 1)} m, bugün ise ${nfT(O.off.daily.min_pressure_after, 1)} m.` },
     { m: 'deprem', sc: 'on', h: 2.5, d: 15, play: true, t: `Gece üçte deprem. Kırık borulardan kirli su giriyor; akıllı kit depoları mühürlüyor. Gün sonunda binalarda ${nfT(Q.on.daily.clean_m3_end)} m³ temiz su kalıyor.` },
     { m: 'yagmur', sc: 'e2', h: 9, d: 14, play: true, t: `${nfT(S.rain.events.at(-1).mm, 1)} mm sağanakta akıllı yağmur depoları önceden boşalıp ${nfT(S.rain.events.at(-1).smart_m3)} m³ suyu tutuyor; klasik depolar yalnız ${nfT(S.rain.events.at(-1).passive_m3)} m³.` },
-    { m: 'gri', h: 7, d: 13, play: true, t: `Duş suyu arıtılıp tuvalete gidiyor. Bayrampaşa'da günde ${nfT(S.gray.alone_m3_d)} m³ içme suyu tuvalete gitmiyor.` },
+    { m: 'gri', h: 7, d: 13, play: true, t: `Duş suyu arıtılıp tuvalete gidiyor. ${ek(S.name, 'de')} günde ${nfT(S.gray.alone_m3_d)} m³ içme suyu tuvalete gitmiyor.` },
     { m: 'enerji', h: 6, d: 12, play: true, t: `Şebekede boşa giden basınç enerjiye dönüşüyor: bina girişlerindeki mini türbinler günde ${nfT(S.energy.turbine_kwh_d)} kWh üretiyor.` },
     { m: 'bilanco', h: 13, d: 14, close: false, t: `Toplamda günde ${nfT(save)} m³, yılda ${nfT(save * 365 / 1e6, 2)} milyon m³ içme suyu şebekeden çekilmiyor. Yeni bir baraj kurmadan: Sanal Baraj.` },
   ];
@@ -426,12 +532,13 @@ addEventListener('keydown', (e) => {
   else if (e.key === 'z' || e.key === 'Z') (CU.active ? exitClose() : enterClose());
   else if (e.key === 't' || e.key === 'T') (tour ? stopTour() : startTour());
   else if (e.key === 'k' || e.key === 'K') setCompare(!ctx.compare);
+  else if (e.key === 'h' || e.key === 'H') setView(ctx.view === '2b' ? '3b' : '2b');
   else if (e.key === 'f' || e.key === 'F') (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.());
   else if (e.key === 'm' || e.key === 'M') $('#talk-mic').click();
 });
 
 // Konuşan Su'nun kullandığı arayüz
-ctx.api = { startVitrin: () => startVitrin(), setKatilim: (p) => { ctx.katilim = p; renderKat(); refresh(true); }, enterClose, exitClose, setCompare, startTour, stopTour, setMode, setScen, setHour: (h) => { setHour(h); refresh(); }, play: (v) => togglePlay(v), setXray, flyTo: W.flyTo, modes: MODES, toV, inspect };
+ctx.api = { setView: (v) => setView(v), startVitrin: () => startVitrin(), setKatilim: (p) => { ctx.katilim = p; renderKat(); refresh(true); }, enterClose, exitClose, setCompare, startTour, stopTour, setMode, setScen, setHour: (h) => { setHour(h); refresh(); }, play: (v) => togglePlay(v), setXray, flyTo: W.flyTo, modes: MODES, toV, inspect };
 const FILM = createFilm(ctx); ctx.FILM = FILM; ctx.api.film = (id) => FILM.play(id);
 $('#film-close').onclick = () => FILM.stop();
 $('#btn-film').onclick = () => FILM.play('ikiz');
@@ -478,6 +585,7 @@ const FILM_Q = QS.get('film');
 console.log('[yükleme] kip açılıyor', Math.round(performance.now()));
 setHour(3);
 setMode('bilanco'); togglePlay(true);   // zaman açılışta akar
+if (QS.get('gorunum') === '2b') setTimeout(() => setView('2b'), 300);
 console.log('[yükleme] kip açıldı', Math.round(performance.now()));
 let last = performance.now();
 function frame(now) {
@@ -489,11 +597,11 @@ function frame(now) {
   if (!vitrin && !tour && !FILM.active && !document.body.classList.contains('intro') && now - lastInput > 40000) startVitrin();
   FILM.update(dt); ctx.music?.step(dt); ctx.drawWave?.();
   if (vitrin) stepVitrin(dt);
-  W.stepFly(now); W.controls.update(); if (W.renderer.shadowMap.enabled) W.fitShadow();
+  stepView(dt); W.stepFly(now); W.controls.update(); if (W.renderer.shadowMap.enabled) W.fitShadow();
   G.update(W.env, ctx.xray, CU.active); B.update(W.env, ctx.xray, now / 1000);
   NW.step(ctx.hour, dt);
   CU.update(dt * (ctx.playing ? 1 : 0.3), ctx.hour);
-  HOLO.update(dt, ctx.hour); ENV.update(W.env, ctx.xray); LIVE.update(dt);
+  HOLO.update(dt, ctx.hour); ENV.update(W.env, ctx.xray || ctx.ist); LIVE.update(dt); IST.update(dt);
   LIFE.update(W.env, dt * (ctx.playing ? 1 + ctx.speed : 1), ctx.hour, ctx.xray);
   if (rain.visible) stepRain(dt);
   if (ctx.mode?.leak && !CU.active) { leakT += dt; if (leakT > 4) { leakT = 0; leakEvent++; paintLeak(); } }
@@ -520,6 +628,14 @@ $('#loading').classList.add('done');
 
 function firstFrame() {
   if (GOMULU) { startVitrin(); parent.postMessage({ sb: 'hazir' }, '*'); return; }
+  // ?kip=<kip>: o kiple aç (eski 2B arayüzden gelen bağlantılar da buraya çevrilir); ?tur=1: sunum turu düğmesi
+  const KIP = QS.get('kip');
+  if (KIP && MODES.find((m) => m.id === KIP)) setMode(KIP, { noClose: QS.get('gorunum') === '2b' });
+  if (QS.get('tur') === '1') {
+    const b = document.createElement('button'); b.id = 'film-start';
+    b.innerHTML = `<span>▶</span><b>Sunum turu</b><small>Bütün fikirler sırayla · anlatımlı</small>`;
+    b.onclick = () => { b.remove(); startTour(); }; document.body.appendChild(b); return;
+  }
   if (FILM_Q && FILM.FILMS[FILM_Q]) {
     const b = document.createElement('button'); b.id = 'film-start';
     b.innerHTML = `<span>▶</span><b>${FILM.FILMS[FILM_Q].title || 'Film'}</b><small>Filmi başlat · ${FILM.mmss(FILM.duration(FILM_Q))} · sesli</small>`;

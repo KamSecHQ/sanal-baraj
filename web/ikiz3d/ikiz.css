@@ -283,3 +283,34 @@ body.gomulu #loading { background: transparent; } body.gomulu #loading > * { dis
 @keyframes fsIn { from { opacity: 0; transform: translate(-50%, -44%); } }
 @keyframes fsPulse { 70% { box-shadow: 0 0 0 22px rgba(66,185,221,0); } 100% { box-shadow: 0 0 0 0 rgba(66,185,221,0); } }
 body.gomulu .toast { display: none !important; }
+
+/* 2B / 3B görünüm düğmesi ve ilçe seçici */
+#view { display: inline-flex; padding: 3px; gap: 2px; border-radius: 12px; background: var(--glass); border: 1px solid var(--line); backdrop-filter: blur(14px); }
+#view button { border: 0 !important; background: transparent; padding: 6px 12px !important; border-radius: 9px; color: var(--ink-2); font-weight: 600; box-shadow: none !important; }
+#view button.on { background: var(--water) !important; color: #04202B; }
+.bolge { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 11px; color: var(--ink-3); text-transform: uppercase; letter-spacing: .1em; }
+.bolge[hidden] { display: none; }
+.bolge select { font: 600 13px 'IBM Plex Sans', sans-serif; color: var(--ink); background: rgba(255,255,255,.06); border: 1px solid var(--line-2); border-radius: 8px; padding: 3px 6px; text-transform: none; letter-spacing: 0; }
+.bolge select option { background: #0b1a22; }
+body.v2b .lab.dma { background: rgba(8,20,28,.7); border-color: rgba(127,216,242,.5); }
+body.v2b .lab.dma b { font-size: 12px; color: #7FD8F2; }
+
+/* İstanbul ölçeği: gösterge düğmeleri ve sıralama */
+.ist-m { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 8px; }
+.ist-m button { border: 1px solid var(--line-2); background: transparent; border-radius: 999px; padding: 5px 11px; font-size: 12.5px; color: var(--ink-2); }
+.ist-m button.on { background: var(--ochre); border-color: var(--ochre); color: #1c1203; font-weight: 600; }
+.ist-d { margin: 0 0 10px; font-size: 12.5px; color: var(--ink-3); }
+.ist-wait { color: var(--ink-3); font-size: 13px; }
+.ist-r { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.ist-r li { display: grid; grid-template-columns: 22px 1fr 70px 38px auto; align-items: center; gap: 8px; padding: 5px 6px; border-radius: 8px; font-size: 13px; }
+.ist-r li:hover { background: rgba(255,255,255,.04); }
+.ist-r li.cur { background: rgba(66,185,221,.12); box-shadow: inset 3px 0 0 var(--water); }
+.ist-r .n { font: 500 11px 'IBM Plex Mono', monospace; color: var(--ink-3); text-align: right; }
+.ist-r .nm { color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ist-r .nm em { font-style: normal; font-size: 10px; margin-left: 6px; padding: 1px 6px; border-radius: 6px; background: rgba(66,185,221,.18); color: var(--water-2); }
+.ist-r .nm em.v { background: rgba(235,164,60,.16); color: var(--ochre); }
+.ist-r .b { height: 6px; border-radius: 4px; background: rgba(255,255,255,.06); overflow: hidden; }
+.ist-r .b i { display: block; height: 100%; background: linear-gradient(90deg, #1f6f8b, var(--ochre), var(--alarm)); }
+.ist-r .vv { font: 600 12px 'IBM Plex Mono', monospace; color: var(--ink-2); text-align: right; }
+.ist-r button { border: 1px solid rgba(66,185,221,.45); background: rgba(66,185,221,.08); color: var(--water-2); border-radius: 999px; padding: 2px 8px; font-size: 11px; white-space: nowrap; }
+.ist-r .here { font-size: 11px; color: var(--water); }

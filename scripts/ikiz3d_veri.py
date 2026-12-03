@@ -136,6 +136,14 @@ def main():
     (OUT / "ikiz3d.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")))
     print(f"yazıldı: {len(roads)} yol, {len(green)} yeşil alan, {len(rails)} ray, {len(base)} bina, "
           f"arazi {ter['nx']}x{ter['ny']}", flush=True)
+    yaz_dizin()
+
+
+def yaz_dizin():
+    """3B zemin verisi olan ilçelerin listesi (3B ikizdeki ilçe seçici okur): data/ikiz3d_ilceler.json"""
+    idx = json.loads((ROOT / "data" / "index.json").read_text())
+    ok = [i for i in idx if (ROOT / "data" / i["slug"] / "ikiz3d.json").exists()]
+    (ROOT / "data" / "ikiz3d_ilceler.json").write_text(json.dumps(ok, ensure_ascii=False, indent=1))
 
 
 if __name__ == "__main__":

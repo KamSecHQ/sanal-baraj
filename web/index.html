@@ -1,6 +1,20 @@
 <!doctype html>
 <html lang="tr" data-theme="dark">
 <head>
+<script>
+// Eski 2B arayüz artık 3B dijital ikizin içinde ("2B harita" görünümü). Eski bağlantılar aynı ilçe ve kiple oraya gider.
+// Eski arayüzü görmek için: web/?eski=1
+(() => {
+  const q = new URLSearchParams(location.search);
+  if (q.get("eski") === "1") return;
+  const kip = { normal: "dolum", outage: "kesinti", quake: "deprem", leak: "sizinti", istanbul: "istanbul" }[q.get("m")] || "";
+  const n = new URLSearchParams({ giris: "0", gorunum: "2b" });
+  if (q.get("d")) n.set("bolge", q.get("d"));
+  if (kip) n.set("kip", kip);
+  if (q.get("story") === "1") { n.set("tur", "1"); n.delete("gorunum"); }
+  location.replace("ikiz3d/?" + n);
+})();
+</script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="dark light">

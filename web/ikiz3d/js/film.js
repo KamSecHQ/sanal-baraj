@@ -2,6 +2,7 @@
 // her sahne kipi, senaryoyu, saati, kamerayı (yörünge ya da yakın plan), röntgeni, karşılaştırmayı ve alt yazıyı
 // belirler. Alt yazılardaki rakamlar simülasyon özetinden hesaplanır; istenirse ikiz sesle okur.
 import * as THREE from 'three';
+import { ek } from './veri.js';
 
 const nf = (v, d = 0) => Number(v).toLocaleString('tr-TR', { minimumFractionDigits: d, maximumFractionDigits: d });
 const ease = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
@@ -12,22 +13,22 @@ export function createFilm(ctx) {
   const C = ctx.center, sc = S.scenarios, cmp = S.comparison;
   const P = ctx.CU.picks, info = (b) => B.info[b];
   const lv = (b, pre = 'l') => Array.from({ length: 24 }, (_, h) => +info(b).p[pre + h]);
-  const T = D.zemin.terrain, tmin = Math.min(...T.h), tmax = Math.max(...T.h);
+  const T = D.zemin.terrain; let tmin = Infinity, tmax = -Infinity; for (const v of T.h) { if (v < tmin) tmin = v; if (v > tmax) tmax = v; }
   const K = D.katilim, half = K?.find((r) => r.participation === 0.5);
   const save = cmp.leak_m3.off - cmp.leak_m3.pilot + S.gray.with_rain_rain_m3_y / 365 + S.gray.with_rain_gray_m3_y / 365;
   // yörünge kamerası: ilçe merkezinin çevresinde, sahne boyunca yön değişir
   const orbit = (dist, tilt, h0, h1, tgt = [C[0], 40, C[1]]) => ({ orbit: true, dist, tilt, h0, h1, tgt });
 
   const FILMS = {
-    ikiz: { title: 'Dijital ikiz', sub: 'Bayrampaşa nasıl sanala taşındı', shots: () => [
+    ikiz: { title: 'Dijital ikiz', sub: `${S.name} nasıl sanala taşındı`, shots: () => [
       { mode: 'bilanco', hour: 6.3, play: true, speed: 0.4, grow: [0, 0], net: false, life: false, cam: orbit(9000, 58, -40, -10),
-        text: `Her şey gerçek verilerle başlıyor. Copernicus uydu ölçümünden Bayrampaşa'nın arazisi: kotlar ${nf(tmin)} ile ${nf(tmax)} metre arasında.` },
+        text: `Her şey gerçek verilerle başlıyor. Copernicus uydu ölçümünden ${ek(S.name, 'in')} arazisi: kotlar ${nf(tmin)} ile ${nf(tmax)} metre arasında.` },
       { mode: 'bilanco', grow: [0, 1], net: false, life: false, cam: orbit(6200, 60, -10, 25),
         text: `OpenStreetMap'ten ${nf(S.counts.buildings)} bina, gerçek taban alanı ve kat sayısıyla yerine oturuyor.` },
       { mode: 'bilanco', xray: true, net: true, life: false, cam: orbit(4200, 55, 25, 60),
         text: `Yolların altına ${nf(S.counts.pipe_km, 1)} kilometre boru şebekesi kuruluyor: ${S.counts.dmas} ölçüm bölgesi, EPANET hidrolik modeli.` },
       { mode: 'dolum', hour: 1, play: true, speed: 1, xray: true, cam: orbit(1500, 55, 60, 95, [C[0] + 300, 20, C[1] + 400]),
-        text: `Bodrumlarda ${nf(S.counts.smart_tanks)} su deposu, toplam ${nf(S.tank_volume_m3)} metreküp. Bu, Bayrampaşa'nın sanal barajı.` },
+        text: `Bodrumlarda ${nf(S.counts.smart_tanks)} su deposu, toplam ${nf(S.tank_volume_m3)} metreküp. Bu, ${ek(S.name, 'in')} sanal barajı.` },
       { mode: 'dolum', hour: 6, play: true, speed: 1.5, xray: false, cam: orbit(5600, 58, 95, 130),
         text: `Model her saat her borunun debisini, her düğümün basıncını ve her deponun doluluğunu hesaplıyor: ${nf(S.population)} kişinin suyu.` },
       { mode: 'dolum', scen: 'on', hour: 0, play: true, speed: 5, xray: false, cam: orbit(7200, 56, 130, 220),
@@ -111,7 +112,7 @@ export function createFilm(ctx) {
     ] },
     yagmur: { title: 'Yağmur suyu ve sel', sub: 'Çatılar da barajın parçası', shots: () => [
       { mode: 'yagmur', scen: 'e2', hour: 9, play: true, speed: 1.2, cam: orbit(4800, 58, -20, 10),
-        text: `Bayrampaşa'nın konut çatıları ${nf(S.rain.roof_m2 / 1e6, 2)} milyon metrekare. Yılda ${nf(S.rain.annual_mm)} milimetre yağış düşüyor.` },
+        text: `${ek(S.name, 'in')} konut çatıları ${nf(S.rain.roof_m2 / 1e6, 2)} milyon metrekare. Yılda ${nf(S.rain.annual_mm)} milimetre yağış düşüyor.` },
       { mode: 'yagmur', scen: 'e2', close: true, hour: 10, play: true, speed: 1.5, cam: 'keep',
         text: `Hava tahmini sağanağı haber veriyor; akıllı yağmur deposu önceden boşalıyor. Sağanakta çatıdan gelen suyu tutuyor.` },
       { mode: 'yagmur', scen: 'e2', hour: 14, cam: orbit(5200, 58, 10, 40),
@@ -123,11 +124,11 @@ export function createFilm(ctx) {
       { mode: 'gri', close: true, hour: 7, play: true, speed: 1, cam: 'keep',
         text: `Duştan gelen az kirli su bodrumda filtre ve ultraviyole ile arıtılıyor, tuvalet rezervuarına geri gidiyor.` },
       { mode: 'gri', hour: 12, cam: orbit(5200, 58, 30, 60),
-        text: `Bayrampaşa'da günde ${nf(S.gray.alone_m3_d)} metreküp içme suyu tuvalete gitmiyor. Yönetmelik bugün bunu yalnız büyük binalarda istiyor; Sanal Baraj konutlara taşıyor.` },
+        text: `${ek(S.name, 'de')} günde ${nf(S.gray.alone_m3_d)} metreküp içme suyu tuvalete gitmiyor. Yönetmelik bugün bunu yalnız büyük binalarda istiyor; Sanal Baraj konutlara taşıyor.` },
     ] },
     bilanco: { title: 'Su tasarrufu', sub: 'Bir damla bile boşa gitmesin', shots: () => [
       { mode: 'bilanco', hour: 8, play: true, speed: 1, cam: orbit(7000, 55, -20, 10),
-        text: `Bayrampaşa günde ${nf(S.calibration.official_daily_m3)} metreküp su tüketiyor; şebekeye verilen suyun ${nf(cmp.leak_m3.off)} metreküp kadarı yolda kaçıyor.` },
+        text: `${S.name} günde ${nf(S.calibration.official_daily_m3)} metreküp su tüketiyor; şebekeye verilen suyun ${nf(cmp.leak_m3.off)} metreküp kadarı yolda kaçıyor.` },
       { mode: 'basinc', scen: 'pilot', hour: 3, xray: true, cam: orbit(5200, 52, 10, 30),
         text: `Birinci kalem: basınç pilotu kaçağı günde ${nf(cmp.leak_m3.off - cmp.leak_m3.pilot)} metreküp azaltıyor.` },
       { mode: 'yagmur', scen: 'e2', hour: 13, cam: orbit(5200, 58, 30, 50),

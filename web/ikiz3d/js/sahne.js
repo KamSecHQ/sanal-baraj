@@ -189,5 +189,5 @@ export function createScene(container) {
     if (v && sun.shadow.mapSize.x < 4096) { sun.shadow.mapSize.set(4096, 4096); sun.shadow.map?.dispose(); sun.shadow.map = null; }
     scene.traverse((o) => { if (o.material) [].concat(o.material).forEach((m) => (m.needsUpdate = true)); });
   }
-  return { renderer, scene, camera, controls, composer, sun, env, setHour, fitShadow, flyTo, stepFly, resize, enableBloom, setShadows, get flying() { return !!fly; } };
+  return { renderer, scene, camera, controls, composer, sun, sky, env, setHour, fitShadow, flyTo, stepFly, resize, enableBloom, setShadows, get flying() { return !!fly; } };
 }

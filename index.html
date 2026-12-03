@@ -273,7 +273,7 @@ footer a { color: var(--ink-2); }
       <p class="lead">Binlerce apartman deposu ve hidrofor bugün dağınık ve habersiz çalışıyor. Küçük bir kit ve bir dijital ikizle hepsi tek bir akıllı rezervuar gibi, şebekenin yararına birlikte çalışır.</p>
       <div class="cta">
         <a class="btn btn-p" href="web/ikiz3d/"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg>3B dijital ikizi aç</a>
-        <a class="btn btn-g" href="web/?d=bayrampasa&amp;m=normal&amp;s=on&amp;h=8">Harita görünümü</a>
+        <a class="btn btn-g" href="web/ikiz3d/?gorunum=2b&amp;giris=0">Harita görünümü</a>
         <a class="btn btn-g" href="#video">Tanıtım videosu · 1 dk 42 sn</a>
       </div>
     </div>
@@ -423,7 +423,7 @@ footer a { color: var(--ink-2); }
     <div class="wrap">
       <p class="eyebrow">Ölçek · altı ilçe</p>
       <h2 class="reveal">Aynı yazılım altı ilçede; her biri dakikalar içinde dijital ikiz</h2>
-      <p class="lead reveal">Her ilçe OpenStreetMap ve İBB verisinden ek ayar olmadan üretildi. Satıra tıklayın, o ilçenin dijital ikizi açılsın.</p>
+      <p class="lead reveal">Her ilçe OpenStreetMap ve İBB verisinden ek ayar olmadan üretildi. Satıra tıklayın, o ilçenin 3B dijital ikizi açılsın.</p>
       <div class="tbl reveal"><table id="ilce-tbl">
         <thead><tr><th>İlçe</th><th>Bina</th><th>Kesinti dönüşü en düşük basınç</th><th>Susuz kişi-saat, dönüşte</th><th>Deprem: kirlenme riskinde depo</th><th>Deprem: temiz içme suyu, gün</th></tr></thead>
         <tbody></tbody>
@@ -482,8 +482,8 @@ footer a { color: var(--ink-2); }
 
   <div class="band">
     <div class="wrap">
-      <div><p class="eyebrow">Canlı dijital ikiz</p><h2>Bayrampaşa'nın <span data-k="bld">bütün</span> binası tarayıcınızda</h2><p class="lead" style="margin-top:12px">Kurulum gerekmez. Beş görünüm, dört senaryo, 15 adımlık sunum modu.</p></div>
-      <div class="cta" style="margin:0"><a class="btn btn-p" href="web/ikiz3d/"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg>3B dijital ikizi aç</a><a class="btn btn-g" href="web/?d=bayrampasa&amp;m=normal&amp;s=on&amp;h=8">Harita görünümü</a><a class="btn btn-g" href="web/?d=bayrampasa&amp;m=normal&amp;s=on&amp;h=8&amp;story=1">Sunum modunda izle</a></div>
+      <div><p class="eyebrow">Canlı dijital ikiz</p><h2>Bayrampaşa'nın <span data-k="bld">bütün</span> binası tarayıcınızda</h2><p class="lead" style="margin-top:12px">Kurulum gerekmez. 3B ve 2B harita görünümü, altı ilçe, İstanbul öncelik haritası, bölüm filmleri ve anlatımlı sunum turu.</p></div>
+      <div class="cta" style="margin:0"><a class="btn btn-p" href="web/ikiz3d/"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg>3B dijital ikizi aç</a><a class="btn btn-g" href="web/ikiz3d/?gorunum=2b&amp;giris=0">Harita görünümü</a><a class="btn btn-g" href="web/ikiz3d/?tur=1&amp;giris=0">Sunum modunda izle</a></div>
     </div>
   </div>
 
@@ -543,7 +543,7 @@ footer a { color: var(--ink-2); }
     for (const x of R) {
       const tr = document.createElement("tr");
       tr.innerHTML = `<td>${x.name}</td><td>${f0.format(x.buildings)}</td><td>${f1.format(x.out_p_off)} → <b>${f1.format(x.out_p_on)} m</b></td><td>${f0.format(x.out_dry_off)} → <b>${f0.format(x.out_dry_on)}</b></td><td>${f0.format(x.quake_risk_off)} → <b>${f0.format(x.quake_risk_on)}</b></td><td>${f1.format(x.quake_days_off)} → <b>${f1.format(x.quake_days_on)}</b></td>`;
-      tr.addEventListener("click", () => { location.href = `web/?d=${x.slug}&m=normal&s=on&h=8`; });
+      tr.addEventListener("click", () => { location.href = `web/ikiz3d/?bolge=${x.slug}&giris=0`; });
       tb.appendChild(tr);
     }
     const pk = R.map(x => -x.peak_pct);

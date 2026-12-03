@@ -150,7 +150,7 @@ export function createGround(scene, zemin) {
   scene.add(skirt);
   // taban
   const baseG = new THREE.PlaneGeometry(W, H); baseG.rotateX(-Math.PI / 2);
-  const minH = Math.min(...T.hArr);
+  let minH = Infinity; for (const v of T.hArr) if (v < minH) minH = v;   // büyük ilçede yayma (...) yığını taşırıyor
   const base = new THREE.Mesh(baseG, new THREE.MeshStandardMaterial({ color: 0x2a211b, roughness: 1 }));
   base.position.set(T.x0 + W / 2, minH - Z0 - DEPTH, -(T.y0 + H / 2)); scene.add(base);
 

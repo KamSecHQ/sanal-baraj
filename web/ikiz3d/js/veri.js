@@ -13,7 +13,7 @@ export async function load(progress = () => {}) {
   const zemin = await get('ikiz3d.json');
   progress('Simülasyon özeti');
   const [summary, quake, leak] = await Promise.all([get('summary.json'), get('quake.json').catch(() => null), get('leak.json').catch(() => null)]);
-  progress('17 bin bina');
+  progress('Binalar');
   const [buildings, pipes, nodes, prvs, inlets, dmas] = await Promise.all([
     get('buildings.geojson'), get('pipes.geojson'), get('nodes.geojson'),
     get('prvs.geojson'), get('inlets.geojson'), get('dmas.geojson')]);
@@ -48,4 +48,13 @@ export function at(arr, hour) {
   if (!arr) return 0;
   const h = ((hour % 24) + 24) % 24, i = Math.floor(h), f = h - i;
   return arr[i] * (1 - f) + arr[(i + 1) % 24] * f;
+}
+
+// Türkçe ilçe adı ekleri (ünlü uyumu): ek('Bayrampaşa', 'in') → Bayrampaşa'nın, ek('Fatih', 'de') → Fatih'te
+export function ek(ad, tur) {
+  const low = ad.toLocaleLowerCase('tr'), v = [...low].reverse().find((c) => 'aeıioöuü'.includes(c)) || 'a';
+  const son = low.at(-1), sesli = 'aeıioöuü'.includes(son), sert = 'çfhkpsşt'.includes(son);
+  if (tur === 'in') { const u = { a: 'ı', ı: 'ı', e: 'i', i: 'i', o: 'u', u: 'u', ö: 'ü', ü: 'ü' }[v]; return `${ad}'${sesli ? 'n' : ''}${u}n`; }
+  if (tur === 'de') { const u = 'aıou'.includes(v) ? 'a' : 'e'; return `${ad}'${sert ? 't' : 'd'}${u}`; }
+  return ad;
 }

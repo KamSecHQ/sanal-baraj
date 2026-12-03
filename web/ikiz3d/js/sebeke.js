@@ -135,5 +135,7 @@ export function createNetwork(scene, D, size, show = true) {
     setParticleColor(c) { partColor = c; },
     setVisible(v) { visible = v; points.visible = v; groups.forEach((G) => (G.l.visible = v)); inlets.visible = v; },
     resize(w, h) { groups.forEach((G) => G.m.resolution.set(w, h)); pm.uniforms.scale.value = h / 2; },
+    // 2B haritada şebeke yerin altından yüzeye kalkar (görsel); 0 = gerçek derinlik
+    setLift(dy) { for (const o of [points, inlets, valves, ...groups.map((G) => G.l)]) o.position.y = dy; },
   };
 }

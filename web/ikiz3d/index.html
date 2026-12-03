@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sanal Baraj · Bayrampaşa 3B Dijital İkiz</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M20 5h5l3 22h-8z' fill='%23586A70'/%3E%3Cpath d='M3 27h17V12C14 12 8 19 3 27z' fill='%2342B9DD'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../vendor/fonts/fonts.css">
 <link rel="stylesheet" href="ikiz.css">
 <script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js","three/addons/":"../vendor/three/addons/"}}</script>
@@ -14,7 +15,8 @@
 
 <header id="brand">
   <div class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 26 L10 8 L22 8 L28 26 Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 20 Q16 16 24 20 L26 26 L6 26 Z" fill="currentColor" opacity=".8"/></svg></div>
-  <div><b>Sanal Baraj</b><span id="brand-sub">Bayrampaşa · 3B dijital ikiz</span></div>
+  <div><b>Sanal Baraj</b><span id="brand-sub">Bayrampaşa · 3B dijital ikiz</span>
+    <label class="bolge"><span>İlçe</span><select id="bolge" aria-label="İlçe seç"></select></label></div>
 </header>
 
 <div id="clock"><span id="clock-time">03:00</span><span id="clock-phase">gece</span></div>
@@ -37,6 +39,7 @@
 </div>
 
 <div id="tools">
+  <div id="view" role="group" aria-label="Görünüm"><button id="btn-3b" class="on" title="3B dijital ikiz">3B</button><button id="btn-2b" title="Kuşbakışı harita: binalar yere iner, şebeke ve DMA sınırları görünür (H)">2B harita</button></div>
   <button id="btn-xray" title="Röntgen: binalar saydamlaşır, depolar ve yeraltı şebekesi görünür (X)">Röntgen</button>
   <button id="btn-data" title="Bütün veriler, varsayımlar ve kaynaklar (V)">Veri ve kaynaklar</button>
   <button id="btn-cmp" title="4B karşılaştırma: solda bugün, sağda Sanal Baraj; zaman birlikte akar (K)">Karşılaştır</button>
