@@ -603,17 +603,20 @@ let lastInput = performance.now(), vitrin = null;
 for (const ev of ['pointerdown', 'keydown', 'wheel']) addEventListener(ev, () => { lastInput = performance.now(); if (vitrin && !GOMULU) stopVitrin(); }, true);
 const VITRIN = ['bilanco', 'dolum', 'deprem', 'gunes', 'kesinti', 'yagmur'];
 function startVitrin() {
-  vitrin = { a: Math.atan2(W.camera.position.x - ctx.center[0], W.camera.position.z - ctx.center[1]), k: 0, t: 0 };
-  exitClose(false); setCompare(false); setMode(VITRIN[0], { noClose: true, keepCam: true }); togglePlay(true); ctx.speed = 1;
+  vitrin = { a: GOMULU ? 0.75 : Math.atan2(W.camera.position.x - ctx.center[0], W.camera.position.z - ctx.center[1]), k: 0, t: 0 };
+  exitClose(false); setCompare(false); setMode(VITRIN[0], { noClose: true, keepCam: true }); togglePlay(true); ctx.speed = GOMULU ? 0.4 : 1;
+  if (GOMULU) setHour(21.4);   // ana sayfadaki açılış görseliyle aynı kare: gece, aynı açı
   document.body.classList.add('vitrin');
 }
 function stopVitrin() { vitrin = null; document.body.classList.remove('vitrin'); }
 function stepVitrin(dt) {
   vitrin.a += dt * 0.045; vitrin.t += dt;
   if (vitrin.t > 30) { vitrin.t = 0; vitrin.k = (vitrin.k + 1) % VITRIN.length; setMode(VITRIN[vitrin.k], { noClose: true, keepCam: true }); togglePlay(true); }
-  const R = 5200, cx = ctx.center[0], cz = ctx.center[1];
-  W.camera.position.set(cx + Math.sin(vitrin.a) * R, 2600 + 500 * Math.sin(vitrin.a * 0.7), cz + Math.cos(vitrin.a) * R);
-  W.controls.target.set(cx, 40, cz);
+  // ana sayfada (gömülü) daha yakın ve alçak, sinematik tur; uygulamada geniş tur
+  const R = GOMULU ? 4300 : 5200, cx = ctx.center[0], cz = ctx.center[1];
+  const y = GOMULU ? 1900 + 250 * Math.sin((vitrin.a - 0.75) * 0.7) : 2600 + 500 * Math.sin(vitrin.a * 0.7);
+  W.camera.position.set(cx + Math.sin(vitrin.a) * R, y, cz + Math.cos(vitrin.a) * R);
+  if (GOMULU) W.controls.target.set(cx + 250, 40, cz - 300); else W.controls.target.set(cx, 40, cz);
 }
 
 // --- gömülü kip (?gomulu=1): ana sayfanın arka planı. Arayüz gizli, kamera dron turunda, zaman akar; ana sayfaya
