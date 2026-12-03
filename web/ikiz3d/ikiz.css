@@ -365,3 +365,18 @@ body.tour #tour-ctl { display: flex; }
 #tour-play { background: var(--water) !important; color: #04202B !important; border-color: var(--water) !important; }
 #tour-exit:hover { border-color: #F25A43 !important; }
 body.gomulu .back-btn, body.film .back-btn, body.gomulu #split-x, body.film #split-x { display: none !important; }
+
+/* marka kutusu (ana sayfa bağlantısı + ilçe seçici) uzadı: kip listesi altından başlar, seçici hep üstte kalır */
+#modes { top: 144px; max-height: calc(100vh - 144px - 120px); }
+#brand { z-index: 6; }
+
+/* film bölmelerinin konuları: çubuğun üstünde, bölmenin ortasında */
+#film-marks b { position: absolute; bottom: 9px; transform: translateX(-50%); font: 600 11px 'IBM Plex Sans', sans-serif; color: rgba(255,255,255,.6);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 3px; letter-spacing: .01em; transition: color .3s; }
+#film-marks b.on { color: #fff; text-shadow: 0 0 8px rgba(66,185,221,.9); }
+#film-prog:hover #film-marks b { color: rgba(255,255,255,.9); }
+/* konu yazıları çubuğun üstünde yer aldığı için ses dalgası ve alt yazı biraz yukarı */
+#wave { bottom: calc(9vh + 24px); }
+#film-cap { bottom: calc(9vh + 56px); }
+#film-marks b { font-size: 12.5px; color: rgba(255,255,255,.75); bottom: 10px; text-shadow: 0 1px 6px #000, 0 0 2px #000; }
+#film-marks b.on { color: #7FD8F2; text-shadow: 0 0 10px rgba(66,185,221,.9), 0 1px 4px #000; }

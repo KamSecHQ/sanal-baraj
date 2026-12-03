@@ -22,134 +22,134 @@ export function createFilm(ctx) {
   const FILMS = {
     ikiz: { title: 'Dijital ikiz', sub: `${S.name} nasıl sanala taşındı`, shots: () => [
       { mode: 'bilanco', hour: 6.3, play: true, speed: 0.4, grow: [0, 0], net: false, life: false, cam: orbit(9000, 58, -40, -10),
-        text: `Her şey gerçek verilerle başlıyor. Copernicus uydu ölçümünden ${ek(S.name, 'in')} arazisi: kotlar ${nf(tmin)} ile ${nf(tmax)} metre arasında.` },
+        k: 'Arazi', text: `Her şey gerçek verilerle başlıyor. Copernicus uydu ölçümünden ${ek(S.name, 'in')} arazisi: kotlar ${nf(tmin)} ile ${nf(tmax)} metre arasında.` },
       { mode: 'bilanco', grow: [0, 1], net: false, life: false, cam: orbit(6200, 60, -10, 25),
-        text: `OpenStreetMap'ten ${nf(S.counts.buildings)} bina, gerçek taban alanı ve kat sayısıyla yerine oturuyor.` },
+        k: 'Binalar', text: `OpenStreetMap'ten ${nf(S.counts.buildings)} bina, gerçek taban alanı ve kat sayısıyla yerine oturuyor.` },
       { mode: 'bilanco', xray: true, net: true, life: false, cam: orbit(4200, 55, 25, 60),
-        text: `Yolların altına ${nf(S.counts.pipe_km, 1)} kilometre boru şebekesi kuruluyor: ${S.counts.dmas} ölçüm bölgesi, EPANET hidrolik modeli.` },
+        k: 'Boru şebekesi', text: `Yolların altına ${nf(S.counts.pipe_km, 1)} kilometre boru şebekesi kuruluyor: ${S.counts.dmas} ölçüm bölgesi, EPANET hidrolik modeli.` },
       { mode: 'dolum', hour: 1, play: true, speed: 1, xray: true, cam: orbit(1500, 55, 60, 95, [C[0] + 300, 20, C[1] + 400]),
-        text: `Bodrumlarda ${nf(S.counts.smart_tanks)} su deposu, toplam ${nf(S.tank_volume_m3)} metreküp. Bu, ${ek(S.name, 'in')} sanal barajı.` },
+        k: 'Bodrum depoları', text: `Bodrumlarda ${nf(S.counts.smart_tanks)} su deposu, toplam ${nf(S.tank_volume_m3)} metreküp. Bu, ${ek(S.name, 'in')} sanal barajı.` },
       { mode: 'dolum', hour: 6, play: true, speed: 1.5, xray: false, cam: orbit(5600, 58, 95, 130),
-        text: `Model her saat her borunun debisini, her düğümün basıncını ve her deponun doluluğunu hesaplıyor: ${nf(S.population)} kişinin suyu.` },
+        k: 'Hidrolik model', text: `Model her saat her borunun debisini, her düğümün basıncını ve her deponun doluluğunu hesaplıyor: ${nf(S.population)} kişinin suyu.` },
       { mode: 'dolum', scen: 'on', hour: 0, play: true, speed: 5, xray: false, cam: orbit(7200, 56, 130, 220),
-        text: `Bir gün, kırk saniyede: gece depolar doluyor, sabah tepesi geliyor, akşam şehir yeniden su çekiyor. Işık sütunları her bölgenin o saatteki su girişi.` },
+        k: 'Bir gün', text: `Bir gün, kırk saniyede: gece depolar doluyor, sabah tepesi geliyor, akşam şehir yeniden su çekiyor. Işık sütunları her bölgenin o saatteki su girişi.` },
       { mode: 'bilanco', hour: 13, cam: orbit(6400, 58, 220, 250),
-        text: `Veriler gerçek kaynaklardan: İBB tüketim ve deprem senaryosu, MGM yağış, EPİAŞ elektrik fiyatı, OpenStreetMap ve Copernicus. Ekrandaki her rakamın kaynağı açıkça yazıyor.` },
+        k: 'Veri kaynakları', text: `Veriler gerçek kaynaklardan: İBB tüketim ve deprem senaryosu, MGM yağış, EPİAŞ elektrik fiyatı, OpenStreetMap ve Copernicus. Ekrandaki her rakamın kaynağı açıkça yazıyor.` },
       { mode: 'dolum', close: true, hour: 22, play: true, speed: 1, cam: 'keep',
-        text: `Ve her binanın içi: bu bina ${info(P.pickDolum).p.fl} katlı, ${nf(+info(P.pickDolum).p.kisi)} kişi yaşıyor; deposu ${nf(+info(P.pickDolum).p.tv)} metreküp.` },
+        k: 'Bina içi', text: `Ve her binanın içi: bu bina ${info(P.pickDolum).p.fl} katlı, ${nf(+info(P.pickDolum).p.kisi)} kişi yaşıyor; deposu ${nf(+info(P.pickDolum).p.tv)} metreküp.` },
     ] },
     dolum: { title: 'Akıllı dolum', sub: 'Gece dolan depolar, rahatlayan şebeke', shots: () => [
       { mode: 'dolum', scen: 'off', hour: 5.5, play: true, speed: 1.2, xray: false, cam: orbit(5600, 58, -20, 15),
-        text: `Bugün sabah sekizde herkes aynı anda su açıyor. Şebekeye giren su saatte ${nf(sc.off.daily.peak_inflow_m3h)} metreküp ile tepe yapıyor.` },
+        k: 'Sabah tepesi', text: `Bugün sabah sekizde herkes aynı anda su açıyor. Şebekeye giren su saatte ${nf(sc.off.daily.peak_inflow_m3h)} metreküp ile tepe yapıyor.` },
       { mode: 'dolum', scen: 'on', compare: true, hour: 0, play: true, speed: 1.6, xray: true, cam: orbit(2600, 58, 15, 40, [C[0] + 300, 20, C[1] + 400]),
-        text: `Solda bugün, sağda Sanal Baraj. Akıllı kit depoları gece, şebeke boşken dolduruyor.` },
+        k: 'Bugün ↔ Sanal Baraj', text: `Solda bugün, sağda Sanal Baraj. Akıllı kit depoları gece, şebeke boşken dolduruyor.` },
       { mode: 'dolum', scen: 'on', close: true, hour: 1, play: true, speed: 1.2, cam: 'keep',
-        text: `Bina ${P.pickDolum + 1}: deposu gece yüzde ${nf(Math.max(...lv(P.pickDolum)))} seviyesine doluyor, sabah tepesinde yüzde ${nf(Math.min(...lv(P.pickDolum)))} seviyesine iniyor. Su şebekeden değil depodan geliyor.` },
+        k: 'Bina deposu', text: `Bina ${P.pickDolum + 1}: deposu gece yüzde ${nf(Math.max(...lv(P.pickDolum)))} seviyesine doluyor, sabah tepesinde yüzde ${nf(Math.min(...lv(P.pickDolum)))} seviyesine iniyor. Su şebekeden değil depodan geliyor.` },
       ...(half ? [{ mode: 'dolum', scen: 'on', kat: true, hour: 8, xray: true, cam: orbit(5200, 60, 40, 70),
-        text: `Herkesin takması gerekmiyor: binaların yarısı taktığında tepe yüzde ${nf(Math.abs(half.peak_pct), 1)} azalıyor.` }] : []),
+        k: 'Katılım', text: `Herkesin takması gerekmiyor: binaların yarısı taktığında tepe yüzde ${nf(Math.abs(half.peak_pct), 1)} azalıyor.` }] : []),
       { mode: 'dolum', scen: 'on', hour: 6, play: true, speed: 1.5, xray: false, cam: orbit(6000, 58, 70, 100),
-        text: `Sonuç: sabah tepesi yüzde ${nf(Math.abs(cmp.peak_inflow_m3h.pct), 1)} düşüyor, pompa faturası günde ${nf(sc.off.daily.pump_tl - sc.on.daily.pump_tl)} lira azalıyor.` },
+        k: 'Sonuç', text: `Sonuç: sabah tepesi yüzde ${nf(Math.abs(cmp.peak_inflow_m3h.pct), 1)} düşüyor, pompa faturası günde ${nf(sc.off.daily.pump_tl - sc.on.daily.pump_tl)} lira azalıyor.` },
     ] },
     gunes: { title: 'Güneşle dolum', sub: 'Sanal baraj, sanal batarya', shots: () => [
       { mode: 'gunes', scen: 'on', hour: 6, play: true, speed: 1.4, cam: orbit(5800, 58, -30, 0),
-        text: `Elektrik fiyatı gün içinde ${nf(Math.max(...S.solar.price_tl_mwh))} ile ${nf(Math.min(...S.solar.price_tl_mwh))} TL/MWh arasında değişiyor; öğlen güneş bolken neredeyse bedava.` },
+        k: 'Elektrik fiyatı', text: `Elektrik fiyatı gün içinde ${nf(Math.max(...S.solar.price_tl_mwh))} ile ${nf(Math.min(...S.solar.price_tl_mwh))} TL/MWh arasında değişiyor; öğlen güneş bolken neredeyse bedava.` },
       { mode: 'gunes', scen: 'solar', compare: true, hour: 8, play: true, speed: 1.4, xray: true, cam: orbit(2600, 58, 0, 30, [C[0] - 300, 20, C[1] - 200]),
-        text: `Solda tarifeye göre, sağda piyasa fiyatına göre dolum. Sağdaki depolar öğlen doluyor.` },
+        k: 'Tarife ↔ piyasa', text: `Solda tarifeye göre, sağda piyasa fiyatına göre dolum. Sağdaki depolar öğlen doluyor.` },
       { mode: 'gunes', scen: 'solar', close: true, hour: 9, play: true, speed: 1.2, cam: 'keep',
-        text: `Bu binanın deposu güneş saatlerinde yüzde ${nf(Math.max(...lv(P.pickGunes, 'ls')))} seviyesine çıkıyor; akşam puantında şebekeden su çekmiyor.` },
+        k: 'Bina deposu', text: `Bu binanın deposu güneş saatlerinde yüzde ${nf(Math.max(...lv(P.pickGunes, 'ls')))} seviyesine çıkıyor; akşam puantında şebekeden su çekmiyor.` },
       { mode: 'gunes', scen: 'solar', hour: 13, cam: orbit(6000, 60, 30, 60),
-        text: `Pompa enerjisinin güneş saatlerindeki payı yüzde ${nf(100 * S.solar.solar_share.off, 1)} yerine yüzde ${nf(100 * S.solar.solar_share.solar, 1)}; piyasa maliyeti yüzde ${nf(100 * (1 - S.solar.ptf_tl.solar / S.solar.ptf_tl.off), 1)} düşüyor.` },
+        k: 'Sonuç', text: `Pompa enerjisinin güneş saatlerindeki payı yüzde ${nf(100 * S.solar.solar_share.off, 1)} yerine yüzde ${nf(100 * S.solar.solar_share.solar, 1)}; piyasa maliyeti yüzde ${nf(100 * (1 - S.solar.ptf_tl.solar / S.solar.ptf_tl.off), 1)} düşüyor.` },
     ] },
     enerji: { title: 'Basınçtan enerji', sub: 'Boşa giden basınç elektriğe dönüşüyor', shots: () => [
       { mode: 'enerji', hour: 6, play: true, speed: 1, cam: orbit(5200, 58, 10, 40),
-        text: `Şamandıralı vana fazla basıncı ısıya çevirip atıyor: bina girişlerinde günde ${nf(S.energy.inlet_kwh_d)} kilovatsaat.` },
+        k: 'Boşa giden basınç', text: `Şamandıralı vana fazla basıncı ısıya çevirip atıyor: bina girişlerinde günde ${nf(S.energy.inlet_kwh_d)} kilovatsaat.` },
       { mode: 'enerji', close: true, hour: 7, play: true, speed: 1, cam: 'keep',
-        text: `Akıllı kitin girişindeki mini türbin bu basınçla dönüyor. Bu binada ortalama ${nf(+info(P.pickEnerji).p.et, 1)} watt.` },
+        k: 'Mini türbin', text: `Akıllı kitin girişindeki mini türbin bu basınçla dönüyor. Bu binada ortalama ${nf(+info(P.pickEnerji).p.et, 1)} watt.` },
       { mode: 'enerji', close: true, hour: 19, play: true, speed: 1, cam: 'keep',
-        text: `Şebeke basıncının yettiği alt katlar hidrofora hiç uğramadan doğrudan beslenebiliyor; bu ilçede hidroforun günde ${nf(S.energy.direct_saving_kwh_d)} kilovatsaatlik işini azaltıyor.` },
+        k: 'Hidroforsuz kat', text: `Şebeke basıncının yettiği alt katlar hidrofora hiç uğramadan doğrudan beslenebiliyor; bu ilçede hidroforun günde ${nf(S.energy.direct_saving_kwh_d)} kilovatsaatlik işini azaltıyor.` },
       { mode: 'enerji', hour: 12, cam: orbit(6000, 60, 40, 75),
-        text: `İlçede günde ${nf(S.energy.turbine_kwh_d)} kilovatsaat geri kazanılıyor; kitlerin yüzde ${nf(100 * S.energy.self_powered_share)} kadarı kendi elektriğini üretiyor.` },
+        k: 'Sonuç', text: `İlçede günde ${nf(S.energy.turbine_kwh_d)} kilovatsaat geri kazanılıyor; kitlerin yüzde ${nf(100 * S.energy.self_powered_share)} kadarı kendi elektriğini üretiyor.` },
     ] },
     basinc: { title: 'Basınç pilotu', sub: 'Daha az basınç, daha az kaçak', shots: () => [
       { mode: 'basinc', scen: 'off', hour: 2, play: true, speed: 0.8, xray: true, cam: orbit(5200, 52, -10, 20),
-        text: `Gece tüketim düşünce şebeke basıncı gereksiz yükseliyor; kaçak bu basınçla büyüyor: günde ${nf(cmp.leak_m3.off)} metreküp.` },
+        k: 'Gece basıncı', text: `Gece tüketim düşünce şebeke basıncı gereksiz yükseliyor; kaçak bu basınçla büyüyor: günde ${nf(cmp.leak_m3.off)} metreküp.` },
       { mode: 'basinc', scen: 'pilot', compare: true, hour: 3, xray: true, cam: orbit(4200, 55, 20, 45),
-        text: `${S.pilot.candidates} aday vana tek tek simüle edildi; net kazancı olan en verimli ${S.pilot.prvs} vana seçildi.` },
+        k: 'Aday vanalar', text: `${S.pilot.candidates} aday vana tek tek simüle edildi; net kazancı olan en verimli ${S.pilot.prvs} vana seçildi.` },
       { mode: 'basinc', scen: 'pilot', close: true, hour: 3, play: true, speed: 0.6, cam: 'keep',
-        text: `Bu vana basıncı düşürüyor; kaçak yalnız burada günde yaklaşık ${nf(+D.prvs.features.slice().sort((a, b) => +b.properties.save - +a.properties.save)[0].properties.save, 1)} metreküp azalıyor.` },
+        k: 'Bir vana', text: `Bu vana basıncı düşürüyor; kaçak yalnız burada günde yaklaşık ${nf(+D.prvs.features.slice().sort((a, b) => +b.properties.save - +a.properties.save)[0].properties.save, 1)} metreküp azalıyor.` },
       { mode: 'basinc', scen: 'pilot', hour: 12, cam: orbit(6000, 58, 45, 70),
-        text: `İlçede kaçak günde ${nf(cmp.leak_m3.off - cmp.leak_m3.pilot)} metreküp azalıyor; ortalama basınç ${nf(cmp.p_mean.off, 1)} metreden ${nf(cmp.p_mean.pilot, 1)} metreye iniyor.` },
+        k: 'Sonuç', text: `İlçede kaçak günde ${nf(cmp.leak_m3.off - cmp.leak_m3.pilot)} metreküp azalıyor; ortalama basınç ${nf(cmp.p_mean.off, 1)} metreden ${nf(cmp.p_mean.pilot, 1)} metreye iniyor.` },
     ] },
     sizinti: { title: 'Sızıntı avı', sub: 'Gece üçte sessiz şebeke', shots: () => [
       { mode: 'sizinti', scen: 'meter', hour: 3, cam: orbit(2600, 50, 0, 25, null),
-        text: `Yalnız bölge debimetresiyle bir sızıntı bulunabilir ama yeri bilinmez: ekip ${nf(S.leak.metrics.meter.search_m / 1000, 1)} kilometre boruyu taramak zorunda.` },
+        k: 'Sayaç yetmez', text: `Yalnız bölge debimetresiyle bir sızıntı bulunabilir ama yeri bilinmez: ekip ${nf(S.leak.metrics.meter.search_m / 1000, 1)} kilometre boruyu taramak zorunda.` },
       { mode: 'sizinti', scen: 'dense', hour: 3, cam: orbit(1800, 50, 25, 50, null),
-        text: `Depolar birkaç dakika şebekeyi uyarıyor; bina girişlerindeki ${S.leak.sensors.dense} basınç sensörü küçük düşüşü yakalıyor.` },
+        k: 'Kontrollü yükleme', text: `Depolar birkaç dakika şebekeyi uyarıyor; bina girişlerindeki ${S.leak.sensors.dense} basınç sensörü küçük düşüşü yakalıyor.` },
       { mode: 'sizinti', scen: 'dense', close: true, hour: 3, cam: 'keep',
-        text: `Yapay zekâ olasılıkları hesaplıyor: taranacak boru ${nf(S.leak.metrics.dense.search_m / 1000, 1)} kilometreye iniyor, en olası noktanın hatası ortalama ${nf(S.leak.metrics.dense.error_m)} metre.` },
+        k: 'Olasılık', text: `Yapay zekâ olasılıkları hesaplıyor: taranacak boru ${nf(S.leak.metrics.dense.search_m / 1000, 1)} kilometreye iniyor, en olası noktanın hatası ortalama ${nf(S.leak.metrics.dense.error_m)} metre.` },
     ] },
     kesinti: { title: 'Kesinti günü', sub: `${S.outage?.dma}, ${S.outage?.start}.00–${S.outage?.end}.00`, shots: () => [
       { mode: 'kesinti', scen: 'on', hour: 9, play: true, speed: 1, xray: true, cam: orbit(2200, 55, 0, 25, null),
-        text: `${S.outage.dma} bölgesinde ${nf(S.outage.persons)} kişi için planlı kesinti. Orkestratör depoları önceden dolduruyor.` },
+        k: 'Kesinti', text: `${S.outage.dma} bölgesinde ${nf(S.outage.persons)} kişi için planlı kesinti. Orkestratör depoları önceden dolduruyor.` },
       { mode: 'kesinti', scen: 'on', close: true, hour: 10.5, play: true, speed: 1.2, cam: 'keep',
-        text: `Kesintide şebeke boş; depolu binalar suyunu deposundan alıyor. Deposuz ${nf(S.outage.persons_no_tank)} kişi ise susuz kalıyor.` },
+        k: 'Depodan su', text: `Kesintide şebeke boş; depolu binalar suyunu deposundan alıyor. Deposuz ${nf(S.outage.persons_no_tank)} kişi ise susuz kalıyor.` },
       { mode: 'kesinti', scen: 'on', hour: 16, play: true, speed: 0.8, xray: true, cam: orbit(1600, 50, 50, 80, null),
-        text: `Orkestratör dolumu sıraya koyuyor: her bina sırası gelince doluyor, şebeke çökmüyor. Dolum hücumu saatte ${nf(S.outage.off.daily.refill_peak_m3h)} yerine ${nf(S.outage.on.daily.refill_peak_m3h)} metreküp.` },
+        k: 'Sıralı dolum', text: `Orkestratör dolumu sıraya koyuyor: her bina sırası gelince doluyor, şebeke çökmüyor. Dolum hücumu saatte ${nf(S.outage.off.daily.refill_peak_m3h)} yerine ${nf(S.outage.on.daily.refill_peak_m3h)} metreküp.` },
       { mode: 'kesinti', scen: 'on', compare: true, hour: 15.5, play: true, speed: 1, xray: true, cam: orbit(2200, 55, 25, 50, null),
-        text: `Asıl sorun su dönünce başlıyor: bütün depolar aynı anda doldurmaya çalışınca basınç ${nf(S.outage.off.daily.min_pressure_after, 1)} metreye düşüyor. Orkestratörle ${nf(S.outage.on.daily.min_pressure_after, 1)} metrede kalıyor.` },
+        k: 'Su dönünce', text: `Asıl sorun su dönünce başlıyor: bütün depolar aynı anda doldurmaya çalışınca basınç ${nf(S.outage.off.daily.min_pressure_after, 1)} metreye düşüyor. Orkestratörle ${nf(S.outage.on.daily.min_pressure_after, 1)} metrede kalıyor.` },
     ] },
     deprem: { title: 'Deprem günü', sub: `Saat 0${S.quake?.hour}.00 · İBB 2019 senaryosu`, shots: () => [
       { mode: 'deprem', scen: 'off', hour: 2.6, play: true, speed: 0.7, xray: true, cam: orbit(6200, 52, -15, 10),
-        text: `Gece üçte deprem. İBB senaryosuna göre ${S.quake.damage_ibb} boru hasarı; kırıklardan şebekeye kirli su giriyor.` },
+        k: 'Deprem', text: `Gece üçte deprem. İBB senaryosuna göre ${S.quake.damage_ibb} boru hasarı; kırıklardan şebekeye kirli su giriyor.` },
       { mode: 'deprem', scen: 'off', close: true, hour: 3.2, play: true, speed: 0.8, cam: 'keep',
-        text: `Bugün şamandıralı depo basınç düşünce kirli suyu da içeri alıyor; depodaki temiz su kirleniyor.` },
+        k: 'Kirli su riski', text: `Bugün şamandıralı depo basınç düşünce kirli suyu da içeri alıyor; depodaki temiz su kirleniyor.` },
       { mode: 'deprem', scen: 'on', close: true, hour: 3.2, play: true, speed: 0.8, cam: 'keep',
-        text: `Akıllı kit basınç düşüşünü görüyor ve depoyu mühürlüyor. Temiz su binada kalıyor.` },
+        k: 'Mühür', text: `Akıllı kit basınç düşüşünü görüyor ve depoyu mühürlüyor. Temiz su binada kalıyor.` },
       ...(half?.quake ? [{ mode: 'deprem', scen: 'on', kat: true, hour: 8, xray: true, cam: orbit(6000, 52, -30, 0),
-        text: `Her yeni bina koruma demek: katılım arttıkça deposuna kirli su girebilecek kişi sayısı ${nf(K[0].quake.on.risk_persons)} kişiden sıfıra iniyor. Yarı katılımda ${nf(half.quake.on.risk_persons)} kişi.` }] : []),
+        k: 'Katılım', text: `Her yeni bina koruma demek: katılım arttıkça deposuna kirli su girebilecek kişi sayısı ${nf(K[0].quake.on.risk_persons)} kişiden sıfıra iniyor. Yarı katılımda ${nf(half.quake.on.risk_persons)} kişi.` }] : []),
       { mode: 'deprem', scen: 'on', compare: true, hour: 8, xray: true, cam: orbit(6200, 52, 10, 40),
-        text: `Gün sonunda binalarda ${nf(S.quake.on.daily.clean_m3_end)} metreküp temiz su kalıyor; bugün ${nf(S.quake.off.daily.clean_m3_end)}. Bu, bütün ilçeye ${nf(1000 * S.quake.on.daily.clean_m3_end / (S.quake.drink_lpcd * S.quake.population), 1)} günlük içme suyu.` },
+        k: 'Gün sonu', text: `Gün sonunda binalarda ${nf(S.quake.on.daily.clean_m3_end)} metreküp temiz su kalıyor; bugün ${nf(S.quake.off.daily.clean_m3_end)}. Bu, bütün ilçeye ${nf(1000 * S.quake.on.daily.clean_m3_end / (S.quake.drink_lpcd * S.quake.population), 1)} günlük içme suyu.` },
     ] },
     yagmur: { title: 'Yağmur suyu ve sel', sub: 'Çatılar da barajın parçası', shots: () => [
       { mode: 'yagmur', scen: 'e2', hour: 9, play: true, speed: 1.2, cam: orbit(4800, 58, -20, 10),
-        text: `${ek(S.name, 'in')} konut çatıları ${nf(S.rain.roof_m2 / 1e6, 2)} milyon metrekare. Yılda ${nf(S.rain.annual_mm)} milimetre yağış düşüyor.` },
+        k: 'Çatılar', text: `${ek(S.name, 'in')} konut çatıları ${nf(S.rain.roof_m2 / 1e6, 2)} milyon metrekare. Yılda ${nf(S.rain.annual_mm)} milimetre yağış düşüyor.` },
       { mode: 'yagmur', scen: 'e2', close: true, hour: 10, play: true, speed: 1.5, cam: 'keep',
-        text: `Hava tahmini sağanağı haber veriyor; akıllı yağmur deposu önceden boşalıyor. Sağanakta çatıdan gelen suyu tutuyor.` },
+        k: 'Ön boşaltma', text: `Hava tahmini sağanağı haber veriyor; akıllı yağmur deposu önceden boşalıyor. Sağanakta çatıdan gelen suyu tutuyor.` },
       { mode: 'yagmur', scen: 'e2', hour: 14, cam: orbit(5200, 58, 10, 40),
-        text: `${nf(S.rain.events.at(-1).mm, 1)} milimetrelik sağanakta akıllı depolar ${nf(S.rain.events.at(-1).smart_m3)} metreküp suyu kanalizasyondan uzak tutuyor; klasik depolar yalnız ${nf(S.rain.events.at(-1).passive_m3)}. Yıl boyunca ${nf(S.rain.used_m3_y / 1e6, 2)} milyon metreküp yağmur suyu kullanılıyor.` },
+        k: 'Sağanak', text: `${nf(S.rain.events.at(-1).mm, 1)} milimetrelik sağanakta akıllı depolar ${nf(S.rain.events.at(-1).smart_m3)} metreküp suyu kanalizasyondan uzak tutuyor; klasik depolar yalnız ${nf(S.rain.events.at(-1).passive_m3)}. Yıl boyunca ${nf(S.rain.used_m3_y / 1e6, 2)} milyon metreküp yağmur suyu kullanılıyor.` },
     ] },
     gri: { title: 'Gri su', sub: 'Duştan tuvalete', shots: () => [
       { mode: 'gri', hour: 6.5, play: true, speed: 1, cam: orbit(4600, 58, 0, 30),
-        text: `Evde kullanılan suyun yüzde ${nf(100 * S.gray.source_share)} kadarı duş ve banyodan, yüzde ${nf(100 * S.gray.toilet_share)} kadarı tuvaletten geçiyor.` },
+        k: 'Evdeki su', text: `Evde kullanılan suyun yüzde ${nf(100 * S.gray.source_share)} kadarı duş ve banyodan, yüzde ${nf(100 * S.gray.toilet_share)} kadarı tuvaletten geçiyor.` },
       { mode: 'gri', close: true, hour: 7, play: true, speed: 1, cam: 'keep',
-        text: `Duştan gelen az kirli su bodrumda filtre ve ultraviyole ile arıtılıyor, tuvalet rezervuarına geri gidiyor.` },
+        k: 'Arıtma', text: `Duştan gelen az kirli su bodrumda filtre ve ultraviyole ile arıtılıyor, tuvalet rezervuarına geri gidiyor.` },
       { mode: 'gri', hour: 12, cam: orbit(5200, 58, 30, 60),
-        text: `${ek(S.name, 'de')} günde ${nf(S.gray.alone_m3_d)} metreküp içme suyu tuvalete gitmiyor. Yönetmelik bugün bunu yalnız büyük binalarda istiyor; Sanal Baraj konutlara taşıyor.` },
+        k: 'Sonuç', text: `${ek(S.name, 'de')} günde ${nf(S.gray.alone_m3_d)} metreküp içme suyu tuvalete gitmiyor. Yönetmelik bugün bunu yalnız büyük binalarda istiyor; Sanal Baraj konutlara taşıyor.` },
     ] },
     bilanco: { title: 'Su tasarrufu', sub: 'Bir damla bile boşa gitmesin', shots: () => [
       { mode: 'bilanco', hour: 8, play: true, speed: 1, cam: orbit(7000, 55, -20, 10),
-        text: `${S.name} günde ${nf(S.calibration.official_daily_m3)} metreküp su tüketiyor; şebekeye verilen suyun ${nf(cmp.leak_m3.off)} metreküp kadarı yolda kaçıyor.` },
+        k: 'Tüketim ve kaçak', text: `${S.name} günde ${nf(S.calibration.official_daily_m3)} metreküp su tüketiyor; şebekeye verilen suyun ${nf(cmp.leak_m3.off)} metreküp kadarı yolda kaçıyor.` },
       { mode: 'basinc', scen: 'pilot', hour: 3, xray: true, cam: orbit(5200, 52, 10, 30),
-        text: `Birinci kalem: basınç pilotu kaçağı günde ${nf(cmp.leak_m3.off - cmp.leak_m3.pilot)} metreküp azaltıyor.` },
+        k: 'Basınç pilotu', text: `Birinci kalem: basınç pilotu kaçağı günde ${nf(cmp.leak_m3.off - cmp.leak_m3.pilot)} metreküp azaltıyor.` },
       { mode: 'yagmur', scen: 'e2', hour: 13, cam: orbit(5200, 58, 30, 50),
-        text: `İkinci kalem: yağmur suyu, yıl ortalamasında günde ${nf(S.gray.with_rain_rain_m3_y / 365)} metreküp.` },
+        k: 'Yağmur', text: `İkinci kalem: yağmur suyu, yıl ortalamasında günde ${nf(S.gray.with_rain_rain_m3_y / 365)} metreküp.` },
       { mode: 'gri', hour: 7, play: true, cam: orbit(5200, 58, 50, 70),
-        text: `Üçüncü kalem: gri su, yağmurdan kalan tuvalet ihtiyacıyla günde ${nf(S.gray.with_rain_gray_m3_y / 365)} metreküp.` },
+        k: 'Gri su', text: `Üçüncü kalem: gri su, yağmurdan kalan tuvalet ihtiyacıyla günde ${nf(S.gray.with_rain_gray_m3_y / 365)} metreküp.` },
       { mode: 'bilanco', close: true, hour: 8, play: true, cam: 'keep',
-        text: `Hepsi bir binada: akıllı kit, yağmur deposu ve gri su ünitesi.` },
+        k: 'Bir binada', text: `Hepsi bir binada: akıllı kit, yağmur deposu ve gri su ünitesi.` },
       { mode: 'bilanco', hour: 13, cam: orbit(7400, 55, 70, 100),
-        text: `Toplam günde ${nf(save)} metreküp, yılda ${nf(save * 365 / 1e6, 2)} milyon metreküp: ${nf(save * 1000 / (S.calibration.per_capita_lpd || 112))} kişinin her günkü suyu. Yeni bir baraj kurmadan: Sanal Baraj.` },
+        k: 'Toplam', text: `Toplam günde ${nf(save)} metreküp, yılda ${nf(save * 365 / 1e6, 2)} milyon metreküp: ${nf(save * 1000 / (S.calibration.per_capita_lpd || 112))} kişinin her günkü suyu. Yeni bir baraj kurmadan: Sanal Baraj.` },
     ] },
   };
 
   // sunum açılışı (?film=acilis): Konuşan Su ikizi tanıtır, sözü takıma bırakır; tam filme girmez
   FILMS.acilis = { title: 'Sanal Baraj', sub: 'AQUAİST · Water AI Hackathon 2026', shots: () => [
     { mode: 'dolum', scen: 'off', hour: 21.5, play: true, speed: 0.6, xray: false, cam: orbit(7600, 60, -30, 10),
-      text: `Merhaba, ben Konuşan Su. Gördüğünüz, ${ek(S.name, 'in')} dijital ikizi: ${nf(S.counts.buildings)} bina, ${nf(S.counts.pipe_km, 1)} kilometre boru ve ${nf(S.population)} kişinin suyu.` },
+      k: 'Merhaba', text: `Merhaba, ben Konuşan Su. Gördüğünüz, ${ek(S.name, 'in')} dijital ikizi: ${nf(S.counts.buildings)} bina, ${nf(S.counts.pipe_km, 1)} kilometre boru ve ${nf(S.population)} kişinin suyu.` },
     { mode: 'dolum', scen: 'off', hour: 22, play: true, speed: 0.6, xray: true, cam: orbit(2600, 56, 10, 40, [C[0] + 300, 20, C[1] + 400]),
-      text: `Bu binaların bodrumlarında ${nf(S.counts.smart_tanks)} su deposu var, toplam ${nf(S.tank_volume_m3)} metreküp. Bugün her biri kendi başına doluyor.` },
+      k: 'Depolar', text: `Bu binaların bodrumlarında ${nf(S.counts.smart_tanks)} su deposu var, toplam ${nf(S.tank_volume_m3)} metreküp. Bugün her biri kendi başına doluyor.` },
     { mode: 'dolum', scen: 'on', hour: 5, play: true, speed: 1.5, xray: false, cam: orbit(6400, 58, 40, 80),
-      text: 'Ben onları yapay zekâyla tek bir rezervuar gibi yönetmek için buradayım. Bu, Sanal Baraj. Sözü takıma bırakıyorum.' },
+      k: 'Sanal Baraj', text: 'Ben onları yapay zekâyla tek bir rezervuar gibi yönetmek için buradayım. Bu, Sanal Baraj. Sözü takıma bırakıyorum.' },
   ] };
 
   // tam film: bütün bölümler sırayla, her bölümün başında başlık kartı
@@ -241,10 +241,23 @@ export function createFilm(ctx) {
   function ui() {
     const b = $('#film-play'); if (b) { b.textContent = F?.paused ? '▶' : '❚❚'; b.title = F?.paused ? 'Devam (boşluk)' : 'Durdur (boşluk)'; }
     document.body.classList.toggle('film-paused', !!F?.paused);
+    markOn();
   }
+  // ilerleme çubuğu: her bölmenin başında çizgi, üstünde konusu. Tam filmde sahneler yerine bölümler (bölüm başlığı).
   function marks() {
     const el = $('#film-marks'); if (!el || !F) return;
-    el.innerHTML = F.starts.map((s0, j) => `<i style="left:${(100 * s0 / F.total).toFixed(2)}%" title="Sahne ${j + 1}"></i>`).join('');
+    const seg = [];
+    if (F.shots.some((x) => x.chapter)) F.shots.forEach((x, j) => { if (j === 0 || x.chapter) seg.push({ j, k: x.chapter?.[0] || F.film.title }); });
+    else F.shots.forEach((x, j) => seg.push({ j, k: x.k || `Sahne ${j + 1}` }));
+    F.seg = seg;
+    el.innerHTML = seg.map((g, n) => {
+      const a = F.starts[g.j], b = n + 1 < seg.length ? F.starts[seg[n + 1].j] : F.total;
+      return `<i style="left:${(100 * a / F.total).toFixed(2)}%"></i><b data-n="${n}" style="left:${(100 * (a + b) / 2 / F.total).toFixed(2)}%;max-width:${(100 * (b - a) / F.total).toFixed(2)}%">${g.k}</b>`;
+    }).join('');
+  }
+  function markOn() {   // içinde bulunulan bölmenin konusunu vurgula
+    if (!F?.seg) return; let n = 0; F.seg.forEach((g, m) => { if (g.j <= F.i) n = m; });
+    document.querySelectorAll('#film-marks b').forEach((b) => b.classList.toggle('on', +b.dataset.n === n));
   }
   function update(dt) {
     if (!F) return;

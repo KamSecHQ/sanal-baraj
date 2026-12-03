@@ -590,6 +590,9 @@ function inspect(bid) {
 }
 
 // --- klavye
+// kip listesi marka kutusunun hemen altından başlasın (kutu yazı tipine ve satır sayısına göre uzayabilir)
+function placeModes() { const b = $('#brand').getBoundingClientRect(), m = $('#modes'); if (!b.height) return; const top = Math.round(b.bottom + 10); m.style.top = top + 'px'; m.style.maxHeight = `calc(100vh - ${top}px - 120px)`; }
+addEventListener('resize', placeModes); document.fonts?.ready.then(placeModes); setTimeout(placeModes, 300);
 addEventListener('keydown', (e) => {
   if (e.target.tagName === 'INPUT') return;
   if (FILM.active) {   // film sırasında: boşluk durdur/devam, oklar sahne, Esc çık
