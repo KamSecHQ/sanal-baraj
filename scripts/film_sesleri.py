@@ -54,7 +54,7 @@ def ondalik(s: str) -> str:
     tam, _, kes = s.partition(",")
     w = sayi(int(tam.replace(".", "")))
     if kes:
-        w += " virgül " + ("sıfır " * (len(kes) - len(kes.lstrip("0")))) + sayi(int(kes))
+        w += " virgül " + ("sıfır" if not kes.strip("0") else ("sıfır " * (len(kes) - len(kes.lstrip("0")))) + sayi(int(kes)))
     return w
 
 

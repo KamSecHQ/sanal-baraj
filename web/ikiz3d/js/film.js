@@ -142,6 +142,16 @@ export function createFilm(ctx) {
     ] },
   };
 
+  // sunum açılışı (?film=acilis): Konuşan Su ikizi tanıtır, sözü takıma bırakır; tam filme girmez
+  FILMS.acilis = { title: 'Sanal Baraj', sub: 'AQUAİST · Water AI Hackathon 2026', shots: () => [
+    { mode: 'dolum', scen: 'off', hour: 21.5, play: true, speed: 0.6, xray: false, cam: orbit(7600, 60, -30, 10),
+      text: `Merhaba, ben Konuşan Su. Gördüğünüz, ${ek(S.name, 'in')} dijital ikizi: ${nf(S.counts.buildings)} bina, ${nf(S.counts.pipe_km, 1)} kilometre boru ve ${nf(S.population)} kişinin suyu.` },
+    { mode: 'dolum', scen: 'off', hour: 22, play: true, speed: 0.6, xray: true, cam: orbit(2600, 56, 10, 40, [C[0] + 300, 20, C[1] + 400]),
+      text: `Bu binaların bodrumlarında ${nf(S.counts.smart_tanks)} su deposu var, toplam ${nf(S.tank_volume_m3)} metreküp. Bugün her biri kendi başına doluyor.` },
+    { mode: 'dolum', scen: 'on', hour: 5, play: true, speed: 1.5, xray: false, cam: orbit(6400, 58, 40, 80),
+      text: 'Ben onları yapay zekâyla tek bir rezervuar gibi yönetmek için buradayım. Bu, Sanal Baraj. Sözü takıma bırakıyorum.' },
+  ] };
+
   // tam film: bütün bölümler sırayla, her bölümün başında başlık kartı
   const ORDER = ['ikiz', 'dolum', 'gunes', 'basinc', 'sizinti', 'enerji', 'kesinti', 'deprem', 'yagmur', 'gri', 'bilanco'];
   FILMS.tam = { title: 'Sanal Baraj', sub: 'İstanbul\'un altındaki baraj · tam film', shots: () =>
