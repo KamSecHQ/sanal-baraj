@@ -112,6 +112,13 @@ TANK_MAX_M3 = 60.0
 TANK_INLET_M3H = 3.6            # bina giriş bağlantısı kapasitesi (~1 L/s)
 # Orkestratörün asla altına inmediği doluluk: kesinti ve deprem için yedek
 RESERVE_FRACTION = 0.40
+# Kitin yerel kuralı: depo bu payın altına inecekse vana plana bakmadan açılır (saha simülatörü, ssd-eski Faz 31)
+KIT_FLOOR_FRACTION = 0.20
+# Tahmin hatası dayanıklılığı (twin/robust.py): talep sapması σ değerleri, deneme sayısı, geri beslemenin
+# seviye farkını kapatma süresi (saat). σ = 0,1–0,3 bina düzeyinde günlük tüketim belirsizliği için tahmin.
+ROBUST_SIGMAS = (0.1, 0.2, 0.3)
+ROBUST_RUNS = 200
+ROBUST_GAIN_H = 3.0
 # Kitin takıldığı akıllı depoların payı (geri kalan şamandıralı vana gibi davranır)
 PARTICIPATION = 1.0
 # Hidrofor: bodrumdaki depodan en üst kata basma

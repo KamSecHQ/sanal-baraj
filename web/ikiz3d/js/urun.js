@@ -1,6 +1,6 @@
 // Ürün stüdyosu: Sanal Baraj'ın ürünleri şehirden ayrı, tek başına. Akıllı kit bodrumdaki depoya parça parça takılır,
 // sonra 24 saat çalışır, depremde kapanır; pompa ve enerji idarenin pompasından hidrofora; gri su ünitesi duştan tuvalete;
-// dijital ikiz katman katman kurulur.
+// yapay zekâ ve bulut (optimizasyon, tahmin hatası, sızıntı avı, dil modeli, kenar); dijital ikiz katman katman kurulur.
 // Rakamlar: simülasyon özeti (data/<ilçe>/summary.json), parça fiyatları maliyet tablosundan (tahmin, teklif alınmadı),
 // güvenlik kuralları saha simülatöründen (27 Ekim, ssd-eski dalı Faz 24, 31, 32). Minyatür şehir ve şebeke temsilîdir.
 import * as THREE from 'three';
@@ -25,6 +25,9 @@ const SLUG = new URLSearchParams(location.search).get('bolge') || 'bayrampasa';
 const S = await fetch(`../../data/${SLUG}/summary.json`).then((r) => r.json());
 // saha doğrulaması (scripts/saha_dogrulama.py): yoksa bölüm yalnız metinle kalır
 const DOG = await fetch('../../data/dogrulama.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+// tahmin hatası dayanıklılığı (scripts/tahmin_dayaniklilik.py) ve sızıntı avı (leak.json): yoksa bölüm metinle kalır
+const DAY = await fetch(`../../data/${SLUG}/dayaniklilik.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+const LEAK = await fetch(`../../data/${SLUG}/leak.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 
 // ---------------------------------------------------------------- sahne
 const host = $('#gl');
@@ -682,9 +685,123 @@ function textSprite(top, bottom = '', w = 0.56) {
   sp.scale.set(w, w * c.height / 320, 1); sp.renderOrder = 10; return sp;
 }
 
+// ================================================================= 5) YAPAY ZEKÂ VE BULUT
+// Altta ilçe (kenar: binalar ve kitler), üstte bulut platformu (dört modül). Bölüme göre: orkestratörün 24 saat eğrileri,
+// tahmin hatası denemeleri (data/<ilçe>/dayaniklilik.json), sızıntı avının olasılık haritası (leak.json, gerçek düğüm
+// konumları), Konuşan Su'nun araçları, kit ↔ bulut veri akışı. Şehir ve modüller temsilî; rakamlar dosyalardan.
+function buildZeka() {
+  const P = makeProduct();
+  let seed = 11; const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  const PY = 2.7;   // bulut platformunun yüksekliği
+  // --- ilçe: zemin, binalar, kit noktaları (23 ölçüm bölgesine yakınlıkla ayrılır: temsilî)
+  const city = new THREE.Group(), kits = [];
+  city.add(mesh(new RoundedBoxGeometry(4.6, 0.06, 2.7, 3, 0.02), mat(0x13242c, { roughness: 0.8 }), [0, 0.03, 0]));
+  const nD = C.dmas, seeds = Array.from({ length: nD }, () => [-2.1 + 4.2 * rnd(), -1.15 + 2.3 * rnd()]);
+  const bM = mat(0x2a363c, { roughness: 0.75, metalness: 0.1 }), kitM = [];
+  for (let i = 0; i < 150; i++) {
+    const x = -2.1 + 4.2 * rnd(), z = -1.15 + 2.3 * rnd(), h = 0.06 + 0.32 * rnd() * rnd() + 0.05;
+    city.add(mesh(new THREE.BoxGeometry(0.11, h, 0.11), bM, [x, 0.06 + h / 2, z]));
+    let d = 0, best = 1e9; seeds.forEach(([sx, sz], k) => { const dd = (sx - x) ** 2 + (sz - z) ** 2; if (dd < best) { best = dd; d = k; } });
+    const m = glow(0x42b9dd, 1.3); kitM.push(m);
+    const k = mesh(new THREE.SphereGeometry(0.022, 10, 8), m, [x, 0.06 + h + 0.03, z]); city.add(k); kits.push({ p: k.position, d, m });
+  }
+  P.add('ilce', city, { step: 0, from: [0, -0.4, 0], label: `Kenar: ${nf(C.smart_tanks)} kit (temsilî)`, lo: [-1.9, 0.6, 1.2] });
+  // --- bulut platformu ve dört modül
+  const edgeM = new THREE.LineBasicMaterial({ color: 0x7fd8f2, transparent: true, opacity: 0.6 });
+  const plat = grp(mesh(new RoundedBoxGeometry(4.6, 0.05, 1.9, 3, 0.02), new THREE.MeshPhysicalMaterial({ color: 0x9fdcf0, transparent: true, opacity: 0.14, roughness: 0.1, depthWrite: false })),
+    new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(4.6, 0.05, 1.9)), edgeM));
+  plat.position.set(0, PY, -0.2);
+  P.add('bulut', plat, { step: 0, from: [0, 1.2, 0], label: 'Bulut', lo: [-2.25, -0.15, 0.9] });
+  const MODS = [['ork', 'Orkestratör · optimizasyon', 0x42b9dd, -1.65], ['sizinti', 'Sızıntı avı · Bayes', 0xeba43c, -0.55], ['konusan', 'Konuşan Su · dil modeli', 0x9b7bff, 0.55], ['ikizm', 'Dijital ikiz · hidrolik', 0x5cd19e, 1.65]];
+  const modM = {};
+  MODS.forEach(([id, label, col, x], i) => {
+    const m = new THREE.MeshPhysicalMaterial({ color: col, roughness: 0.25, metalness: 0.1, emissive: col, emissiveIntensity: 0.12, clearcoat: 1 }); modM[id] = m;
+    const g = grp(mesh(new RoundedBoxGeometry(0.8, 0.32, 0.62, 4, 0.06), m), mesh(new THREE.BoxGeometry(0.62, 0.015, 0.44), glow(col, 1.0), [0, 0.168, 0]));
+    g.position.set(x, PY + 0.19, -0.2);
+    P.add(id, g, { step: 0, delay: 0.25 * i, from: [0, 0.8, 0], label, lo: [0, 0.42, 0] });
+  });
+  // --- veri akışı: kitten buluta durum (mavi), buluttan kite plan (beyaz)
+  const NS = 60, mk = (col, size) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(NS * 3), 3));
+    const p = new THREE.Points(g, new THREE.PointsMaterial({ color: new THREE.Color(col).multiplyScalar(1.6), size, transparent: true, depthWrite: false })); P.root.add(p); return p; };
+  const up = mk(0x42b9dd, 0.045), down = mk(0xffffff, 0.05);
+  const lanes = Array.from({ length: NS }, (_, i) => ({ k: kits[Math.floor(rnd() * kits.length)], m: MODS[i % 4][3], u: rnd() }));
+  // --- 1 orkestratör: bugün ve planlı ilçe girişi, 24 saat (modülün üstünde)
+  const Hof = S.scenarios.off.hourly.inflow_m3h, Hon = S.scenarios.on.hourly.inflow_m3h, mxI = Math.max(...Hof, ...Hon);
+  const curve = (H, col, z) => { const pts = H.map((v, h) => V(-2.45 + 1.6 * h / 23, PY + 0.55 + 0.9 * v / mxI, z)); return mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 120, 0.014, 6), glow(col, 1.5)); };
+  const ork = grp(curve(Hof, 0x9aa7ad, -0.25), curve(Hon, 0x42b9dd, -0.15));
+  P.add('egri', ork, { step: 1, until: 2, grow: false, from: [0, 0.5, 0], label: '24 saat: gri bugün, mavi plan', lo: [-1.65, PY + 1.65, -0.2] });
+  // --- 2 tahmin hatası: üç σ için iki çubuk (açık döngü / geri besleme): deprem yedeğinin altına inen depo hacmi
+  if (DAY) {
+    const rob = new THREE.Group(), mxB = Math.max(...DAY.levels.map((l) => l.open.below_reserve_share), 0.01);
+    DAY.levels.forEach((l, i) => {
+      const x = -1.75 + i * 1.2, h1 = 1.4 * l.open.below_reserve_share / mxB + 0.02, h2 = 1.4 * l.feedback.below_reserve_share / mxB + 0.02;
+      rob.add(mesh(new THREE.BoxGeometry(0.3, h1, 0.3), mat(0x4c575c, { roughness: 0.7 }), [x - 0.2, h1 / 2, 0]), mesh(new THREE.BoxGeometry(0.3, h2, 0.3), mat(0x2fa0cf, { roughness: 0.5 }), [x + 0.2, h2 / 2, 0]));
+      const sp = textSprite(`talep ±%${nf(100 * l.sigma)}`, `tepe ${sg(l.feedback.peak_pct_mean)}`, 0.62); sp.position.set(x, Math.max(h1, h2) + 0.28, 0); rob.add(sp);
+      const a = textSprite(`%${nf(100 * l.open.below_reserve_share, 1)}`, '', 0.34), b = textSprite(`%${nf(100 * l.feedback.below_reserve_share, 1)}`, '', 0.34);
+      a.position.set(x - 0.2, h1 + 0.08, 0.2); b.position.set(x + 0.2, h2 + 0.08, 0.2); rob.add(a, b);
+    });
+    rob.position.set(0, 0, 2.05);
+    P.add('dayanik', rob, { step: 2, until: 3, from: [0, -1.6, 0], label: 'Yedeğin altına inen depo: gri plan körü körüne, mavi kit düzeltirse', lo: [0, 2.0, 0] });
+  }
+  // --- 3 sızıntı avı: gerçek DMA düğümleri, olasılık çubukları (önce 5 sensör, sonra 235 sensör)
+  let leakBars = null, leakPost = null;
+  if (LEAK) {
+    const ev = LEAK.events[0], lon = LEAK.nodes.map((n) => n[0]), lat = LEAK.nodes.map((n) => n[1]);
+    const x0 = Math.min(...lon), x1 = Math.max(...lon), y0 = Math.min(...lat), y1 = Math.max(...lat), sc = Math.min(4.0 / (x1 - x0), 1.75 / ((y1 - y0) * 1.32));
+    const pos = LEAK.nodes.map(([a, b]) => V((a - (x0 + x1) / 2) * sc, 0, -(b - (y0 + y1) / 2) * sc * 1.32));
+    const lk = new THREE.Group(), barM = new THREE.MeshStandardMaterial({ color: 0xeba43c, emissive: 0x2a1802, roughness: 0.45 });
+    lk.add(mesh(new RoundedBoxGeometry(4.4, 0.04, 2.1, 3, 0.02), mat(0x13242c, { roughness: 0.8 }), [0, 0.02, 0]));
+    const dotM = glow(0x6b7f88, 0.8), senM = glow(0x42b9dd, 1.2), sens = new Set(LEAK.sensor_idx.dense);
+    leakBars = pos.map((p, i) => { lk.add(mesh(new THREE.SphereGeometry(sens.has(i) ? 0.022 : 0.015, 8, 6), sens.has(i) ? senM : dotM, [p.x, 0.05, p.z]));
+      const b = mesh(new THREE.BoxGeometry(0.028, 1, 0.028), barM, [p.x, 0.05, p.z]); b.scale.y = 0.001; lk.add(b); return b; });
+    const tp = pos[ev.true], ring = mesh(new THREE.TorusGeometry(0.07, 0.01, 8, 32), glow(0xf25a43, 2.2), [tp.x, 0.06, tp.z], [Math.PI / 2, 0, 0]); lk.add(ring);
+    leakPost = { sparse: ev.post.sparse, dense: ev.post.dense, mx: Math.max(...ev.post.dense) };
+    lk.position.set(0, 0.0, 2.4);
+    P.add('sizintiharita', lk, { step: 3, until: 4, from: [0, -1.6, 0], label: `${LEAK.dma}: ${LEAK.nodes.length} olası yer, kırmızı halka gerçek sızıntı`, lo: [0, 1.0, 0] });
+  }
+  // --- 4 Konuşan Su: modülün çevresinde dönen araçlar
+  const TOOLS = ['kip_sec', 'saat_ayarla', 'oynat', 'rontgen', 'yaklas', 'karsilastir', 'yakin_plan', 'katilim', 'film', 'tur'];
+  const tools = new THREE.Group(), tsp = [];
+  TOOLS.forEach((t, i) => { const g = grp(mesh(new RoundedBoxGeometry(0.12, 0.12, 0.12, 2, 0.02), modM.konusan)); const s = textSprite(t, '', 0.42); s.position.y = 0.16; g.add(s); tools.add(g); tsp.push(g); });
+  tools.position.set(0.55, PY + 0.75, -0.2);
+  P.add('araclar', tools, { step: 4, until: 5, from: [0, 0.6, 0], label: 'İkizin araçları: ajan kendisi çağırır', lo: [0, 0.62, 0] });
+  // --- 5–7 kenar: yerel karar halkaları (deprem, %20 alt sınır, son plan)
+  const rings = Array.from({ length: 6 }, (_, i) => { const r = ringPulse(0xf2a33a); r.scale.setScalar(2.5); const k = kits[(i * 23) % kits.length]; r.position.set(k.p.x, k.p.y, k.p.z); P.root.add(r); return r; });
+  // --- 8 öğrenen ikiz: ölçümden ikize, ikizden plana dönen halka
+  const loopC = new THREE.CatmullRomCurve3([V(1.65, PY + 0.05, -0.2), V(2.6, 1.6, 0.4), V(1.5, 0.35, 0.9), V(0.4, 1.4, 0.6), V(1.65, PY + 0.05, -0.2)], true);
+  const loop = mesh(new THREE.TubeGeometry(loopC, 160, 0.02, 8, true), glow(0x5cd19e, 1.6));
+  P.add('ogrenen', loop, { step: 8, grow: true, from: [0, 0, 0], label: 'Ölçüm → ikiz kalibrasyonu → yeni plan', lo: [2.4, 1.9, 0.4] });
+
+  P.update = (dt, ch, ct, t) => {
+    const i = ch.idx;
+    // akışlar: 6. bölümde yoğun
+    const sp = i === 6 ? 0.55 : 0.28, pu = up.geometry.attributes.position, pd = down.geometry.attributes.position;
+    lanes.forEach((L, k) => { L.u = (L.u + dt * sp) % 1; const a = L.k.p, toX = i === 1 ? -1.65 : L.m;
+      const u = L.u, x = a.x + (toX - a.x) * u, y = a.y + (PY + 0.05 - a.y) * u, z = a.z + (-0.2 - a.z) * u;
+      pu.setXYZ(k, x, y + Math.sin(u * Math.PI) * 0.2, z); const v = (u + 0.5) % 1; pd.setXYZ(k, toX + (a.x - toX) * v, PY + 0.05 + (a.y - PY - 0.05) * v, -0.2 + (a.z + 0.2) * v); });
+    pu.needsUpdate = pd.needsUpdate = true; down.visible = i !== 3 && i !== 2;
+    // modüller: bölüme göre parlar
+    const on = { 1: 'ork', 2: 'ork', 3: 'sizinti', 4: 'konusan', 8: 'ikizm' }[i];
+    for (const [id, m] of Object.entries(modM)) m.emissiveIntensity += ((on === id ? 0.6 : on ? 0.04 : 0.12) + (on === id ? 0.15 * Math.sin(t * 4) : 0) - m.emissiveIntensity) * Math.min(dt * 4, 1);
+    // kitler: orkestratör bölümünde bölge renkleri
+    kits.forEach((k) => k.m.color.setHSL(i === 1 ? (k.d / C.dmas) : 0.54, i === 1 ? 0.65 : 0.7, 0.55).multiplyScalar(1.3));
+    // sızıntı: önce seyrek sensörle olasılık yayılır, sonra yoğun sensörle bir yerde toplanır
+    if (leakBars && i === 3) { const dense = ct > 6, post = dense ? leakPost.dense : leakPost.sparse;
+      leakBars.forEach((b, k) => { const want = 1.1 * post[k] / leakPost.mx + 0.001; b.scale.y += (want - b.scale.y) * Math.min(dt * 3, 1); b.position.y = 0.05 + b.scale.y / 2; }); }
+    // araçlar dönüyor; biri sırayla çağrılır
+    tsp.forEach((g, k) => { const a = t * 0.35 + k / tsp.length * Math.PI * 2; g.position.set(Math.cos(a) * 0.95, 0.12 * Math.sin(a * 2), Math.sin(a) * 0.55);
+      g.scale.setScalar(Math.floor(t * 0.8) % tsp.length === k ? 1.5 : 1); });
+    // yerel karar halkaları (kenar bölümleri)
+    rings.forEach((r, k) => { const q = ((t * 0.6 + k / rings.length) % 1); r.material.opacity = i >= 5 && i <= 7 ? (1 - q) * 0.9 : 0; r.scale.setScalar(1 + q * 4); });
+    return {};
+  };
+  return P;
+}
+
 // ---------------------------------------------------------------- bölüm metinleri (rakamlar özetten)
 const E = S.energy, Q = S.quake, G = S.gray, C = S.counts;
 const turbW = (E.turbine_kwh_d * 1000) / 24 / E.tank_buildings;
+const sg = (v) => `${v < 0 ? '−' : '+'}%${nf(Math.abs(v), 1)}`;   // işaretli yüzde
 const CMP = S.comparison, yTL = (CMP.pump_tl.off - CMP.pump_tl.on) * 365 / 1e6, solarPct = 100 * (S.solar.ptf_tl.solar / S.solar.ptf_tl.off - 1);
 const spec = (rows) => rows.map(([k, v]) => `<div class="spec"><span>${k}</span><b>${v}</b></div>`).join('');
 const COST = [['Motorlu küresel vana', 60, 90], ['Basınç transmitteri', 40, 70], ['Seviye sensörü', 35, 80], ['ESP32-S3 + LTE-M modem', 25, 40],
@@ -813,6 +930,44 @@ const PRODUCTS = [
       text: 'Yönetmelik yalnız hafif gri suyu, yani duş, küvet ve lavabo suyunu toplatıyor ve yalnız tuvalette kullandırıyor; tasarımımız da tam olarak bu. Zorunluluk bugün büyük otel, AVM ve kamu binalarında. Sanal Baraj bunu konutlara ve kentsel dönüşüme taşımayı öneriyor.',
       specs: () => spec([['Kaynak', 'Resmî Gazete 11.03.2025, sayı 32838'], ['Standart', 'TS EN 16941-2'], ['Toplanan su', 'hafif gri su: duş, küvet, lavabo'], ['Kullanım', 'yalnız tuvalet rezervuarı'],
         ['Bugün zorunlu', '200+ yataklı otel, 10.000 m²+ AVM, 30.000 m²+ kamu binası (1 Ocak 2026 sonrası yapılar)']]), src: ['Resmî Gazete', 'TS EN 16941-2'] },
+  ] },
+  { id: 'zeka', name: 'Yapay zekâ ve bulut', icon: '✦', build: buildZeka, camK: 1.35, chapters: [
+    { grp: 'Başlangıç', title: 'Dört ayrı zekâ', kicker: 'Her işe doğru araç', cam: [[0.9, 3.4, 7.2], [0.35, 1.4, 0.2]], dur: 13,
+      text: 'Sanal Baraj\'da yapay zekâ tek bir kara kutu değil. Planı matematiksel optimizasyon kurar, sızıntının yerini olasılık hesabı bulur, insanla dil modeli konuşur; hepsi hidrolik dijital ikizin üstünde çalışır ve gerçek kayıtlarla sınanır.',
+      specs: () => spec([['Planlama', 'karesel optimizasyon (cvxpy)'], ['Sızıntı', 'Bayes çıkarımı, olasılık sırası'], ['Konuşma', 'dil modeli ajanı (Claude), araç kullanımı'], ['Temel', 'hidrolik ikiz (WNTR / EPANET)'], ['Sınama', 'İBB mahalle kayıtları']]), src: ['tasarım'] },
+    { grp: 'Planlama', title: 'Orkestratör', kicker: 'Karesel program · her ölçüm bölgesi ayrı', cam: [[-1.2, 3.6, 5.4], [-1.4, 2.6, -0.2]], dur: 14, labels: ['ork', 'egri'],
+      text: `İlçe ${nf(C.dmas)} ölçüm bölgesine ayrılır; her bölgede depoların 24 saatlik dolumu tek bir optimizasyonla çözülür. Amaç girişi düzleştirmek ve pahalı saatten kaçmak; kısıtlar depo hacmi, deprem yedeği ve bina bağlantısının kapasitesi. Sonuç: tepe debi yüzde ${nf(Math.abs(CMP.peak_inflow_m3h.pct), 1)} düşük.`,
+      specs: () => spec([['Ölçüm bölgesi', nf(C.dmas)], ['Akıllı depo', nf(C.smart_tanks)], ['Karar değişkeni', 'her depo düğümü × 24 saat'], ['Kısıtlar', `hacim, %${nf(100 * (DAY?.reserve_fraction ?? 0.4))} deprem yedeği, giriş kapasitesi, gün sonu aynı doluluk`],
+        ['Ölçekleme', 'bölgeler birbirinden bağımsız çözülür']]), src: ['simülasyon'] },
+    { title: 'Plan yanlış çıkarsa', kicker: `Tahmin hatası · ${DAY ? nf(DAY.runs) : '—'} deneme`, cam: [[0.1, 2.4, 6.8], [-0.35, 0.8, 2.0]], dur: 16, labels: ['dayanik'],
+      text: DAY ? `Plan ortalama talebe göre yapılır; gerçek talep her bina ve saatte sapar. Talep yüzde ${nf(100 * DAY.levels[1].sigma)} saparsa bile tepe debi ortalama yüzde ${nf(Math.abs(DAY.levels[1].feedback.peak_pct_mean), 1)} düşük kalır. Kit seviyeyi ölçüp planı düzelttiği için deprem yedeğinin altına inen depo hacmi yüzde ${nf(100 * DAY.levels[1].open.below_reserve_share, 1)} yerine yüzde ${nf(100 * DAY.levels[1].feedback.below_reserve_share, 1)}.`
+        : 'Plan ortalama talebe göre yapılır; bu ilçe için tahmin hatası denemesi henüz çalıştırılmadı.',
+      specs: () => (DAY ? spec(DAY.levels.map((l) => [`Talep sapması ±%${nf(100 * l.sigma)}`, `tepe ${sg(l.feedback.peak_pct_mean)} · yedek altı %${nf(100 * l.feedback.below_reserve_share, 1)}`]).concat([
+        ['Kör uygulama (±%20)', `yedek altı %${nf(100 * DAY.levels[1].open.below_reserve_share, 1)}`], [`En kötü %5 gün (±%${nf(100 * DAY.levels[2].sigma)})`, `tepe ${sg(DAY.levels[2].feedback.peak_pct_p95)}`],
+        ['Bina susuz kalır mı', 'hayır: kit depoyu %' + nf(100 * DAY.floor_fraction) + ' altına indirmez']])) : ''), src: ['simülasyon', 'tahmin'] },
+    { grp: 'Çıkarım', title: 'Sızıntı avı: olasılıkla arama', kicker: 'Bayes çıkarımı · gece ölçümü', cam: [[0.3, 2.9, 5.9], [0.3, 0.3, 2.3]], dur: 16, labels: ['sizintiharita', 'sizinti'],
+      text: LEAK ? `Gece kit depoları durdurur, sonra bilinen debiyle doldurur; binalardaki basınç sensörleri bu yükün izini ölçer. Model her olası sızıntı yeri için beklenen izi hesaplar ve ölçümle karşılaştırır. Beş sensörle olasılık bölgeye yayılır, her binada sensör olunca bir noktada toplanır: arama ${nf(LEAK.metrics.meter.search_m / 1000, 1)} km boru yerine ${nf(LEAK.metrics.dense.search_m / 1000, 1)} km.` : 'Sızıntı avı bu ilçe için çalıştırılmadı.',
+      specs: () => (LEAK ? spec([['Arama alanı (boru)', `${nf(LEAK.metrics.meter.search_m / 1000, 1)} → ${nf(LEAK.metrics.dense.search_m / 1000, 1)} km`], ['Gerçek yerin sırası (ortanca)', `${nf(LEAK.metrics.meter.median_rank)} → ${nf(LEAK.metrics.dense.median_rank, 1)}`],
+        ['Konum hatası (ortanca)', `${nf(LEAK.metrics.meter.error_m)} → ${nf(LEAK.metrics.dense.error_m)} m`], ['Gerçek yer arama alanında', `${LEAK.events.filter((e) => e.hit.dense).length} / ${LEAK.events.length} olay`],
+        ['Sensör', `${nf(LEAK.sensors.sparse)} → ${nf(LEAK.sensors.dense)}`], ['Sızıntı', `${nf(LEAK.leak_lps, 1)} L/s, gece`]]) : ''), src: ['simülasyon'] },
+    { grp: 'Dil modeli', title: 'Konuşan Su: araç kullanan ajan', kicker: 'Dil modeli · ikizi kendisi yönetir', cam: [[1.4, 3.7, 3.6], [0.55, 3.0, -0.2]], dur: 14, labels: ['konusan', 'araclar'],
+      text: 'Konuşan Su bir dil modeli ajanı: soruyu anlar, ikizin araçlarını kendisi çağırır, kipi açar, saati değiştirir, iki senaryoyu karşılaştırır. Rakamları yalnız simülasyon verisinden alır; veri ona araç sonucu olarak verilir. Sunucu yoksa soru en uygun bölüme eşlenir, kayıtlı sesle anlatılır.',
+      specs: () => spec([['Model', 'Claude (Anthropic API)'], ['İkizdeki araçlar', '10: kip, saat, oynat, röntgen, yaklaş, karşılaştır, yakın plan, katılım, film, tur'], ['Kural', 'rakam yalnız veriden; bilmediğini söyler'],
+        ['İnternetsiz', 'yerel eşleme ve kayıtlı ses'], ['Ses', 'kayıtlı → sunucuda anında → tarayıcı']]), src: ['tasarım'] },
+    { grp: 'Kenar ve bulut', title: 'Hangi karar nerede', kicker: 'Hayati karar kenarda', cam: [[0.6, 2.6, 6.8], [0, 1.2, 0.2]], dur: 13, labels: ['ilce', 'bulut'],
+      text: 'Hayati kararlar kitte verilir: deprem anında vanayı kapatmak, depoyu yüzde 20 altına indirmemek, bağlantı koparsa son planı sürdürmek. Bulutta ise bütün ilçeyi gören işler çalışır: ikiz, plan, sızıntı avı, Konuşan Su. İnternet koparsa bina susuz kalmaz.',
+      specs: () => spec([['Kitte', 'deprem kararı, %20 alt sınır, son planı sürdürme'], ['Bulutta', 'ikiz, plan, sızıntı avı, Konuşan Su'], ['Haberleşme', 'LTE-M / NB-IoT, 15 dakikada bir'], ['Bağlantı koparsa', 'son 24 saatlik plan sürer']]), src: ['saha simülatörü, 27 Ekim', 'tasarım'] },
+    { title: 'Veri trafiği ve ölçek', kicker: 'Az veri, çok bina', cam: [[-0.4, 2.2, 6.0], [0, 1.4, 0]], dur: 13, labels: ['ilce', 'ork', 'ikizm'],
+      text: `Kit on beş dakikada bir küçük bir durum mesajı gönderir, günde bir imzalı plan alır; kit başına günde yaklaşık 20 KB. İlçedeki ${nf(C.smart_tanks)} kit günde yaklaşık ${nf(C.smart_tanks * 20 / 1000)} MB veri üretir. Her ölçüm bölgesinin planı ayrı çözüldüğü için iş bölgelere paylaştırılır ve şehir ölçeğinde yatay büyür.`,
+      specs: () => spec([['Durum mesajı', '119 bayt / 15 dk'], ['Plan (24 saat, çift imza)', '373 bayt / gün'], ['Kit başına', '~20 KB/gün'], ['İlçe toplamı', `~${nf(C.smart_tanks * 20 / 1000)} MB/gün (tahmin)`], ['Ölçekleme', `${nf(C.dmas)} bağımsız optimizasyon`]]),
+      src: ['saha simülatörü, 27 Ekim', 'tahmin'] },
+    { title: 'Güvenli komut', kicker: 'Planlayıcı ele geçirilse bile', cam: [[0.6, 2.6, 6.8], [0, 1.2, 0.2]], dur: 12, labels: ['ilce', 'bulut'],
+      text: 'Kit yalnız çift imzalı komutu kabul eder: planlayıcı ve planı ikizin güvenli sınırlarına göre denetleyen bağımsız bir doğrulayıcı. Her kitin kendi anahtarı ve sıra numarası var, eski komut tekrar gönderilemez. Komut ne derse desin kitin fiziksel sınırları geçerli kalır.',
+      specs: () => spec([['İmza', 'HMAC-SHA256, iki ayrı anahtar'], ['Tekrar saldırısı', 'artan sıra numarası'], ['Fiziksel sınır', 'depo %20 altına inmez, giriş kapasitesi aşılmaz'], ['Test', 'saha simülatöründe denendi']]), src: ['saha simülatörü, 27 Ekim'] },
+    { grp: 'Sırada', title: 'Öğrenen ikiz', kicker: 'Pilotla gelecek: talep tahmini', cam: [[1.6, 2.8, 6.4], [0.8, 1.4, 0.2]], dur: 14, labels: ['ogrenen', 'ikizm'],
+      text: DAY ? `Bugün plan ortalama örüntüyle kuruluyor; ayrı bir talep tahmin modeli yok. Pilotta kitlerden gelen gerçek ölçümle bina bazında talep tahmini ve ikizin kendini düzeltmesi geliyor. Neden gerekli: talep yüzde ${nf(100 * DAY.levels[2].sigma)} saparsa en kötü yüzde 5 günde tepe bugünün yüzde ${nf(DAY.levels[2].feedback.peak_pct_p95, 1)} üstüne çıkabiliyor.`
+        : 'Bugün plan ortalama örüntüyle kuruluyor; ayrı bir talep tahmin modeli yok. Pilotta kitlerden gelen gerçek ölçümle bina bazında talep tahmini ve ikizin kendini düzeltmesi geliyor.',
+      specs: () => spec([['Bugün', 'İBB ortalama günlük örüntüsü'], ['Pilotta', '20–30 bina, 4 hafta ölçüm'], ['Sonra', 'bina bazında talep tahmini, ikiz kalibrasyonu'], ['Durum', 'planlandı, yapılmadı']]), src: ['tasarım'] },
   ] },
   { id: 'ikiz', name: 'Dijital ikiz', icon: '◈', build: buildTwin, camK: 1.15, chapters: [
     { grp: 'Katman katman', title: 'Gerçek veri', kicker: 'Katman 1', cam: [[3.4, 2.2, 4.8], [0, 0.4, 0]], dur: 9,
@@ -958,7 +1113,7 @@ function fit() { camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); }
 addEventListener('resize', fit); fit();
 
-window.urun = { texts: () => PRODUCTS.flatMap((p) => p.chapters.map(narr)), camera, controls, go, renderer, composer, scene, bloom, get P() { return P; }, get ci() { return ci; } };   // hata ayıklama
+window.urun = { texts: () => PRODUCTS.flatMap((p) => p.chapters.map(narr)), camera, controls, go, renderer, composer, scene, bloom, get P() { return P; }, get ci() { return ci; }, get ct() { return ct; }, set ct(v) { ct = v; } };   // hata ayıklama
 setProduct(new URLSearchParams(location.search).get('urun') || 'kit');
 initTalk({
   products: () => PRODUCTS, current: () => ({ urun: prod.id, bolum: ci, baslik: prod.chapters[ci].title }),

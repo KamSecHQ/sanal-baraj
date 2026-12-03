@@ -69,6 +69,8 @@ def okunus(t: str) -> str:
     t = re.sub(r"([\d.,]+) TL/MWh", r"megavatsaat başına \1 lira", t)
     t = re.sub(r"([\d.,]+) m³/sa", r"saatte \1 metreküp", t)
     t = t.replace("m³", "metreküp").replace("kWh", "kilovatsaat")
+    t = re.sub(r"(\d) KB\b", r"\1 kilobayt", t)
+    t = re.sub(r"(\d) MB\b", r"\1 megabayt", t)
     t = re.sub(r"(\d) km\b", r"\1 kilometre", t)
     t = re.sub(r"(\d) mm\b", r"\1 milimetre", t)
     t = re.sub(r"(\d) m\b", r"\1 metre", t)

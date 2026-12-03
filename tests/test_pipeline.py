@@ -258,3 +258,22 @@ def test_energy_inlet_budget(synthetic):
 def test_slugify_turkish():
     assert slugify("Avcılar", "Gümüşpala") == "avcilar-gumuspala"
     assert slugify("Şişli") == "sisli"
+
+
+def test_robust_forecast_error():
+    """Sapma yoksa plan aynen uygulanır; sapma büyüdükçe yerel kural devreye girer, depo hiç boşalmaz."""
+    from twin.orchestrator import orchestrate
+    from twin.robust import study as robust_study
+    from twin.tanks import NodeStorage, rate_profile
+    pattern = [0.5] * 6 + [1.6] * 4 + [1.0] * 8 + [1.4] * 4 + [0.6] * 2
+    pattern = list(np.asarray(pattern) / np.mean(pattern))
+    daily = np.array([20.0, 30.0, 25.0])
+    st = NodeStorage(junctions=["a", "b", "c"], volume=daily * 0.8, consumption=rate_profile(daily, pattern),
+                     inlet_max=np.array([3.6, 3.6, 3.6]), fixed={})
+    unc = np.full(24, 2.0)
+    plan = orchestrate(st, {"D": ["a", "b", "c"]}, {"D": unc}, np.ones(24), log=lambda *_: None)
+    r = robust_study(st, plan, unc, sigmas=(0.0, 0.3), runs=20, rng=np.random.default_rng(1))
+    assert r["deterministic"]["peak_pct"] < -5
+    z, big = r["levels"]
+    assert z["open"]["floor_share"] == 0 and abs(z["open"]["peak_pct_mean"] - r["deterministic"]["peak_pct"]) < 1e-6
+    assert big["feedback"]["below_reserve_share"] <= big["open"]["below_reserve_share"] + 1e-9

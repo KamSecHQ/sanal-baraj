@@ -69,7 +69,7 @@ export function initTalk(studio, voice) {
       for (const w of words) { if (has(ti, w)) s += 4; else if (has(ku, w)) s += 2; else if (has(rest, w)) s += 1; if (has(pn, w)) s += 0.6; }
       if (!best || s > best.s) best = { s, p, b };
     }
-    if (!best || best.s < 1) return { metin: 'Bunu stüdyoda anlatmadım. Akıllı kitin parçalarını, pompa ve enerjiyi, gri su ünitesini ya da dijital ikizin katmanlarını sorabilirsiniz.' };
+    if (!best || best.s < 1) return { metin: 'Bunu stüdyoda anlatmadım. Akıllı kitin parçalarını, pompa ve enerjiyi, gri su ünitesini, yapay zekâyı ya da dijital ikizin katmanlarını sorabilirsiniz.' };
     studio.go(best.p.urun, best.b.no - 1);
     const oz = best.b.ozellik.split('. ').slice(0, 3).join('. ');
     return { metin: `${best.b.baslik}. ${best.b.metin}${oz ? ' ' + oz + '.' : ''}` };
