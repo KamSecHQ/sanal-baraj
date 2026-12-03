@@ -23555,6 +23555,158 @@
     "rain_m3_d": 11836.0,
     "gray_m3_d": 10521.7
    }
-  ]
+  ],
+  "donusum": {
+   "before_year": 2000,
+   "saved_m3_d": 18276.1767,
+   "alone_m3_d": 22357.6925,
+   "old_share": 0.8174,
+   "per_1000_buildings_m3_d": 987.7924,
+   "mahalleler": [
+    {
+     "mahalle": "Mahmutbey",
+     "buildings": 1896,
+     "alone_m3_d": 2696.403,
+     "saved_m3_d": 2423.301,
+     "old_share": 0.899
+    },
+    {
+     "mahalle": "Güneşli",
+     "buildings": 2531,
+     "alone_m3_d": 2312.745,
+     "saved_m3_d": 1780.142,
+     "old_share": 0.77
+    },
+    {
+     "mahalle": "100. Yıl",
+     "buildings": 2214,
+     "alone_m3_d": 1649.285,
+     "saved_m3_d": 1393.017,
+     "old_share": 0.845
+    },
+    {
+     "mahalle": "Bağlar",
+     "buildings": 1056,
+     "alone_m3_d": 1899.672,
+     "saved_m3_d": 1368.003,
+     "old_share": 0.72
+    },
+    {
+     "mahalle": "Göztepe",
+     "buildings": 1792,
+     "alone_m3_d": 1376.275,
+     "saved_m3_d": 1208.325,
+     "old_share": 0.878
+    },
+    {
+     "mahalle": "Demirkapı",
+     "buildings": 1445,
+     "alone_m3_d": 1315.875,
+     "saved_m3_d": 1059.714,
+     "old_share": 0.805
+    },
+    {
+     "mahalle": "Kirazlı",
+     "buildings": 1274,
+     "alone_m3_d": 1138.9,
+     "saved_m3_d": 911.816,
+     "old_share": 0.801
+    },
+    {
+     "mahalle": "Çınar",
+     "buildings": 1052,
+     "alone_m3_d": 1023.318,
+     "saved_m3_d": 889.382,
+     "old_share": 0.869
+    },
+    {
+     "mahalle": "Yıldıztepe",
+     "buildings": 1343,
+     "alone_m3_d": 1055.543,
+     "saved_m3_d": 866.1,
+     "old_share": 0.821
+    },
+    {
+     "mahalle": "Merkez",
+     "buildings": 645,
+     "alone_m3_d": 989.405,
+     "saved_m3_d": 759.112,
+     "old_share": 0.767
+    },
+    {
+     "mahalle": "Fatih",
+     "buildings": 910,
+     "alone_m3_d": 835.373,
+     "saved_m3_d": 739.061,
+     "old_share": 0.885
+    },
+    {
+     "mahalle": "Yenimahalle",
+     "buildings": 800,
+     "alone_m3_d": 858.028,
+     "saved_m3_d": 727.205,
+     "old_share": 0.848
+    },
+    {
+     "mahalle": "Fevzi Çakmak",
+     "buildings": 1071,
+     "alone_m3_d": 894.393,
+     "saved_m3_d": 704.968,
+     "old_share": 0.788
+    },
+    {
+     "mahalle": "Hürriyet",
+     "buildings": 875,
+     "alone_m3_d": 921.21,
+     "saved_m3_d": 678.492,
+     "old_share": 0.737
+    },
+    {
+     "mahalle": "Yenigün",
+     "buildings": 711,
+     "alone_m3_d": 669.978,
+     "saved_m3_d": 584.416,
+     "old_share": 0.872
+    },
+    {
+     "mahalle": "İnönü",
+     "buildings": 852,
+     "alone_m3_d": 692.368,
+     "saved_m3_d": 582.056,
+     "old_share": 0.841
+    },
+    {
+     "mahalle": "Sancaktepe",
+     "buildings": 672,
+     "alone_m3_d": 592.608,
+     "saved_m3_d": 497.207,
+     "old_share": 0.839
+    },
+    {
+     "mahalle": "Yavuz Selim",
+     "buildings": 648,
+     "alone_m3_d": 628.455,
+     "saved_m3_d": 493.755,
+     "old_share": 0.786
+    },
+    {
+     "mahalle": "Barbaros",
+     "buildings": 492,
+     "alone_m3_d": 496.647,
+     "saved_m3_d": 340.794,
+     "old_share": 0.686
+    },
+    {
+     "mahalle": "Kemalpaşa",
+     "buildings": 355,
+     "alone_m3_d": 311.215,
+     "saved_m3_d": 269.312,
+     "old_share": 0.865
+    }
+   ],
+   "ibb_old_buildings": 34618,
+   "ibb_buildings": 42439,
+   "source": "İBB 2017 bina envanteri (yapım yılı)"
+  }
  }
 }

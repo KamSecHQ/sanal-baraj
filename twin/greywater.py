@@ -13,7 +13,7 @@ import numpy as np
 import pandas as pd
 
 from .config import (
-    GRAY_SOURCE_SHARE, GRAY_TOILET_SHARE, GRAY_TREAT_YIELD, RAIN_MONTHLY_MM, RAIN_NONPOTABLE_SHARE, RAIN_RUNOFF_COEF,
+    GRAY_RENEW_BEFORE, GRAY_SOURCE_SHARE, GRAY_TOILET_SHARE, GRAY_TREAT_YIELD, RAIN_MONTHLY_MM, RAIN_NONPOTABLE_SHARE, RAIN_RUNOFF_COEF,
     RAIN_TANK_SHARE,
 )
 from .rain import roof_area
@@ -57,4 +57,30 @@ def study(b: pd.DataFrame) -> dict:
         "with_rain_share": (gray_used + rain_used) / max(year_q, 1e-9),
         "monthly": monthly,
         "source_share": GRAY_SOURCE_SHARE, "toilet_share": GRAY_TOILET_SHARE, "treat_yield": GRAY_TREAT_YIELD,
+    }
+
+
+def renewal(b: pd.DataFrame, area: list[str | None], old_share: dict[str, float]) -> dict:
+    """Kentsel dönüşümle aşamalı yayılma: eski binalar yenilenirken gri su hattını baştan alır.
+
+    area: bina sırasıyla mahalle adı; old_share: mahalle -> eski (GRAY_RENEW_BEFORE öncesi) bina payı.
+    Tasarruf, tek başına gri sunun (yağmursuz) mahalledeki eski bina payıyla çarpımıdır (beklenen değer).
+    """
+    res = b["persons"].to_numpy(dtype=float) > 0
+    q = np.where(res, b["q_m3d"].to_numpy(dtype=float), 0.0)
+    alone = np.minimum(q * GRAY_SOURCE_SHARE * GRAY_TREAT_YIELD, q * GRAY_TOILET_SHARE)
+    w = np.array([old_share.get(a, 0.0) if a else 0.0 for a in area])
+    saved = alone * w
+    rows = {}
+    for a, r, al, sv in zip(area, res, alone, saved):
+        if not a or not r:
+            continue
+        o = rows.setdefault(a, {"mahalle": a, "buildings": 0, "alone_m3_d": 0.0, "saved_m3_d": 0.0, "old_share": old_share.get(a, 0.0)})
+        o["buildings"] += 1; o["alone_m3_d"] += float(al); o["saved_m3_d"] += float(sv)
+    n = int(res.sum())
+    return {
+        "before_year": GRAY_RENEW_BEFORE, "saved_m3_d": float(saved.sum()), "alone_m3_d": float(alone.sum()),
+        "old_share": float(saved.sum() / max(alone.sum(), 1e-9)),
+        "per_1000_buildings_m3_d": 1000.0 * float(alone.sum()) / max(n, 1),
+        "mahalleler": sorted(rows.values(), key=lambda r: -r["saved_m3_d"]),
     }

@@ -10568,6 +10568,95 @@
     "rain_m3_d": 5611.2,
     "gray_m3_d": 2930.5
    }
-  ]
+  ],
+  "donusum": {
+   "before_year": 2000,
+   "saved_m3_d": 7534.8442,
+   "alone_m3_d": 8541.7,
+   "old_share": 0.8821,
+   "per_1000_buildings_m3_d": 501.2735,
+   "mahalleler": [
+    {
+     "mahalle": "Yıldırım",
+     "buildings": 2556,
+     "alone_m3_d": 1729.24,
+     "saved_m3_d": 1464.565,
+     "old_share": 0.847
+    },
+    {
+     "mahalle": "Kartaltepe",
+     "buildings": 2723,
+     "alone_m3_d": 933.07,
+     "saved_m3_d": 850.975,
+     "old_share": 0.912
+    },
+    {
+     "mahalle": "Muratpaşa",
+     "buildings": 2406,
+     "alone_m3_d": 884.103,
+     "saved_m3_d": 818.083,
+     "old_share": 0.925
+    },
+    {
+     "mahalle": "Terazidere",
+     "buildings": 1425,
+     "alone_m3_d": 714.3,
+     "saved_m3_d": 659.28,
+     "old_share": 0.923
+    },
+    {
+     "mahalle": "Yenidoğan",
+     "buildings": 1368,
+     "alone_m3_d": 722.772,
+     "saved_m3_d": 653.336,
+     "old_share": 0.904
+    },
+    {
+     "mahalle": "Orta",
+     "buildings": 1249,
+     "alone_m3_d": 665.212,
+     "saved_m3_d": 607.822,
+     "old_share": 0.914
+    },
+    {
+     "mahalle": "Kocatepe",
+     "buildings": 1130,
+     "alone_m3_d": 704.902,
+     "saved_m3_d": 580.676,
+     "old_share": 0.824
+    },
+    {
+     "mahalle": "Altıntepsi",
+     "buildings": 1769,
+     "alone_m3_d": 634.283,
+     "saved_m3_d": 534.237,
+     "old_share": 0.842
+    },
+    {
+     "mahalle": "İsmet Paşa",
+     "buildings": 717,
+     "alone_m3_d": 609.143,
+     "saved_m3_d": 525.574,
+     "old_share": 0.863
+    },
+    {
+     "mahalle": "Cevatpaşa",
+     "buildings": 693,
+     "alone_m3_d": 568.25,
+     "saved_m3_d": 513.319,
+     "old_share": 0.903
+    },
+    {
+     "mahalle": "Vatan",
+     "buildings": 1004,
+     "alone_m3_d": 376.425,
+     "saved_m3_d": 326.978,
+     "old_share": 0.869
+    }
+   ],
+   "ibb_old_buildings": 18535,
+   "ibb_buildings": 20952,
+   "source": "İBB 2017 bina envanteri (yapım yılı)"
+  }
  }
 }

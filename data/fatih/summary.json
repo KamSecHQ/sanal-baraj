@@ -15896,6 +15896,417 @@
     "rain_m3_d": 10747.1,
     "gray_m3_d": 6484.2
    }
-  ]
+  ],
+  "donusum": {
+   "before_year": 2000,
+   "saved_m3_d": 15746.2132,
+   "alone_m3_d": 17231.305,
+   "old_share": 0.9138,
+   "per_1000_buildings_m3_d": 613.2137,
+   "mahalleler": [
+    {
+     "mahalle": "Koca Mustafapaşa",
+     "buildings": 1394,
+     "alone_m3_d": 702.753,
+     "saved_m3_d": 685.857,
+     "old_share": 0.976
+    },
+    {
+     "mahalle": "Şehremini",
+     "buildings": 1259,
+     "alone_m3_d": 738.5,
+     "saved_m3_d": 676.663,
+     "old_share": 0.916
+    },
+    {
+     "mahalle": "Akşemsettin",
+     "buildings": 1094,
+     "alone_m3_d": 691.24,
+     "saved_m3_d": 646.349,
+     "old_share": 0.935
+    },
+    {
+     "mahalle": "Hırka-i Şerif",
+     "buildings": 1286,
+     "alone_m3_d": 667.818,
+     "saved_m3_d": 645.908,
+     "old_share": 0.967
+    },
+    {
+     "mahalle": "Seyyid Ömer",
+     "buildings": 974,
+     "alone_m3_d": 647.465,
+     "saved_m3_d": 596.477,
+     "old_share": 0.921
+    },
+    {
+     "mahalle": "Aksaray",
+     "buildings": 793,
+     "alone_m3_d": 599.813,
+     "saved_m3_d": 550.608,
+     "old_share": 0.918
+    },
+    {
+     "mahalle": "Yedikule",
+     "buildings": 930,
+     "alone_m3_d": 558.02,
+     "saved_m3_d": 545.214,
+     "old_share": 0.977
+    },
+    {
+     "mahalle": "Topkapı",
+     "buildings": 620,
+     "alone_m3_d": 547.575,
+     "saved_m3_d": 513.878,
+     "old_share": 0.938
+    },
+    {
+     "mahalle": "Mevlanakapı",
+     "buildings": 723,
+     "alone_m3_d": 544.52,
+     "saved_m3_d": 511.506,
+     "old_share": 0.939
+    },
+    {
+     "mahalle": "Molla Gürani",
+     "buildings": 547,
+     "alone_m3_d": 537.58,
+     "saved_m3_d": 502.359,
+     "old_share": 0.934
+    },
+    {
+     "mahalle": "İskenderpaşa",
+     "buildings": 782,
+     "alone_m3_d": 542.723,
+     "saved_m3_d": 485.024,
+     "old_share": 0.894
+    },
+    {
+     "mahalle": "Ayvansaray",
+     "buildings": 1368,
+     "alone_m3_d": 557.415,
+     "saved_m3_d": 477.634,
+     "old_share": 0.857
+    },
+    {
+     "mahalle": "Silivrikapı",
+     "buildings": 640,
+     "alone_m3_d": 454.795,
+     "saved_m3_d": 434.981,
+     "old_share": 0.956
+    },
+    {
+     "mahalle": "Derviş Ali",
+     "buildings": 1131,
+     "alone_m3_d": 478.528,
+     "saved_m3_d": 434.034,
+     "old_share": 0.907
+    },
+    {
+     "mahalle": "Ali Kuşçu",
+     "buildings": 760,
+     "alone_m3_d": 455.14,
+     "saved_m3_d": 420.807,
+     "old_share": 0.925
+    },
+    {
+     "mahalle": "Zeyrek",
+     "buildings": 819,
+     "alone_m3_d": 455.705,
+     "saved_m3_d": 407.426,
+     "old_share": 0.894
+    },
+    {
+     "mahalle": "Sümbül Efendi",
+     "buildings": 602,
+     "alone_m3_d": 415.758,
+     "saved_m3_d": 402.674,
+     "old_share": 0.969
+    },
+    {
+     "mahalle": "Balat",
+     "buildings": 1247,
+     "alone_m3_d": 448.995,
+     "saved_m3_d": 392.251,
+     "old_share": 0.874
+    },
+    {
+     "mahalle": "Atikali",
+     "buildings": 625,
+     "alone_m3_d": 426.513,
+     "saved_m3_d": 372.373,
+     "old_share": 0.873
+    },
+    {
+     "mahalle": "Yavuz Sultan Selim",
+     "buildings": 1080,
+     "alone_m3_d": 434.105,
+     "saved_m3_d": 368.932,
+     "old_share": 0.85
+    },
+    {
+     "mahalle": "Karagümrük",
+     "buildings": 765,
+     "alone_m3_d": 509.23,
+     "saved_m3_d": 367.586,
+     "old_share": 0.722
+    },
+    {
+     "mahalle": "Cerrahpaşa",
+     "buildings": 564,
+     "alone_m3_d": 401.48,
+     "saved_m3_d": 364.121,
+     "old_share": 0.907
+    },
+    {
+     "mahalle": "Haseki Sultan",
+     "buildings": 737,
+     "alone_m3_d": 341.165,
+     "saved_m3_d": 335.376,
+     "old_share": 0.983
+    },
+    {
+     "mahalle": "Cankurtaran",
+     "buildings": 373,
+     "alone_m3_d": 310.885,
+     "saved_m3_d": 297.277,
+     "old_share": 0.956
+    },
+    {
+     "mahalle": "Cibali",
+     "buildings": 582,
+     "alone_m3_d": 286.688,
+     "saved_m3_d": 275.094,
+     "old_share": 0.96
+    },
+    {
+     "mahalle": "Nişanca",
+     "buildings": 491,
+     "alone_m3_d": 285.355,
+     "saved_m3_d": 234.265,
+     "old_share": 0.821
+    },
+    {
+     "mahalle": "Hobyar",
+     "buildings": 162,
+     "alone_m3_d": 281.24,
+     "saved_m3_d": 221.436,
+     "old_share": 0.787
+    },
+    {
+     "mahalle": "Hocapaşa",
+     "buildings": 181,
+     "alone_m3_d": 251.68,
+     "saved_m3_d": 220.464,
+     "old_share": 0.876
+    },
+    {
+     "mahalle": "Mimar Kemalettin",
+     "buildings": 247,
+     "alone_m3_d": 228.377,
+     "saved_m3_d": 213.689,
+     "old_share": 0.936
+    },
+    {
+     "mahalle": "Küçük Ayasofya",
+     "buildings": 433,
+     "alone_m3_d": 221.625,
+     "saved_m3_d": 211.581,
+     "old_share": 0.955
+    },
+    {
+     "mahalle": "Kemalpaşa",
+     "buildings": 222,
+     "alone_m3_d": 217.137,
+     "saved_m3_d": 209.529,
+     "old_share": 0.965
+    },
+    {
+     "mahalle": "Alemdar",
+     "buildings": 239,
+     "alone_m3_d": 203.462,
+     "saved_m3_d": 195.324,
+     "old_share": 0.96
+    },
+    {
+     "mahalle": "Molla Fenari",
+     "buildings": 296,
+     "alone_m3_d": 202.592,
+     "saved_m3_d": 179.486,
+     "old_share": 0.886
+    },
+    {
+     "mahalle": "Binbirdirek",
+     "buildings": 251,
+     "alone_m3_d": 189.957,
+     "saved_m3_d": 163.297,
+     "old_share": 0.86
+    },
+    {
+     "mahalle": "Mimar Hayrettin",
+     "buildings": 354,
+     "alone_m3_d": 168.172,
+     "saved_m3_d": 162.576,
+     "old_share": 0.967
+    },
+    {
+     "mahalle": "Emin Sinan",
+     "buildings": 295,
+     "alone_m3_d": 155.787,
+     "saved_m3_d": 145.495,
+     "old_share": 0.934
+    },
+    {
+     "mahalle": "Şehsuvar Bey",
+     "buildings": 325,
+     "alone_m3_d": 148.715,
+     "saved_m3_d": 141.579,
+     "old_share": 0.952
+    },
+    {
+     "mahalle": "Balabanağa",
+     "buildings": 97,
+     "alone_m3_d": 137.055,
+     "saved_m3_d": 136.249,
+     "old_share": 0.994
+    },
+    {
+     "mahalle": "Süleymaniye",
+     "buildings": 158,
+     "alone_m3_d": 148.757,
+     "saved_m3_d": 135.691,
+     "old_share": 0.912
+    },
+    {
+     "mahalle": "Demirtaş",
+     "buildings": 147,
+     "alone_m3_d": 126.492,
+     "saved_m3_d": 124.143,
+     "old_share": 0.981
+    },
+    {
+     "mahalle": "Sultan Ahmet",
+     "buildings": 232,
+     "alone_m3_d": 145.21,
+     "saved_m3_d": 124.125,
+     "old_share": 0.855
+    },
+    {
+     "mahalle": "Mesihpaşa",
+     "buildings": 221,
+     "alone_m3_d": 127.605,
+     "saved_m3_d": 109.036,
+     "old_share": 0.854
+    },
+    {
+     "mahalle": "Katip Kasım",
+     "buildings": 350,
+     "alone_m3_d": 107.39,
+     "saved_m3_d": 103.127,
+     "old_share": 0.96
+    },
+    {
+     "mahalle": "Tahtakale",
+     "buildings": 142,
+     "alone_m3_d": 103.555,
+     "saved_m3_d": 98.731,
+     "old_share": 0.953
+    },
+    {
+     "mahalle": "Sururi",
+     "buildings": 141,
+     "alone_m3_d": 137.067,
+     "saved_m3_d": 95.662,
+     "old_share": 0.698
+    },
+    {
+     "mahalle": "Molla Hüsrev",
+     "buildings": 125,
+     "alone_m3_d": 94.042,
+     "saved_m3_d": 93.003,
+     "old_share": 0.989
+    },
+    {
+     "mahalle": "Muhsine Hatun",
+     "buildings": 199,
+     "alone_m3_d": 95.322,
+     "saved_m3_d": 92.16,
+     "old_share": 0.967
+    },
+    {
+     "mahalle": "Saraç İshak",
+     "buildings": 246,
+     "alone_m3_d": 90.615,
+     "saved_m3_d": 87.281,
+     "old_share": 0.963
+    },
+    {
+     "mahalle": "Mercan",
+     "buildings": 169,
+     "alone_m3_d": 100.635,
+     "saved_m3_d": 86.153,
+     "old_share": 0.856
+    },
+    {
+     "mahalle": "Kalenderhane",
+     "buildings": 68,
+     "alone_m3_d": 89.047,
+     "saved_m3_d": 85.809,
+     "old_share": 0.964
+    },
+    {
+     "mahalle": "Rüstempaşa",
+     "buildings": 73,
+     "alone_m3_d": 101.41,
+     "saved_m3_d": 77.826,
+     "old_share": 0.767
+    },
+    {
+     "mahalle": "Hoca Gıyasettin",
+     "buildings": 138,
+     "alone_m3_d": 75.63,
+     "saved_m3_d": 74.032,
+     "old_share": 0.979
+    },
+    {
+     "mahalle": "Hacı Kadın",
+     "buildings": 106,
+     "alone_m3_d": 58.0,
+     "saved_m3_d": 53.637,
+     "old_share": 0.925
+    },
+    {
+     "mahalle": "Yavuz Sinan",
+     "buildings": 105,
+     "alone_m3_d": 51.222,
+     "saved_m3_d": 50.953,
+     "old_share": 0.995
+    },
+    {
+     "mahalle": "Beyazıt",
+     "buildings": 49,
+     "alone_m3_d": 51.125,
+     "saved_m3_d": 42.469,
+     "old_share": 0.831
+    },
+    {
+     "mahalle": "Taya Hatun",
+     "buildings": 100,
+     "alone_m3_d": 51.77,
+     "saved_m3_d": 36.524,
+     "old_share": 0.706
+    },
+    {
+     "mahalle": "Sarıdemir",
+     "buildings": 43,
+     "alone_m3_d": 30.845,
+     "saved_m3_d": 30.471,
+     "old_share": 0.988
+    }
+   ],
+   "ibb_old_buildings": 39786,
+   "ibb_buildings": 43560,
+   "source": "İBB 2017 bina envanteri (yapım yılı)"
+  }
  }
 }

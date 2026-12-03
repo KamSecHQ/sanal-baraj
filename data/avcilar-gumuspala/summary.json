@@ -4514,6 +4514,25 @@
     "rain_m3_d": 887.9,
     "gray_m3_d": 861.8
    }
-  ]
+  ],
+  "donusum": {
+   "before_year": 2000,
+   "saved_m3_d": 1309.7371,
+   "alone_m3_d": 1749.7125,
+   "old_share": 0.7485,
+   "per_1000_buildings_m3_d": 965.0924,
+   "mahalleler": [
+    {
+     "mahalle": "Gümüşpala",
+     "buildings": 1813,
+     "alone_m3_d": 1749.712,
+     "saved_m3_d": 1309.737,
+     "old_share": 0.749
+    }
+   ],
+   "ibb_old_buildings": 16883,
+   "ibb_buildings": 26762,
+   "source": "İBB 2017 bina envanteri (yapım yılı)"
+  }
  }
 }

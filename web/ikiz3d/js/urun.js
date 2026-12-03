@@ -320,7 +320,7 @@ function buildGray() {
   toilet.position.set(1.9, 2.25, 0);
   P.add('tuvalet', toilet, { step: 0, from: [0, 1, 0], label: 'Klozet rezervuarı', lo: [0, 1.05, 0] });
   const blue = pipe(V(2.9, 2.6, -0.95), V(2.12, 2.85, -0.3), 0.025, M.blue);
-  P.add('icme', blue, { step: 0, until: 5, from: [0.8, 0, 0], label: 'İçme suyu (bugün)', lo: [-0.4, 0.3, 0] });
+  P.add('icme', blue, { step: 0, until: 6, from: [0.8, 0, 0], label: 'İçme suyu (bugün)', lo: [-0.4, 0.3, 0] });
   // duş
   const shower = grp(mesh(new THREE.BoxGeometry(0.8, 0.06, 0.8), M.pvc, [0, 2.3, 0]), pipe(V(0.3, 2.3, -0.35), V(0.3, 3.9, -0.35), 0.02, M.steel),
     pipe(V(0.3, 3.9, -0.35), V(0, 3.9, -0.1), 0.02, M.steel), mesh(new THREE.CylinderGeometry(0.1, 0.06, 0.05, 20), M.steel, [0, 3.87, -0.1]));
@@ -353,13 +353,56 @@ function buildGray() {
   P.add('baglanti', gpipe, { step: 3, delay: 0.6, from: [0, 0, 0] });
   const green = grp(pipe(V(1.11, 0.2, 0.15), V(1.3, 0.2, 0.15), 0.03, mat(0x5cb85c)), pipe(V(1.6, 0.2, 0.15), V(2.6, 0.2, 0.15), 0.03, mat(0x5cb85c)),
     pipe(V(2.6, 0.2, 0.15), V(2.6, 2.86, 0.15), 0.03, mat(0x5cb85c)), pipe(V(2.6, 2.86, 0.15), V(2.12, 2.86, -0.22), 0.03, mat(0x5cb85c)));
-  P.add('yesil', green, { step: 5, from: [0, -0.5, 0], label: 'Tuvalete arıtılmış gri su', lo: [2.6, 1.4, 0.15] });
+  P.add('yesil', green, { step: 6, from: [0, -0.5, 0], label: 'Tuvalete arıtılmış gri su', lo: [2.6, 1.4, 0.15] });
   const over = pipe(V(-2.3, 0.75, 0), V(-2.8, 0.1, 0), 0.03, gpipeM);
   P.add('tasma', over, { step: 4, delay: 1, from: [0, 0, 0], label: 'Taşma → kanalizasyon', lo: [-2.6, 0.6, 0] });
+  // 5 kalite güvencesi: bulanıklık sensörü, UV ışık sensörü, üç yollu baypas vanası (kanalizasyona), hava boşluklu şebeke yedeği, kit kutusu
+  const turbM = glow(0x5cd19e, 1.6);
+  const turb = grp(mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.14, 18), M.steel, [0, 0.07, 0]), mesh(new THREE.SphereGeometry(0.03, 14, 10), turbM, [0, 0.16, 0]));
+  turb.position.set(-0.02, 0.33, 0);
+  P.add('bulaniklik', turb, { step: 5, from: [0, 0.9, 0.4], ex: [0, 0.5, 0.5], label: 'Bulanıklık sensörü', lo: [-0.05, 0.6, 0] });
+  const uvs = mesh(new THREE.BoxGeometry(0.06, 0.06, 0.06), turbM); uvs.position.set(-0.15, 0.95, 0.12);
+  P.add('uvsensor', uvs, { step: 5, delay: 0.3, from: [0, 0.6, 0.4], label: 'UV ışık sensörü', lo: [0, 0.12, 0] });
+  const byM = mat(0xc8402f, { roughness: 0.4 });
+  const bypass = grp(mesh(new THREE.BoxGeometry(0.12, 0.12, 0.12), M.brass, [0, 0, 0]), mesh(new RoundedBoxGeometry(0.12, 0.1, 0.1, 2, 0.01), M.dark, [0, 0.12, 0]),
+    pipe(V(0, -0.06, 0), V(0, -0.24, 0), 0.025, byM), pipe(V(0, -0.24, 0), V(0, -0.24, 0.45), 0.025, byM), mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.02, 20), M.dark, [0, -0.25, 0.5]));
+  bypass.position.set(0.2, 0.3, 0);
+  P.add('baypas', bypass, { step: 5, delay: 0.6, from: [0, 0.8, 0.4], ex: [0, 0.4, 0.6], label: 'Üç yollu vana → kanalizasyon', lo: [0, 0.3, 0] });
+  const yedek = grp(pipe(V(1.05, 1.6, -0.95), V(1.05, 1.6, -0.2), 0.022, M.blue), pipe(V(1.05, 1.6, -0.2), V(1.05, 1.18, -0.2), 0.022, M.blue),
+    mesh(new THREE.TorusGeometry(0.05, 0.008, 8, 24), glow(0x7fd8f2, 1.4), [1.05, 1.04, -0.2], [Math.PI / 2, 0, 0]));
+  P.add('yedek', yedek, { step: 5, delay: 0.9, from: [0, 0.6, 0], label: 'Şebeke yedeği · hava boşluğu', lo: [1.05, 1.25, -0.2] });
+  const gkit = grp(mesh(new RoundedBoxGeometry(0.34, 0.42, 0.09, 3, 0.02), mat(0xb8bfc4, { roughness: 0.35 })), ...[0, 1, 2].map((i) => mesh(new THREE.SphereGeometry(0.012, 8, 6), glow([0x5cd19e, 0x42b9dd, 0xeba43c][i], 2.5), [-0.08 + i * 0.04, 0.15, 0.05])));
+  gkit.position.set(-0.3, 1.45, -0.98);
+  P.add('gkit', gkit, { step: 5, delay: 1.2, from: [0, 0, 0.8], label: 'Kit: aynı kutu, gri suyu da yönetir', lo: [0, 0.35, 0] });
+  // kalite bozulunca kanalizasyona giden kırmızı akış
+  const NB = 24, bg2 = new THREE.BufferGeometry(); bg2.setAttribute('position', new THREE.BufferAttribute(new Float32Array(NB * 3), 3));
+  const bflow = new THREE.Points(bg2, new THREE.PointsMaterial({ color: new THREE.Color(0xff7a5c).multiplyScalar(2.2), size: 0.075, transparent: true, depthWrite: false, depthTest: false })); P.root.add(bflow);
+  const bpath = new THREE.CatmullRomCurve3([V(0.2, 0.3, 0), V(0.2, 0.06, 0), V(0.2, 0.06, 0.45), V(0.2, 0.05, 0.5)], false, 'catmullrom', 0);
+  // 8 kentsel dönüşüm: mahalle mahalle, 2000 öncesi binalar yenilenirken gri su hattını baştan alırsa (İBB 2017 envanteri)
+  const DN = S.gray.donusum;
+  if (DN) {
+    const row = new THREE.Group(); row.position.set(-1.9, 0, 2.5);
+    const mxm = Math.max(...DN.mahalleler.map((m) => m.alone_m3_d));
+    const barS = mat(0x3f8f3c, { roughness: 0.55, metalness: 0.05 });
+    const barG = new THREE.MeshPhysicalMaterial({ color: 0x9be07a, transparent: true, opacity: 0.08, roughness: 0.1, depthWrite: false });
+    // mahalle adı ve değeri, çubuğun üstünde kameraya dönük yazı
+    const tag = (name, val) => { const c = document.createElement('canvas'); c.width = 320; c.height = 120; const g = c.getContext('2d');
+      g.fillStyle = 'rgba(8,20,28,.88)'; g.beginPath(); g.roundRect(4, 4, 312, 112, 22); g.fill();
+      g.textAlign = 'center'; g.fillStyle = '#e8f3f6'; g.font = '600 40px "IBM Plex Sans", sans-serif'; g.fillText(name, 160, 52, 290);
+      g.fillStyle = '#9be07a'; g.font = '500 34px "IBM Plex Mono", monospace'; g.fillText(val, 160, 98, 290);
+      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthWrite: false, depthTest: false, transparent: true, color: 0xb4b4b4, toneMapped: false }));
+      sp.scale.set(0.56, 0.21, 1); sp.renderOrder = 10; return sp; };
+    DN.mahalleler.forEach((m, i) => {
+      const hA = 1.6 * m.alone_m3_d / mxm, hS = 1.6 * m.saved_m3_d / mxm, x = i * 0.38;
+      const sp = tag(m.mahalle, `${nf(m.saved_m3_d)} m³/g`); sp.position.set(x, hA + (i % 2 ? 0.4 : 0.17), 0.14);
+      row.add(mesh(new THREE.BoxGeometry(0.24, hA, 0.24), barG, [x, hA / 2, 0]), mesh(new THREE.BoxGeometry(0.24, hS, 0.24), barS, [x, hS / 2, 0]), sp);
+    });
+    P.add('mahalleler', row, { step: 8, from: [0, -1.8, 0], label: 'Mahalle mahalle: dolu çubuk dönüşümle gelen, soluk çubuk bütün binalar', lo: [2.2, 2.25, 0] });
+  }
   // yağmur deposu (çatı) ve aylık denge halkası
   const roof = grp(mesh(new RoundedBoxGeometry(0.9, 0.5, 0.6, 3, 0.05), M.glass, [0, 0.25, 0]), mesh(new THREE.BoxGeometry(0.84, 0.32, 0.54), M.water, [0, 0.18, 0]));
   roof.position.set(2.65, 4.45, -0.3);
-  P.add('yagmur', roof, { step: 6, from: [0, 1.2, 0], label: 'Yağmur deposu (çatı)', lo: [0, 0.75, 0] });
+  P.add('yagmur', roof, { step: 7, from: [0, 1.2, 0], label: 'Yağmur deposu (çatı)', lo: [0, 0.75, 0] });
   const bars = new THREE.Group(); bars.position.set(0, 0, 2.2);
   const mo = S.gray.monthly, mx = Math.max(...mo.map((m) => m.rain_m3_d + m.gray_m3_d));
   mo.forEach((m, i) => {
@@ -367,7 +410,7 @@ function buildGray() {
     const hr = 1.3 * m.rain_m3_d / mx, hg = 1.3 * m.gray_m3_d / mx;
     bars.add(mesh(new THREE.BoxGeometry(0.16, hr, 0.16), M.water, [x, hr / 2, z]), mesh(new THREE.BoxGeometry(0.16, hg, 0.16), M.green, [x, hr + hg / 2, z]));
   });
-  P.add('halka', bars, { step: 6, delay: 0.6, from: [0, -1.5, 0], label: '12 ay: yağmur (mavi) + gri su (yeşil)', lo: [0, 1.7, 0] });
+  P.add('halka', bars, { step: 7, until: 8, delay: 0.6, from: [0, -1.5, 0], label: '12 ay: yağmur (mavi) + gri su (yeşil)', lo: [0, 1.7, 0] });
   // akış yolu (gri → temiz)
   const path = new THREE.CatmullRomCurve3([V(-1.9, 2.3, 0), V(-1.9, 0.6, 0), V(-1.55, 0.3, 0), V(-0.85, 0.3, 0), V(-0.15, 0.3, 0), V(0.75, 0.4, 0), V(1.45, 0.2, 0.15), V(2.6, 0.2, 0.15), V(2.6, 2.86, 0.15), V(2.12, 2.86, -0.22)], false, 'catmullrom', 0);
   const NF = 90, fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(NF * 3), 3)); fg.setAttribute('color', new THREE.BufferAttribute(new Float32Array(NF * 3), 3));
@@ -382,10 +425,15 @@ function buildGray() {
     cleanW.scale.y = 0.55 + 0.1 * Math.sin(t * 0.4 + 1); cleanW.position.y = 0.06 + cleanW.scale.y * 0.5;
     lamp.material.color.setHex(0xb07bff).multiplyScalar(1.8 + 0.6 * Math.sin(t * 9));
     // akış: hangi aşamaya kadar kurulduysa oraya kadar
-    const reach = [0, 0.18, 0.33, 0.48, 0.62, 1, 1, 1][Math.min(ch.idx, 7)];
+    const reach = [0, 0.18, 0.33, 0.48, 0.62, 0.62, 1, 1, 1, 1][Math.min(ch.idx, 9)];
     const pos = fg.attributes.position, col = fg.attributes.color;
     for (let i = 0; i < NF; i++) { fu[i] = (fu[i] + dt * 0.08) % 1; const u = fu[i] * reach, p = path.getPointAt(u); pos.setXYZ(i, p.x, p.y, p.z); cc.copy(cG).lerp(cC, clamp((u - 0.4) / 0.15)); col.setXYZ(i, cc.r, cc.g, cc.b); }
     pos.needsUpdate = true; col.needsUpdate = true; flow.visible = ch.idx >= 1;
+    // kalite güvencesi bölümünde: arada bir bulanıklık yükselir, vana suyu kanalizasyona çevirir
+    const bad = ch.idx === 5 && (ct % 8) > 3.5 && (ct % 8) < 6.5;
+    turbM.color.setHex(bad ? 0xf25a43 : 0x5cd19e).multiplyScalar(1.8);
+    const bp = bg2.attributes.position; for (let i = 0; i < NB; i++) { const p = bpath.getPointAt(((t * 0.5) + i / NB) % 1); bp.setXYZ(i, p.x, p.y, p.z); } bp.needsUpdate = true;
+    bflow.visible = bad; if (bad) flow.visible = false; // kalite bozukken tuvalete gri su gitmez
     P.parts.find((p) => p.id === 'halka').g.rotation.y += dt * 0.15;
     return {};
   };
@@ -543,15 +591,26 @@ const PRODUCTS = [
       text: 'Ultraviyole ışık suyun içinden geçerken bakterileri etkisizleştirir. Kimyasal kullanılmaz.', specs: () => spec([['Kimyasal', 'yok']]), src: ['tasarım'] },
     { title: 'Depo ve pompa', kicker: 'Adım 4', cam: [[2.0, 1.6, 2.4], [1.0, 0.5, 0]], dur: 9,
       text: 'Arıtılmış su ayrı depoda bekler; pompa onu rezervuarlara basar. Depo taşarsa fazlası kanalizasyona gider.', specs: () => spec([['Taşma', 'kanalizasyona']]), src: ['tasarım'] },
-    { title: 'Tuvalete', kicker: 'Adım 5 · içme suyu tasarrufu', cam: [[3.6, 2.8, 3.6], [1.6, 1.6, 0]], dur: 11,
+    { title: 'Kalite güvencesi', kicker: 'Adım 5 · arıtma bozulursa ne olur', cam: [[1.1, 1.75, 3.0], [0.75, 0.75, -0.3]], dur: 14, labels: ['bulaniklik', 'uvsensor', 'baypas', 'yedek', 'gkit'],
+      text: 'Gri su ünitesini aynı akıllı kit yönetir. Bulanıklığı ve UV lambasının ışık şiddetini sürekli ölçer; kalite bozulursa üç yollu vana suyu kanalizasyona çevirir, tuvalet şebekeden beslenir. Şebeke yedeği hava boşluğuyla bağlıdır, içme suyuna geri akış olmaz.',
+      specs: () => spec([['İzlenen', 'bulanıklık, UV ışık şiddeti, depo seviyesi'], ['Kalite bozulursa', 'su kanalizasyona, tuvalet şebekeden'], ['Şebeke yedeği', 'hava boşluğu (EN 1717), geri akış yok'], ['Kalite hedefi', 'TS EN 16941-2 ve ulusal mevzuat'], ['Arıza bildirimi', 'dijital ikize, bakım ekibine (tasarım)']]), src: ['TS EN 16941-2', 'tasarım'] },
+    { title: 'Tuvalete', kicker: 'Adım 6 · içme suyu tasarrufu', cam: [[3.6, 2.8, 3.6], [1.6, 1.6, 0]], dur: 11,
       text: 'Rezervuar artık gri suyla dolar; içme suyu hattı yalnız yedek kalır.',
       specs: () => `<div class="big"><b>${nf(G.alone_m3_d)}</b><small>m³/gün içme suyu tuvalete gitmiyor</small></div>${spec([['Konut tüketiminin', `%${nf(100 * G.alone_share, 1)} kadarı`], ['Ünite kurulan konut', `${nf(G.buildings)} bina`]])}`, src: ['simülasyon'] },
     { grp: 'Birlikte', title: 'Yağmurla birlikte', kicker: '12 ay · su dengesi', cam: [[0.2, 3.2, 6.4], [0.5, 1.4, 1.2]], dur: 12,
       text: 'Kışın çatıdaki yağmur deposu tuvaleti besler, yazın gri su. İkisi birlikte yıl boyunca aynı ihtiyacı karşılar.',
       specs: () => spec([['Yılda gri su', `${nf(G.with_rain_gray_m3_y / 1e6, 2)} milyon m³`], ['Yılda yağmur suyu', `${nf(G.with_rain_rain_m3_y / 1e6, 2)} milyon m³`]]), src: ['simülasyon', 'MGM yağış 1950–2025'] },
-    { title: 'Yönetmelik', kicker: 'Planlı Alanlar İmar Yönetmeliği', cam: [[3.0, 3.6, 5.6], [0.2, 2.0, 0]], dur: 10,
-      text: 'Arıtılmış gri su yalnızca tuvalet rezervuarında kullanılabilir; yönetmelik bugün bunu büyük binalarda istiyor. Sanal Baraj konutlara taşıyor.',
-      specs: () => spec([['Kaynak', 'Resmî Gazete 11.03.2025, sayı 32838'], ['Kullanım', 'yalnız tuvalet']]), src: ['Resmî Gazete'] },
+    { grp: 'Yaygınlaşma', title: 'Kentsel dönüşümle yayılma', kicker: 'Mevcut binaya hat çekmeden', cam: [[0.45, 4.7, 8.6], [0.25, 0.5, 2.6]], dur: 13, labels: ['mahalleler'],
+      text: 'Mevcut binaya ayrı gri su hattı çekmek pahalı. Ama bu binaların çoğu zaten yenilenecek: kentsel dönüşümde yapılan her yeni bina gri su hattını baştan alırsa, potansiyelin büyük kısmı bina sökmeden gelir.',
+      specs: () => { const d = G.donusum; if (!d) return spec([['Bina yaşı verisi', 'yok']]);
+        return `<div class="big"><b>${nf(d.saved_m3_d)}</b><small>m³/gün · ${d.before_year} öncesi binalar yenilenirken</small></div>` +
+          spec([[`İBB envanterinde ${d.before_year} öncesi bina`, `${nf(d.ibb_old_buildings)} / ${nf(d.ibb_buildings)} (%${nf(100 * d.ibb_old_buildings / d.ibb_buildings)})`], ['Bütün konutlara kurulumun', `%${nf(100 * d.saved_m3_d / d.alone_m3_d)} kadarı`],
+            ['Her 1.000 yeni binada', `${nf(d.per_1000_buildings_m3_d)} m³/gün`], ['En büyük potansiyel', d.mahalleler.slice(0, 3).map((m) => m.mahalle).join(', ')], ['Dönüşüm hızı', 'modelde yok (tahmin)']]); },
+      src: ['İBB 2017 bina envanteri', 'simülasyon', 'tahmin'] },
+    { title: 'Yönetmelik ve standart', kicker: 'Planlı Alanlar İmar Yönetmeliği · TS EN 16941-2', cam: [[3.0, 3.6, 5.6], [0.2, 2.0, 0]], dur: 11,
+      text: 'Yönetmelik yalnız hafif gri suyu, yani duş, küvet ve lavabo suyunu toplatıyor ve yalnız tuvalette kullandırıyor; tasarımımız da tam olarak bu. Zorunluluk bugün büyük otel, AVM ve kamu binalarında. Sanal Baraj bunu konutlara ve kentsel dönüşüme taşımayı öneriyor.',
+      specs: () => spec([['Kaynak', 'Resmî Gazete 11.03.2025, sayı 32838'], ['Standart', 'TS EN 16941-2'], ['Toplanan su', 'hafif gri su: duş, küvet, lavabo'], ['Kullanım', 'yalnız tuvalet rezervuarı'],
+        ['Bugün zorunlu', '200+ yataklı otel, 10.000 m²+ AVM, 30.000 m²+ kamu binası (1 Ocak 2026 sonrası yapılar)']]), src: ['Resmî Gazete', 'TS EN 16941-2'] },
   ] },
   { id: 'ikiz', name: 'Dijital ikiz', icon: '◈', build: buildTwin, camK: 1.15, chapters: [
     { grp: 'Katman katman', title: 'Gerçek veri', kicker: 'Katman 1', cam: [[3.4, 2.2, 4.8], [0, 0.4, 0]], dur: 9,

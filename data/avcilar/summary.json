@@ -27884,6 +27884,88 @@
     "rain_m3_d": 10233.5,
     "gray_m3_d": 3982.6
    }
-  ]
+  ],
+  "donusum": {
+   "before_year": 2000,
+   "saved_m3_d": 9256.7286,
+   "alone_m3_d": 14216.1,
+   "old_share": 0.6511,
+   "per_1000_buildings_m3_d": 750.5068,
+   "mahalleler": [
+    {
+     "mahalle": "Yeşilkent",
+     "buildings": 5161,
+     "alone_m3_d": 2527.075,
+     "saved_m3_d": 1320.815,
+     "old_share": 0.523
+    },
+    {
+     "mahalle": "Tahtakale",
+     "buildings": 1659,
+     "alone_m3_d": 1862.26,
+     "saved_m3_d": 1151.768,
+     "old_share": 0.618
+    },
+    {
+     "mahalle": "Denizköşkler",
+     "buildings": 1943,
+     "alone_m3_d": 1409.607,
+     "saved_m3_d": 1146.166,
+     "old_share": 0.813
+    },
+    {
+     "mahalle": "Firuzköy",
+     "buildings": 2159,
+     "alone_m3_d": 1565.46,
+     "saved_m3_d": 1098.992,
+     "old_share": 0.702
+    },
+    {
+     "mahalle": "Cihangir",
+     "buildings": 2036,
+     "alone_m3_d": 1923.815,
+     "saved_m3_d": 1046.141,
+     "old_share": 0.544
+    },
+    {
+     "mahalle": "Ambarlı",
+     "buildings": 1276,
+     "alone_m3_d": 1086.95,
+     "saved_m3_d": 869.963,
+     "old_share": 0.8
+    },
+    {
+     "mahalle": "Gümüşpala",
+     "buildings": 1813,
+     "alone_m3_d": 1112.778,
+     "saved_m3_d": 832.963,
+     "old_share": 0.749
+    },
+    {
+     "mahalle": "Merkez",
+     "buildings": 764,
+     "alone_m3_d": 883.458,
+     "saved_m3_d": 735.949,
+     "old_share": 0.833
+    },
+    {
+     "mahalle": "Mustafa Kemal Paşa",
+     "buildings": 1424,
+     "alone_m3_d": 979.427,
+     "saved_m3_d": 618.93,
+     "old_share": 0.632
+    },
+    {
+     "mahalle": "Üniversite",
+     "buildings": 707,
+     "alone_m3_d": 865.27,
+     "saved_m3_d": 435.04,
+     "old_share": 0.503
+    }
+   ],
+   "ibb_old_buildings": 16883,
+   "ibb_buildings": 26762,
+   "source": "İBB 2017 bina envanteri (yapım yılı)"
+  }
  }
 }

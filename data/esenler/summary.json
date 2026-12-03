@@ -17228,6 +17228,123 @@
     "rain_m3_d": 7333.0,
     "gray_m3_d": 5468.9
    }
-  ]
+  ],
+  "donusum": {
+   "before_year": 2000,
+   "saved_m3_d": 9865.0359,
+   "alone_m3_d": 12801.83,
+   "old_share": 0.7706,
+   "per_1000_buildings_m3_d": 606.3769,
+   "mahalleler": [
+    {
+     "mahalle": "Turgut Reis",
+     "buildings": 3316,
+     "alone_m3_d": 1686.325,
+     "saved_m3_d": 1412.795,
+     "old_share": 0.838
+    },
+    {
+     "mahalle": "Oruçreis",
+     "buildings": 2202,
+     "alone_m3_d": 1649.257,
+     "saved_m3_d": 1385.725,
+     "old_share": 0.84
+    },
+    {
+     "mahalle": "Birlik",
+     "buildings": 2064,
+     "alone_m3_d": 1187.645,
+     "saved_m3_d": 923.875,
+     "old_share": 0.778
+    },
+    {
+     "mahalle": "Fatih",
+     "buildings": 1955,
+     "alone_m3_d": 1158.77,
+     "saved_m3_d": 866.578,
+     "old_share": 0.748
+    },
+    {
+     "mahalle": "Nine Hatun",
+     "buildings": 1692,
+     "alone_m3_d": 1096.805,
+     "saved_m3_d": 839.576,
+     "old_share": 0.765
+    },
+    {
+     "mahalle": "Tuna",
+     "buildings": 1894,
+     "alone_m3_d": 1028.59,
+     "saved_m3_d": 808.178,
+     "old_share": 0.786
+    },
+    {
+     "mahalle": "Kemer",
+     "buildings": 1366,
+     "alone_m3_d": 906.922,
+     "saved_m3_d": 690.295,
+     "old_share": 0.761
+    },
+    {
+     "mahalle": "Fevzi Çakmak",
+     "buildings": 1138,
+     "alone_m3_d": 865.057,
+     "saved_m3_d": 631.329,
+     "old_share": 0.73
+    },
+    {
+     "mahalle": "Kazım Karabekir",
+     "buildings": 1368,
+     "alone_m3_d": 868.415,
+     "saved_m3_d": 612.351,
+     "old_share": 0.705
+    },
+    {
+     "mahalle": "Menderes",
+     "buildings": 1212,
+     "alone_m3_d": 768.777,
+     "saved_m3_d": 571.785,
+     "old_share": 0.744
+    },
+    {
+     "mahalle": "Davutpaşa",
+     "buildings": 951,
+     "alone_m3_d": 444.347,
+     "saved_m3_d": 328.933,
+     "old_share": 0.74
+    },
+    {
+     "mahalle": "Namık Kemal",
+     "buildings": 833,
+     "alone_m3_d": 448.455,
+     "saved_m3_d": 306.918,
+     "old_share": 0.684
+    },
+    {
+     "mahalle": "Mimar Sinan",
+     "buildings": 694,
+     "alone_m3_d": 413.167,
+     "saved_m3_d": 306.324,
+     "old_share": 0.741
+    },
+    {
+     "mahalle": "Yavuz Selim",
+     "buildings": 221,
+     "alone_m3_d": 148.173,
+     "saved_m3_d": 97.153,
+     "old_share": 0.656
+    },
+    {
+     "mahalle": "Çifte Havuzlar",
+     "buildings": 206,
+     "alone_m3_d": 131.123,
+     "saved_m3_d": 83.222,
+     "old_share": 0.635
+    }
+   ],
+   "ibb_old_buildings": 18248,
+   "ibb_buildings": 23661,
+   "source": "İBB 2017 bina envanteri (yapım yılı)"
+  }
  }
 }

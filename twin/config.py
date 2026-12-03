@@ -250,6 +250,11 @@ GRAY_SOURCE_SHARE = 0.40
 GRAY_TOILET_SHARE = 0.25
 # Arıtmadan (filtre, dezenfeksiyon, ters yıkama) sonra kullanılabilen pay (tahmin)
 GRAY_TREAT_YIELD = 0.9
+# Kentsel dönüşümle yayılma: mevcut binaya ayrı gri su hattı çekmek pahalı; bina yenilenirken hat baştan kurulur.
+# Yenilenme adayı olarak İBB 2017 bina envanterinde 2000 öncesi yapılmış binalar sayılır (once_1980 + y1980_2000
+# sütunları; 1998 deprem yönetmeliği öncesine denk). Mahalledeki her bina bu pay kadar olasılıkla yenilenir sayılır
+# (beklenen değer; dönüşüm hızı modelde yok, tahmin).
+GRAY_RENEW_BEFORE = 2000
 
 # --- Simülasyon ------------------------------------------------------------
 HOURS = 24

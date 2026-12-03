@@ -227,6 +227,20 @@ def test_greywater_covers_toilets_only(synthetic):
     assert g["with_rain_share"] <= g["toilet_share"] + 1e-9
 
 
+def test_greywater_renewal_scales_with_old_share():
+    import pandas as pd
+    from twin.greywater import renewal
+    b = pd.DataFrame({"persons": [10, 20, 0, 5], "q_m3d": [1.0, 2.0, 3.0, 0.5]})
+    area = ["A", "A", "A", "B"]
+    full = renewal(b, area, {"A": 1.0, "B": 1.0})
+    none = renewal(b, area, {"A": 0.0, "B": 0.0})
+    half = renewal(b, area, {"A": 0.5, "B": 0.5})
+    # Bütün binalar yenilenirse tasarruf tek başına gri suya eşit; hiçbiri yenilenmezse sıfır; konut olmayan sayılmaz
+    assert abs(full["saved_m3_d"] - full["alone_m3_d"]) < 1e-9 and none["saved_m3_d"] == 0
+    assert abs(half["saved_m3_d"] - 0.5 * full["alone_m3_d"]) < 1e-9
+    assert sum(r["buildings"] for r in full["mahalleler"]) == 3
+
+
 def test_energy_inlet_budget(synthetic):
     _, _, cmp = synthetic
     e = cmp.energy
