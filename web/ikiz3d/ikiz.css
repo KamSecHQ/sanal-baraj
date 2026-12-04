@@ -394,3 +394,28 @@ body.no-yazi #film-cap, body.no-yazi #caption, body.no-yazi #wave { display: non
 /* sunum filminin stüdyo bölümü: gömülü ürün stüdyosu, filmin şeritlerinin ve alt yazısının altında */
 #film-urun { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; z-index: 11; opacity: 0; pointer-events: none; transition: opacity .5s ease; background: transparent; }
 #film-urun.on { opacity: 1; }
+
+/* filmden çıkış: sol üstte geri oku (Esc filmi kapatmaz); çıkarken film yavaşça kararır */
+#film-close { left: 22px; right: auto; top: calc(9vh + 18px); bottom: auto; display: flex; align-items: center; gap: 8px;
+  height: 44px; padding: 0 18px 0 12px; border-radius: 999px; background: rgba(4,12,18,.62); border: 1px solid rgba(255,255,255,.22);
+  color: #fff; font: 600 14px 'IBM Plex Sans', sans-serif; cursor: pointer; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  transition: background .2s ease, border-color .2s ease, transform .2s cubic-bezier(.2,.8,.2,1); }
+#film-close svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s cubic-bezier(.2,.8,.2,1); }
+#film-close:hover { background: rgba(66,185,221,.28); border-color: #42B9DD; }
+#film-close:hover svg { transform: translateX(-3px); }
+#film-close:active { transform: scale(.96); }
+#film { transition: opacity .45s ease; }
+body.film #film { animation: filmIn .5s ease both; }
+@keyframes filmIn { from { opacity: 0; } to { opacity: 1; } }
+body.film-out #film, body.film-out #film-urun { opacity: 0 !important; transition: opacity .45s ease; }
+/* giriş: Sanal Baraj'ın kapsadığı konular harita üstünde sırayla */
+#film-konu { position: absolute; left: 50%; top: calc(9vh + 92px); transform: translateX(-50%); width: min(980px, 88vw); display: none; flex-wrap: wrap; justify-content: center; gap: 10px; }
+#film-konu.on { display: flex; }
+#film-konu span { display: inline-flex; align-items: center; gap: 9px; padding: 9px 16px 9px 9px; border-radius: 999px; background: rgba(4,12,18,.8);
+  border: 1px solid rgba(66,185,221,.55); color: #fff; font: 700 clamp(14px, 1.25vw, 19px) 'Archivo', sans-serif; box-shadow: 0 0 22px rgba(66,185,221,.18);
+  opacity: 0; animation: konuIn .6s cubic-bezier(.2,.8,.2,1) both; }
+#film-konu span:last-child { border-color: #9BE07A; }
+#film-konu i { font: 600 12px 'IBM Plex Mono', monospace; font-style: normal; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: #42B9DD; color: #04202B; }
+#film-konu span:last-child i { background: #9BE07A; }
+@keyframes konuIn { from { opacity: 0; transform: translateY(14px) scale(.92); } to { opacity: 1; transform: none; } }
+body.film-paused #film-konu span, body.film-paused #film-card, body.film-paused #film-cap { animation-play-state: paused; }

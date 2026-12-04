@@ -595,18 +595,17 @@ function placeModes() { const b = $('#brand').getBoundingClientRect(), m = $('#m
 addEventListener('resize', placeModes); document.fonts?.ready.then(placeModes); setTimeout(placeModes, 300);
 addEventListener('keydown', (e) => {
   if (e.target.tagName === 'INPUT') return;
-  if (FILM.active) {   // film sırasında: boşluk durdur/devam, oklar sahne, Esc çık
+  if (FILM.active) {   // film sırasında: boşluk durdur/devam, oklar bir sahne geri/ileri. Esc filmi kapatmaz (tam ekrandan çıkar).
     if (e.key === ' ') { e.preventDefault(); return FILM.pause(); }
-    if (e.key === 'ArrowLeft') return FILM.prev();
-    if (e.key === 'ArrowRight') return FILM.next();
-    if (e.key === 'Escape') return FILM.stop();
+    if (e.key === 'ArrowLeft') { e.preventDefault(); return FILM.prev(); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); return FILM.next(); }
     return;
   }
   if (tourList) {   // tur sırasında da aynı tuşlar
     if (e.key === ' ') { e.preventDefault(); return tourPause(); }
     if (e.key === 'ArrowLeft') return tourGoto(tourIdx - 2);
     if (e.key === 'ArrowRight') return (tourIdx >= tourList.length ? stopTour() : tourGoto(tourIdx));
-    if (e.key === 'Escape') return stopTour();
+    if (e.key === 'Escape') return;   // Esc turu kapatmaz; çıkış düğmesiyle
   }
   const m = MODES.find((x) => x.key === e.key); if (m) return setMode(m.id);
   if (e.key === 'x' || e.key === 'X') setXray(!ctx.xray);
@@ -627,7 +626,7 @@ addEventListener('keydown', (e) => {
 // Konuşan Su'nun kullandığı arayüz
 ctx.api = { toast: (m) => toast(m), setView: (v) => setView(v), startVitrin: () => startVitrin(), setKatilim: (p) => { ctx.katilim = p; renderKat(); refresh(true); }, enterClose, exitClose, setCompare, startTour, stopTour, setMode, setScen, setHour: (h) => { setHour(h); refresh(); }, play: (v) => togglePlay(v), setXray, flyTo: W.flyTo, modes: MODES, toV, inspect };
 const FILM = createFilm(ctx); ctx.FILM = FILM; ctx.api.film = (id) => FILM.play(id);
-$('#film-close').onclick = () => FILM.stop();
+$('#film-close').onclick = () => FILM.leave();
 $('#close-back').onclick = () => exitClose();
 $('#ist-back').onclick = () => setMode(istFrom && istFrom !== 'istanbul' ? istFrom : 'bilanco');
 $('#split-x').onclick = () => setCompare(false);
