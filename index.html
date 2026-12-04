@@ -303,7 +303,6 @@ footer a { color: var(--ink-2); }
 <main id="top">
   <section class="hero">
     <img class="hero-img" src="assets/hero-ikiz.jpg" srcset="assets/hero-ikiz-1280.jpg 1280w, assets/hero-ikiz.jpg 2560w" sizes="100vw" alt="Bayrampaşa'nın 3B dijital ikizi akşam saatinde: binalar, çevre semtler ve her ölçüm bölgesine giren suyu gösteren mavi ışık sütunları" fetchpriority="high">
-    <iframe class="hero-3d" title="Bayrampaşa 3B dijital ikizi, canlı" tabindex="-1" aria-hidden="true"></iframe>
     <div class="hero-grid" aria-hidden="true"></div>
     <div class="hero-in">
       <p class="eyebrow hero-eye"><span class="live-dot"></span>Water AI Hackathon 2026 · Final · Takım AQUAİST</p>
@@ -631,18 +630,8 @@ document.querySelectorAll(".reveal").forEach(el => io ? io.observe(el) : el.clas
 
   // --- ortak saat: 3B ikizden gelir; ikiz yoksa sayfa kendi akıtır (ikizle aynı hız: 2 sn = 1 saat)
   let hour = 6, title = "Su bilançosu";
-  const frame = $(".hero-3d"), hero = $(".hero");
-  const can3d = frame && innerWidth >= 900 && !reduce && !(navigator.connection && navigator.connection.saveData) && (navigator.deviceMemory || 8) >= 4;
-  const start3d = () => setTimeout(() => { frame.src = "web/ikiz3d/?gomulu=1&giris=0&kaydir=0.2"; }, 500);
-  if (can3d) (document.readyState === "complete" ? start3d() : addEventListener("load", start3d));
-  addEventListener("message", (e) => {
-    if (e.source !== frame?.contentWindow || !e.data) return;
-    if (e.data.sb === "hazir") { frame.classList.add("on"); setTimeout(() => hero.classList.add("live"), 600); }
-    if (e.data.sb === "ikiz") { hour = e.data.hour; if (e.data.title) title = e.data.title; }
-  });
-  let heroVis = true;
-  new IntersectionObserver(([e]) => { heroVis = e.isIntersecting; frame?.contentWindow?.postMessage({ sb: heroVis && !document.hidden ? "devam" : "durdur" }, "*"); }, { threshold: 0.02 }).observe(hero);
-  document.addEventListener("visibilitychange", () => frame?.contentWindow?.postMessage({ sb: !document.hidden && heroVis ? "devam" : "durdur" }, "*"));
+  // ana sayfanın arkasında canlı 3B ikiz artık çalışmıyor (sayfa ağırlaşıyordu); görsel durağan, 3B ikiz kendi sayfasında
+  const heroVis = true;
 
   const H = { clock: $('[data-h="clock"]'), mode: $('[data-h="mode"]'), in: $('[data-h="in"]'), st: $('[data-h="st"]'), sv: $('[data-h="sv"]') };
   function hud() {

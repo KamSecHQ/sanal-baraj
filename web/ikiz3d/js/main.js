@@ -716,6 +716,7 @@ function frame(now) {
       const forced = new URLSearchParams(location.search).get('kalite');
       if (!ctx.perfStage) {
         if (fps < 24 && !forced) { W.renderer.setPixelRatio(1); W.resize(); LIFE.setLite(true); ENV.setLite(true); toast('Akıcılık için sahne hafifletildi'); ctx.perfStage = 'bitti'; }
+        else if (fps > 50 && FILM_Q) { W.enableBloom(); ctx.perfStage = 'bitti'; }   // filmde şehir gölgesi yok: en pahalı iş, filmde fark edilmiyor
         else if (fps > 50) { W.enableBloom(); W.setShadows(true); ctx.perfStage = 'golge'; }
         else ctx.perfStage = 'bitti';
       } else if (ctx.perfStage === 'golge') { if (fps < 30 && forced !== 'yuksek') W.setShadows(false); ctx.perfStage = 'bitti'; }

@@ -23,29 +23,16 @@ python3 -m venv .venv
 .venv/bin/python -m twin.build Bayrampaşa                    # ana ilçe, ~25 sn (ilk sefer OSM indirmesiyle ~5 dk)
 .venv/bin/python -m twin.build Avcılar --mahalle Gümüşpala   # tek mahalle, birkaç saniye
 .venv/bin/python scripts/fetch_ilce_sinirlari.py             # İstanbul ilçe sınırları (data/ref içinde hazır)
-python3 scripts/serve.py                                      # sonra: http://localhost:8765/web/
+python3 scripts/serve.py                                      # sonra: http://localhost:8765/web/ikiz3d/
 python3 scripts/serve.py --lan                                # aynı ağdaki tablet ya da ikinci bilgisayar için
 ```
 
-## Harita arayüzü
+## Arayüz
 
-Derleme adımı yok; bütün bağımlılıklar `web/vendor/` içinde, internetsiz açılır (altlık harita yoksa düz zemin).
-
-| Görünüm (kısayol) | Ne gösterir |
-|---|---|
-| Normal gün (`N`) | Dört senaryo (kapalı, akıllı depo, + basınç pilotu, güneşle dolum); bina renkleri depo doluluğu, borular debi, düğümler basınç. Solda sanal baraj göstergesi, saatlik göstergeler, gün akışı, günün hesabı |
-| Kesinti günü (`K`) | Planlı kesinti ve su dönüşü; şamandıra ile orkestratör |
-| Deprem günü (`D`) | İBB 2019 senaryosunun boru hasarı; şamandıranın şüpheli suyu çekmesi ile kitin depoyu mühürlemesi, mahalle başına temiz su haritası |
-| Sızıntı avı (`L`) | Gece sızıntısının olası yerleri, %90 güven alanı, gerçek yer; sayaç, 5 kaydedici ve akıllı kit karşılaştırması |
-| Nereden başlamalı (`I`) | İstanbul'un 39 ilçesi: öncelik, su sorunu, uygunluk, susuzluk şikâyeti; ilçe ayrıntısı |
-
-- **Sunum modu (`S`):** jüriye 15 adımlık anlatım; her adım haritayı, senaryoyu ve saati kurar, rakamları o
-  ilçenin simülasyonundan alır. Sunum kumandası (PageDown/PageUp) ve ok tuşlarıyla ilerler. Metinler `web/js/story.js`.
-- **Karşılaştırma (`B` basılı):** aynı an yapay zekâ kapalıyken nasıldı.
-- Haritada bir öğeye tıklayınca sağda 24 saatlik eğrisi açılır (bina deposu, düğüm basıncı, boru debisi, DMA girişi, vana;
-  deprem gününde boru hasarı ve mahalle temiz suyu).
-- `Boşluk` oynat, `←` `→` saat, `1` `2` `3` senaryo, `T` açık tema (projeksiyon), `F` sığdır, `?` yardım.
-- URL durumu taşır (`?d=bayrampasa&m=outage&s=on&h=16`): sunum için yer imi olarak saklanabilir.
+Ana uygulama `web/ikiz3d/`: three.js ile 3B dijital ikiz (içinde 2B harita görünümü, ilçe seçici, İstanbul öncelik
+haritası, filmler, anlatımlı tur, Konuşan Su) ve ürün stüdyosu (`urun.html`). Derleme adımı yok; bütün bağımlılıklar
+`web/vendor/` içinde, internetsiz açılır. Sunum filmi: `web/ikiz3d/?film=sunum&giris=0` (5 dakika; `&ses=0&yazi=0`
+anlatımı ve alt yazıyı kapatır). Eski 2B MapLibre kontrol odası kaldırıldı; `web/` eski bağlantıları 3B ikize yönlendirir.
 
 İlk çalıştırmada OSM verisi ve yükseklik paftası `data/cache` altına kaydedilir; sonrakiler internetsiz çalışır.
 
@@ -223,7 +210,7 @@ fark ilçeden değil profilden geliyor. İlçeye özgü fark kesinti ve deprem g
 | `twin/scenario.py` | Senaryoyu modele uygular, simüle eder, göstergeleri hesaplar. |
 | `twin/pipeline.py` | Bütün senaryoları sırayla kurar ve çalıştırır. |
 | `twin/export.py` | GeoJSON, `summary.json`, üç EPANET modeli. |
-| `web/` | MapLibre kontrol odası. `js/main.js` bağlar; `map` katmanlar, `panel` sol panel (normal, kesinti, deprem), `timeline` zaman şeridi, `inspector` seçim, `legend`, `story` sunum, `istanbul`, `leak`, `data` yükleme ve gün akışı, `charts` SVG grafikler. |
+| `web/ikiz3d/` | 3B dijital ikiz ve ürün stüdyosu (`js/main.js` bağlar; `film`, `urun`, `konusan`, `modlar`, `binalar`, `sebeke` …). |
 
 Varsayılan parametreler `twin/config.py` içinde. Her biri bir varsayım; su mühendisi gözden geçirmeli.
 Tarife değerleri (gece 2,70, gündüz 4,30, puant 6,50 TL/kWh) yaklaşıktır; EPDK cetvelinden güncelleyin.
