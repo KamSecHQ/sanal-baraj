@@ -1236,6 +1236,28 @@ initTalk({
 }, VO);
 $('#u-load').classList.add('done');
 
+// ?sunum=1: sunum filminin devamı. Filmde olmayan beş bölüm sırayla, her biri kayıtlı anlatımı kadar (+2 sn, en az 8 sn);
+// süre ses kapansa da aynı kalır. ?ses=0 anlatımı, ?yazi=0 kartın açıklama metnini kapatır; bilgi kartındaki veriler kalır.
+const UQ = new URLSearchParams(location.search);
+if (UQ.get('yazi') === '0') document.body.classList.add('no-yazi');
+if (UQ.get('ses') === '0' && voiceOn) $('#u-voice').click();
+if (UQ.get('sunum') === '1') {
+  const SEQ = [['kit', 'Maliyet'], ['gri', 'Kalite güvencesi'], ['zeka', 'Plan yanlış çıkarsa'], ['iklim', 'Karbon'], ['ikiz', 'Gerçekle sınama']];
+  armed = true; playing = false; $('#u-play').textContent = '▶';
+  document.body.classList.add('sunum');
+  let k = 0;
+  const step = () => {
+    if (k >= SEQ.length) { document.body.classList.remove('sunum'); return; }
+    const [pid, title] = SEQ[k++], p = PRODUCTS.find((x) => x.id === pid);
+    if (!p) return step();
+    if (prod.id !== pid) setProduct(pid);
+    const i = Math.max(0, p.chapters.findIndex((c) => c.title === title)), c = p.chapters[i];
+    go(i);
+    setTimeout(step, Math.max(8, (VO.dur(narr(c)) ?? c.dur ?? 10) + 2) * 1000);
+  };
+  step();
+}
+
 let last = performance.now(), perf = { n: 0 };
 renderer.setAnimationLoop(() => {
   const now = performance.now();

@@ -380,3 +380,13 @@ body.gomulu .back-btn, body.film .back-btn, body.gomulu #split-x, body.film #spl
 #film-cap { bottom: calc(9vh + 56px); }
 #film-marks b { font-size: 12.5px; color: rgba(255,255,255,.75); bottom: 10px; text-shadow: 0 1px 6px #000, 0 0 2px #000; }
 #film-marks b.on { color: #7FD8F2; text-shadow: 0 0 10px rgba(66,185,221,.9), 0 1px 4px #000; }
+
+/* sunum filmi: sahnenin sayısal verileri üstte (ses ve alt yazı kapansa da kalır) */
+#film-veri { position: absolute; left: 50%; top: calc(9vh + 62px); transform: translateX(-50%); display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;
+  width: min(1100px, 92vw); opacity: 0; }
+#film-veri.in { animation: fcap .8s ease .2s both; opacity: 1; }
+#film-veri div { padding: 10px 16px; border-radius: 14px; background: rgba(4,12,18,.82); border: 1px solid rgba(66,185,221,.5); text-align: center; min-width: 150px; }
+#film-veri small { display: block; font: 600 11.5px 'IBM Plex Sans'; letter-spacing: .06em; text-transform: uppercase; color: var(--water-2); }
+#film-veri b { display: block; font: 800 clamp(20px, 2vw, 30px)/1.2 'Archivo', sans-serif; color: #fff; font-variant-numeric: tabular-nums; }
+/* ?yazi=0: alt yazılar kapalı, veri paneli kalır */
+body.no-yazi #film-cap, body.no-yazi #caption, body.no-yazi #wave { display: none !important; }

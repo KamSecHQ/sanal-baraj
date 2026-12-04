@@ -101,3 +101,5 @@ body.speaking #u-voice { box-shadow: 0 0 0 3px rgba(66,185,221,.35); }
 #u-card { bottom: auto; max-height: calc(100vh - 260px); }
 @media (max-width: 820px) { #u-talk { left: 12px; right: 12px; width: auto; bottom: 74px; } #u-talk:not(.open) { width: auto; left: auto; } #u-card { bottom: 136px; } }
 @media (max-width: 820px) { #u-home { display: none; } }
+/* ?yazi=0: kartın açıklama metni gizli, başlık ve veriler kalır */
+body.no-yazi #u-text { display: none; }

@@ -666,6 +666,9 @@ function stepVitrin(dt) {
 // her yarım saniyede saat ve kip bildirilir (rakamları sayfa kendisi summary.json'dan hesaplar). ?kaydir=0.2 görüntüyü
 // sağa kaydırır (soldaki yazıya yer açar). Ana sayfa ekrandan çıkınca {sb:'durdur'} ile çizim durur.
 const QS = new URLSearchParams(location.search), GOMULU = QS.get('gomulu') === '1';
+// ?ses=0: anlatım kapalı (filmler ve tur), ?yazi=0: alt yazılar kapalı. Sunum filminin ezber sonrası hâli: yalnız veri kalır.
+if (QS.get('ses') === '0') { tourVoice = false; FILM.setVoice(false); $('#btn-voice').classList.remove('on'); $('#btn-voice').textContent = '🔇 Anlatım'; }
+if (QS.get('yazi') === '0') document.body.classList.add('no-yazi');
 if (GOMULU) {
   document.body.classList.add('gomulu');
   // ana sayfanın arka planı hafif çalışsın: tek piksel oranı, sade şehir hayatı, parlama/gölge yok, saniyede 30 kare
