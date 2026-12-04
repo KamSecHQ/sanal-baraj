@@ -153,12 +153,12 @@ export function createFilm(ctx) {
   ] };
 
   // sunum filminin girişi (?film=sunum başı): Sanal Baraj nedir ve neleri kapsıyor. Konu başlıkları harita üstünde sırayla belirir.
-  const KONULAR = ['dolum', 'gunes', 'basinc', 'sizinti', 'enerji', 'kesinti', 'deprem', 'yagmur', 'gri', 'bilanco'].map((id) => FILMS[id].title).concat('Ürün stüdyosu');
+  const KONULAR = ['dolum', 'basinc', 'sizinti', 'kesinti', 'deprem', 'yagmur', 'gri', 'bilanco'].map((id) => FILMS[id].title).concat('Ürün stüdyosu');
   FILMS.giris = { title: 'Sanal Baraj', sub: `${ek(S.name, 'in')} sanal barajı`, shots: () => [
     { mode: 'dolum', scen: 'on', hour: 21.5, play: true, speed: 0.6, xray: true, cam: orbit(4200, 58, -30, 15),
       k: 'Sanal Baraj nedir', text: `Sanal Baraj nedir? ${ek(S.name, 'in')} bodrumlarında ${nf(S.counts.smart_tanks)} su deposu var, toplam ${nf(S.tank_volume_m3)} metreküp. Bugün her biri kendi başına doluyor. Sanal Baraj bu depoları yapay zekâyla tek bir rezervuar gibi yönetiyor; yeni baraj ya da yeni boru yapmadan.` },
     { mode: 'bilanco', hour: 13, cam: orbit(8200, 60, 15, 75), konular: KONULAR,
-      k: 'Kapsadıkları', text: 'Sanal Baraj şunları kapsıyor: akıllı dolum, güneşle dolum, basınç pilotu, sızıntı avı, basınçtan enerji, kesinti ve deprem günü, yağmur suyu, gri su ve su tasarrufu. Sonunda da bunları sahaya taşıyan ürünler.' },
+      k: 'Kapsadıkları', text: 'Sanal Baraj şunları kapsıyor: akıllı dolum, basınç pilotu, sızıntı avı, kesinti ve deprem günü, yağmur suyu, gri su ve su tasarrufu. Sonunda da bunları sahaya taşıyan ürünler.' },
   ] };
 
   // tam film: bütün bölümler sırayla, her bölümün başında başlık kartı
@@ -169,10 +169,9 @@ export function createFilm(ctx) {
   // stüdyosunun altı ürünü (stüdyo aynı sayfada gömülü çerçevede açılır; tek film, tek ilerleme çubuğu). Her sahnede üstte
   // o sahnenin sayısal verileri (veri paneli) durur. Şimdilik anlatım ve alt yazı açık (ezber için); ?ses=0 ve ?yazi=0 ile
   // kapanır, veri paneli kalır. Sahne süresi kayıtlı anlatımdan, toplam 5:00 olacak biçimde eşit payla sabitlenir.
-  const SUNUM = [['giris', ['Sanal Baraj nedir', 'Kapsadıkları']], ['dolum', ['Sabah tepesi', 'Sonuç']],
-    ['gunes', ['Sonuç']], ['basinc', ['Sonuç']], ['sizinti', ['Olasılık']], ['enerji', ['Hidroforsuz kat', 'Sonuç']],
-    ['kesinti', ['Kesinti', 'Su dönünce']], ['deprem', ['Deprem', 'Mühür', 'Gün sonu']], ['yagmur', ['Sağanak']], ['gri', ['Sonuç']],
-    ['bilanco', ['Toplam']]];
+  const SUNUM = [['giris', ['Sanal Baraj nedir', 'Kapsadıkları']], ['dolum', ['Sabah tepesi', 'Bugün ↔ Sanal Baraj', 'Sonuç']],
+    ['basinc', ['Sonuç']], ['sizinti', ['Kontrollü yükleme', 'Olasılık']], ['kesinti', ['Kesinti', 'Su dönünce']],
+    ['deprem', ['Deprem', 'Mühür', 'Gün sonu']], ['yagmur', ['Sağanak']], ['gri', ['Arıtma', 'Sonuç']], ['bilanco', ['Toplam']]];
   const SUNUM_URUN = [['kit', 'Maliyet'], ['pompa', 'Pompa ile ikiz konuşursa'], ['gri', 'Kalite güvencesi'], ['zeka', 'Dört ayrı zekâ'],
     ['iklim', 'Karbon'], ['ikiz', 'Gerçekle sınama']];
   const SUNUM_SN = 300, CARD = 2.6, GAP = 0.7, VD = 0.3;   // toplam süre, açılış kartı, sahne arası, anlatım gecikmesi (sn)
@@ -236,7 +235,7 @@ export function createFilm(ctx) {
   // süre: her sahne konuşma süresi kadar (en az 9 sn) + geçiş; başta 2,6 sn başlık kartı
   const shotDur = (x) => x.dur || Math.max(9, (voice && ctx.voiceDur?.(x.text)) ? ctx.voiceDur(x.text) + 1.2 : x.text.length / 13);
   const duration = (id) => CARD + FILMS[id].shots().reduce((a, x) => a + shotDur(x) + GAP, 0);
-  const mmss = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+  const mmss = (t) => { t = Math.floor(t + 0.01); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
   const clock = () => (F.paused ? F.at : F.at + (performance.now() - F.t0) / 1000);   // filmin içindeki saniye
   // geri oku: film yavaşça kararır, sonra ikize döner
   function leave() {
