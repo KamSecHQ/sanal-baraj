@@ -625,7 +625,7 @@ addEventListener('keydown', (e) => {
 });
 
 // Konuşan Su'nun kullandığı arayüz
-ctx.api = { setView: (v) => setView(v), startVitrin: () => startVitrin(), setKatilim: (p) => { ctx.katilim = p; renderKat(); refresh(true); }, enterClose, exitClose, setCompare, startTour, stopTour, setMode, setScen, setHour: (h) => { setHour(h); refresh(); }, play: (v) => togglePlay(v), setXray, flyTo: W.flyTo, modes: MODES, toV, inspect };
+ctx.api = { toast: (m) => toast(m), setView: (v) => setView(v), startVitrin: () => startVitrin(), setKatilim: (p) => { ctx.katilim = p; renderKat(); refresh(true); }, enterClose, exitClose, setCompare, startTour, stopTour, setMode, setScen, setHour: (h) => { setHour(h); refresh(); }, play: (v) => togglePlay(v), setXray, flyTo: W.flyTo, modes: MODES, toV, inspect };
 const FILM = createFilm(ctx); ctx.FILM = FILM; ctx.api.film = (id) => FILM.play(id);
 $('#film-close').onclick = () => FILM.stop();
 $('#close-back').onclick = () => exitClose();
@@ -694,6 +694,7 @@ function frame(now) {
   if (GOMULU && now - (ctx.lastDraw || 0) < 32) { requestAnimationFrame(frame); return; }
   ctx.lastDraw = now;
   const dt = Math.min((now - last) / 1000, 0.1); last = now;
+  if (ctx.hide3d) { FILM.update(dt); requestAnimationFrame(frame); return; }   // sunum filminde stüdyo önde: ikiz çizilmez
   if (ctx.playing) { setHour(ctx.hour + dt * ctx.speed * 0.5); refresh(); }
   if (!vitrin && !tour && !FILM.active && !document.body.classList.contains('intro') && now - lastInput > 40000) startVitrin();
   FILM.update(dt); ctx.music?.step(dt); ctx.drawWave?.();
@@ -745,6 +746,10 @@ function firstFrame() {
     const lbl = () => `<span>▶</span><b>${FILM.FILMS[FILM_Q].title || 'Film'}</b><small>Filmi başlat · ${FILM.mmss(FILM.duration(FILM_Q))} · ${FILM.FILMS[FILM_Q].mute ? 'sessiz, sunum arkası' : 'sesli'}</small>`;
     const b = overlay(lbl(), () => FILM.play(FILM_Q));
     setTimeout(() => { if (b.isConnected) b.innerHTML = lbl(); }, 1500);   // ses süreleri yüklenince doğru süre
+    if (FILM.FILMS[FILM_Q].studio) {   // sunum filmi: ürün stüdyosu arka planda hazırlanır, hazır olunca süre kesinleşir
+      FILM.preload();
+      const t = setInterval(() => { if (FILM.studioReady) { clearInterval(t); if (b.isConnected) b.innerHTML = lbl(); } }, 500);
+    }
     return;
   }
   startIntro();

@@ -1236,32 +1236,41 @@ initTalk({
 }, VO);
 $('#u-load').classList.add('done');
 
-// ?sunum=1: sunum filminin devamı. Filmde olmayan beş bölüm sırayla, her biri kayıtlı anlatımı kadar (+2 sn, en az 8 sn);
-// süre ses kapansa da aynı kalır. ?ses=0 anlatımı, ?yazi=0 kartın açıklama metnini kapatır; bilgi kartındaki veriler kalır.
+// ?ses=0 anlatımı, ?yazi=0 kartın açıklama metnini kapatır; bilgi kartındaki veriler kalır.
 const UQ = new URLSearchParams(location.search);
 if (UQ.get('yazi') === '0') document.body.classList.add('no-yazi');
 if (UQ.get('ses') === '0' && voiceOn) $('#u-voice').click();
-if (UQ.get('sunum') === '1') {
-  const SEQ = [['kit', 'Maliyet'], ['gri', 'Kalite güvencesi'], ['zeka', 'Plan yanlış çıkarsa'], ['iklim', 'Karbon'], ['ikiz', 'Gerçekle sınama']];
-  armed = true; playing = false; $('#u-play').textContent = '▶';
-  document.body.classList.add('sunum');
-  let k = 0;
-  const step = () => {
-    if (k >= SEQ.length) { document.body.classList.remove('sunum'); return; }
-    const [pid, title] = SEQ[k++], p = PRODUCTS.find((x) => x.id === pid);
-    if (!p) return step();
-    if (prod.id !== pid) setProduct(pid);
-    const i = Math.max(0, p.chapters.findIndex((c) => c.title === title)), c = p.chapters[i];
-    go(i);
-    setTimeout(step, Math.max(8, (VO.dur(narr(c)) ?? c.dur ?? 10) + 2) * 1000);
+// ?gom=1: 3B ikizin sunum filminin içinde gömülü stüdyo. Sesi ve alt yazıyı film yönetir; stüdyo yalnız sahneyi ve bilgi
+// kartını gösterir, kendi kendine ilerlemez, görünmezken çizmez. Film window.urunGom ile sürer.
+const GOM = UQ.get('gom') === '1';
+let gomOn = !GOM, gomPaused = false;
+if (GOM) {
+  document.body.classList.add('gom');
+  voiceOn = false; playing = false; armed = false; VO?.stop();
+  // bütün ürünleri önceden kur ve gölgelendiricileri derle: sahne geçişinde takılma olmasın
+  for (const p of PRODUCTS) built[p.id] ||= p.build();
+  Object.values(built).forEach((x) => (x.root.visible = true));
+  try { renderer.compile(scene, camera); } catch { /* yok */ }
+  Object.values(built).forEach((x) => (x.root.visible = x === P));
+  window.urunGom = {
+    list: () => PRODUCTS.flatMap((p) => p.chapters.map((c) => ({ pid: p.id, name: p.name, title: c.title, text: narr(c) }))),
+    show(pid, title, off = 0) {
+      if (prod.id !== pid) setProduct(pid);
+      go(Math.max(0, prod.chapters.findIndex((c) => c.title === title)));
+      ct = off; if (camFly) camFly.t = Math.min(off / 1.8, 1);
+      gomOn = true;
+    },
+    active(v) { gomOn = v; },
+    pause(v) { gomPaused = v; },
   };
-  step();
+  parent.postMessage({ sb: 'urun-hazir' }, location.origin);
 }
 
 let last = performance.now(), perf = { n: 0 };
 renderer.setAnimationLoop(() => {
   const now = performance.now();
-  const dt = clamp((now - last) / 1000, 0, 0.25); last = now; T += dt; ct += dt;   // ilk karede now < last olabilir
+  if (GOM && !gomOn) { last = now; return; }   // gömülüyken görünmüyorsa çizme
+  const dt = GOM && gomPaused ? 0 : clamp((now - last) / 1000, 0, 0.25); last = now; T += dt; ct += dt;   // ilk karede now < last olabilir
   const c = prod.chapters[ci];
   if (playing && ct > (c.dur || 10) && spoken) { if (ci < prod.chapters.length - 1) go(ci + 1); else { ct = 0; } }
   $('#u-prog i').style.width = `${100 * ((ci + clamp(ct / (c.dur || 10))) / prod.chapters.length)}%`;

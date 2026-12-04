@@ -156,13 +156,17 @@ export function createFilm(ctx) {
   const ORDER = ['ikiz', 'dolum', 'gunes', 'basinc', 'sizinti', 'enerji', 'kesinti', 'deprem', 'yagmur', 'gri', 'bilanco'];
   FILMS.tam = { title: 'Sanal Baraj', sub: 'İstanbul\'un altındaki baraj · tam film', shots: () =>
     ORDER.flatMap((id) => FILMS[id].shots().map((x, i) => (i === 0 ? { ...x, chapter: [FILMS[id].title, FILMS[id].sub] } : x))) };
-  // sunum filmi (?film=sunum): sunum sırasında arkada oynar. Her bölümün ana sahnesi ve sonucu; bitince ürün stüdyosunun
-  // seçili bölümlerine geçer (urun.html?sunum=1), ikisi birlikte ~5 dakika. Her sahnede üstte o sahnenin sayısal verileri
-  // (veri paneli) durur. Şimdilik anlatım ve alt yazı açık (ezber için); ?ses=0 ve ?yazi=0 ile kapanır, veri paneli kalır.
-  // Sahne süresi anlatımın kayıtlı süresinden sabitlenir (anlatım + 2 sn, en az 8 sn): ses kapansa da zamanlama aynı kalır.
+  // sunum filmi (?film=sunum): sunum sırasında arkada oynar, tam 5 dakika. Her bölümün ana fikri ve sonucu, ardından ürün
+  // stüdyosunun altı ürünü (stüdyo aynı sayfada gömülü çerçevede açılır; tek film, tek ilerleme çubuğu). Her sahnede üstte
+  // o sahnenin sayısal verileri (veri paneli) durur. Şimdilik anlatım ve alt yazı açık (ezber için); ?ses=0 ve ?yazi=0 ile
+  // kapanır, veri paneli kalır. Sahne süresi kayıtlı anlatımdan, toplam 5:00 olacak biçimde eşit payla sabitlenir.
   const SUNUM = [['ikiz', ['Bodrum depoları', 'Bir gün']], ['dolum', ['Sabah tepesi', 'Bugün ↔ Sanal Baraj', 'Sonuç']],
-    ['gunes', ['Sonuç']], ['basinc', ['Sonuç']], ['sizinti', ['Olasılık']], ['enerji', ['Sonuç']], ['kesinti', ['Kesinti', 'Su dönünce']],
-    ['deprem', ['Deprem', 'Mühür', 'Gün sonu']], ['yagmur', ['Sağanak']], ['gri', ['Sonuç']], ['bilanco', ['Toplam']]];
+    ['gunes', ['Sonuç']], ['basinc', ['Sonuç']], ['sizinti', ['Kontrollü yükleme', 'Olasılık']], ['enerji', ['Hidroforsuz kat', 'Sonuç']],
+    ['kesinti', ['Kesinti', 'Su dönünce']], ['deprem', ['Deprem', 'Mühür', 'Gün sonu']], ['yagmur', ['Sağanak']], ['gri', ['Arıtma', 'Sonuç']],
+    ['bilanco', ['Toplam']]];
+  const SUNUM_URUN = [['kit', 'Maliyet'], ['pompa', 'Pompa ile ikiz konuşursa'], ['gri', 'Kalite güvencesi'], ['zeka', 'Dört ayrı zekâ'],
+    ['iklim', 'Karbon'], ['ikiz', 'Gerçekle sınama']];
+  const SUNUM_SN = 300, CARD = 2.6, GAP = 0.7, VD = 0.3;   // toplam süre, açılış kartı, sahne arası, anlatım gecikmesi (sn)
   const pc = (v, d = 1) => `${v < 0 ? '−' : v > 0 ? '+' : ''}%${nf(Math.abs(v), d)}`;
   const qd = (m3) => 1000 * m3 / (S.quake.drink_lpcd * S.quake.population);   // depremde temiz içme suyu, gün
   const ev = S.rain.events, evx = ev.at(-1), L = S.leak, O = S.outage, Qd = S.quake;
@@ -174,7 +178,9 @@ export function createFilm(ctx) {
     'dolum:Sonuç': () => [['Tepe debi', `${nf(sc.off.daily.peak_inflow_m3h)} → ${nf(sc.on.daily.peak_inflow_m3h)} m³/sa`], ['Tepe', pc(cmp.peak_inflow_m3h.pct)], ['Pompa faturası', pc(cmp.pump_tl.pct)]],
     'gunes:Sonuç': () => [['Güneş saatinde dolum', `%${nf(100 * S.solar.solar_share.off, 1)} → %${nf(100 * S.solar.solar_share.solar, 1)}`], ['Piyasa maliyeti', pc(100 * (S.solar.ptf_tl.solar / S.solar.ptf_tl.off - 1))], ['Tepe (bu kipte)', pc(cmp.peak_inflow_m3h.pct_solar)]],
     'basinc:Sonuç': () => [['Basınç vanası', nf(S.pilot.prvs)], ['Kaçak', `${nf(cmp.leak_m3.off)} → ${nf(cmp.leak_m3.pilot)} m³/gün`], ['Değişim', pc(cmp.leak_m3.pct_pilot)]],
+    'sizinti:Kontrollü yükleme': () => [['Basınç sensörü', nf(L.sensors.dense)], ['Aranacak boru (yalnız sayaç)', `${nf(L.metrics.meter.search_m / 1000, 1)} km`]],
     'sizinti:Olasılık': () => [['Aranacak boru', `${nf(L.metrics.meter.search_m / 1000, 1)} → ${nf(L.metrics.dense.search_m / 1000, 1)} km`], ['Sensör', nf(L.sensors.dense)], ['Konum hatası', `${nf(L.metrics.meter.error_m)} → ${nf(L.metrics.dense.error_m)} m`]],
+    'enerji:Hidroforsuz kat': () => [['Hidroforun azalan işi', `${nf(S.energy.direct_saving_kwh_d)} kWh/gün`], ['Girişte boşa giden', `${nf(S.energy.inlet_kwh_d)} kWh/gün`]],
     'enerji:Sonuç': () => [['Türbin', `${nf(S.energy.turbine_kwh_d)} kWh/gün`], ['Kendi elektriğini üreten kit', `%${nf(100 * S.energy.self_powered_share, 1)}`], ['Girişte boşa giden', `${nf(S.energy.inlet_kwh_d)} kWh/gün`]],
     'kesinti:Kesinti': () => [['Bölge', O.dma], ['Kişi', nf(O.persons)], ['Kesinti', `${O.start}.00–${O.end}.00`]],
     'kesinti:Su dönünce': () => [['En düşük basınç', `${nf(O.off.daily.min_pressure_after, 1)} → ${nf(O.on.daily.min_pressure_after, 1)} m`], ['Susuz kişi-saat', `${nf(O.off.daily.unserved_after_ph)} → ${nf(O.on.daily.unserved_after_ph)}`]],
@@ -182,98 +188,136 @@ export function createFilm(ctx) {
     'deprem:Mühür': () => [['Kirli su riskindeki depo', `${nf(Qd.off.daily.risk_tanks)} → ${nf(Qd.on.daily.risk_tanks)}`], ['Vana kapanması', '< 10 sn']],
     'deprem:Gün sonu': () => [['Temiz su', `${nf(Qd.off.daily.clean_m3_end)} → ${nf(Qd.on.daily.clean_m3_end)} m³`], ['İçme suyu', `${nf(qd(Qd.off.daily.clean_m3_end), 1)} → ${nf(qd(Qd.on.daily.clean_m3_end), 1)} gün`]],
     'yagmur:Sağanak': () => [['Sağanak', `${nf(evx.mm, 1)} mm`], ['Tutulan çatı suyu', `%${nf(100 * evx.passive_share, 1)} → %${nf(100 * evx.smart_share, 1)}`], [`${nf(ev[0].mm)} mm sağanakta`, `%${nf(100 * ev[0].passive_share, 1)} → %${nf(100 * ev[0].smart_share, 1)}`]],
+    'gri:Arıtma': () => [['Duş ve banyo payı', `%${nf(100 * S.gray.source_share)}`], ['Tuvalet payı', `%${nf(100 * S.gray.toilet_share)}`]],
     'gri:Sonuç': () => [['Tuvalete gitmeyen içme suyu', `${nf(S.gray.alone_m3_d)} m³/gün`], ...(S.gray.donusum ? [['Kentsel dönüşümle', `${nf(S.gray.donusum.saved_m3_d)} m³/gün`]] : [])],
     'bilanco:Toplam': () => [['Su tasarrufu', `${nf(save)} m³/gün`], ['Yılda', `${nf(save * 365 / 1e6, 2)} milyon m³`], ['İlçe tüketiminin', `%${nf(100 * save / S.calibration.official_daily_m3, 1)}`]],
   };
-  const sunumDur = (x) => Math.max(8, (ctx.voiceDur?.(x.text) ?? x.text.length / 13) + 2);
-  FILMS.sunum = { title: 'Sanal Baraj', sub: '5 dakikalık sunum', noMusic: true, fixed: true,
-    then: () => { const q = new URLSearchParams(location.search); const p = new URLSearchParams({ sunum: '1' });
-      for (const k of ['bolge', 'ses', 'yazi']) if (q.get(k)) p.set(k, q.get(k)); return `urun.html?${p}`; },
-    shots: () => SUNUM.flatMap(([id, ks]) => FILMS[id].shots().filter((x) => ks.includes(x.k))
-      .map((x, i) => ({ ...x, dur: sunumDur(x), veri: VERI[`${id}:${x.k}`]?.(), ...(i === 0 ? { chapter: [FILMS[id].title, FILMS[id].sub] } : {}) }))) };
+  // gömülü ürün stüdyosu: sunum filminin son bölümü. Arka planda bir kez yüklenir; yalnız kendi sahnelerinde çizer.
+  const UF = {
+    el: null, ready: false, data: null, wait: null,
+    load() {
+      if (this.el) return;
+      const f = document.createElement('iframe'); f.id = 'film-urun'; f.setAttribute('aria-hidden', 'true');
+      const q = new URLSearchParams({ gom: '1' }), bl = new URLSearchParams(location.search).get('bolge'); if (bl) q.set('bolge', bl);
+      f.src = `urun.html?${q}`; document.body.appendChild(f); this.el = f;
+      addEventListener('message', (e) => {
+        if (e.source !== f.contentWindow || e.data?.sb !== 'urun-hazir') return;
+        try { this.data = f.contentWindow.urunGom.list(); this.ready = true; } catch { this.ready = false; }
+        const w = this.wait; this.wait = null; w?.();
+      });
+    },
+    api() { try { return this.ready ? this.el.contentWindow.urunGom : null; } catch { return null; } },
+    show(pid, title, off, paused) { const a = this.api(); if (!a) return; this.el.classList.add('on'); a.show(pid, title, off); a.pause(!!paused); },
+    hide() { if (!this.el) return; this.el.classList.remove('on'); this.api()?.active(false); },
+    pause(v) { if (this.el?.classList.contains('on')) this.api()?.pause(v); },
+  };
+  FILMS.sunum = { title: 'Sanal Baraj', sub: '5 dakikalık sunum', noMusic: true, studio: true,
+    shots: () => {
+      const film = SUNUM.flatMap(([id, ks]) => FILMS[id].shots().filter((x) => ks.includes(x.k))
+        .map((x, i) => ({ ...x, veri: VERI[`${id}:${x.k}`]?.(), ...(i === 0 ? { chapter: [FILMS[id].title, FILMS[id].sub] } : {}) })));
+      const urun = SUNUM_URUN.map(([pid, t]) => UF.data?.find((c) => c.pid === pid && c.title === t)).filter(Boolean)
+        .map((c) => ({ urun: c.pid, bolum: c.title, k: c.title, text: c.text, chapter: [c.name, `Ürün stüdyosu · ${c.title}`] }));
+      const all = [...film, ...urun], v = all.map((x) => ctx.voiceDur?.(x.text) ?? x.text.length / 13);
+      const pad = Math.max(VD + 0.15, (SUNUM_SN - CARD - v.reduce((a, d) => a + d + GAP, 0)) / all.length);   // toplam tam 5:00
+      return all.map((x, i) => ({ ...x, dur: v[i] + pad }));
+    } };
 
   let F = null, voice = true;
   // süre: her sahne konuşma süresi kadar (en az 9 sn) + geçiş; başta 2,6 sn başlık kartı
   const shotDur = (x) => x.dur || Math.max(9, (voice && ctx.voiceDur?.(x.text)) ? ctx.voiceDur(x.text) + 1.2 : x.text.length / 13);
-  const duration = (id) => 2.6 + FILMS[id].shots().reduce((a, x) => a + shotDur(x) + 0.7, 0);
+  const duration = (id) => CARD + FILMS[id].shots().reduce((a, x) => a + shotDur(x) + GAP, 0);
   const mmss = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
-  function stop(msg) {
+  const clock = () => (F.paused ? F.at : F.at + (performance.now() - F.t0) / 1000);   // filmin içindeki saniye
+  function stop() {
     if (!F) return;
-    clearTimeout(F.timer); F.tok = null; F = null;
-    document.body.classList.remove('film'); $('#film').hidden = true; if ($('#film-veri')) $('#film-veri').innerHTML = ''; W.controls.enabled = true;
+    F = null;
+    document.body.classList.remove('film', 'film-paused'); $('#film').hidden = true; if ($('#film-veri')) $('#film-veri').innerHTML = ''; W.controls.enabled = true;
     B.uni.uGrow.value = 1; NW.setVisible(true); ctx.LIFE?.setVisible(true); ctx.holoOff = false;
+    UF.hide(); ctx.hide3d = false;
     ctx.stopVoice?.(); ctx.music?.stop();
     api.setCompare(false); api.exitClose(true);
   }
   function play(id) {
     const film = FILMS[id]; if (!film) return;
+    // sunum filmi stüdyo yüklenmeden başlamaz (en çok 25 sn beklenir; gelmezse stüdyosuz oynar)
+    if (film.studio && !UF.ready && !UF.gaveUp) {
+      UF.load(); let done = false; const go = () => { if (done) return; done = true; play(id); };
+      UF.wait = go; setTimeout(() => { UF.gaveUp = true; go(); }, 25000);
+      api.toast?.('Ürün stüdyosu hazırlanıyor…'); return;
+    }
     api.stopTour?.(); stop();
-    F = { id, film, shots: film.shots(), i: -1, cam: null, t: 0, t0: performance.now(), total: duration(id), paused: false };
+    F = { id, film, shots: film.shots(), i: -1, cam: null, t: 0, at: 0, t0: performance.now(), paused: false, card: true };
     // sahnelerin film içindeki başlangıç saniyeleri (ileri/geri sarma ve ilerleme çubuğu için)
-    F.starts = []; let acc = 2.6; for (const x of F.shots) { F.starts.push(acc); acc += shotDur(x) + 0.7; }
+    F.starts = []; let acc = CARD; for (const x of F.shots) { F.starts.push(acc); acc += shotDur(x) + GAP; }
+    F.total = acc;
     marks(); ui();
     $('#film-time').textContent = `0:00 / ${mmss(F.total)}`; $('#film-bar').style.width = '0%';
     document.body.classList.add('film'); $('#film').hidden = false; W.controls.enabled = false;
-    if (!film.noMusic) ctx.music?.start();
+    if (!film.noMusic) ctx.music?.start(); else ctx.music?.stop();
     $('#film-title').textContent = film.title; $('#film-sub').textContent = film.sub;
     $('#film-card').classList.remove('in'); void $('#film-card').offsetWidth; $('#film-card').classList.add('in');
-    F.timer = setTimeout(next, 2600);
+    if (film.studio) UF.load();
   }
-  function next() {
-    if (!F) return;
-    F.i++;
-    if (F.i >= F.shots.length) { const then = F.film.then; stop(); if (then) location.href = then(); return; }   // sunum filmi stüdyoya geçer
-    const s = F.shots[F.i], tok = (F.tok = {});
-    api.exitClose(false); api.setCompare(false);
-    ctx.holoOff = s.net === false || !!s.grow;
-    api.setMode(s.mode, { scen: s.scen, hour: s.hour, noClose: true, keepCam: true });
-    if (s.xray != null) api.setXray(s.xray);
-    if (s.compare) api.setCompare(true);
-    if (s.kat && D.katilim) D.katilim.forEach((r, k) => setTimeout(() => { if (F?.tok === tok) api.setKatilim(r.participation); }, 600 + k * 1500));
-    else api.setKatilim?.(1);
-    NW.setVisible(s.net !== false); ctx.LIFE?.setVisible(s.life !== false);
-    F.grow = s.grow || null; if (!s.grow) B.uni.uGrow.value = 1; else B.uni.uGrow.value = s.grow[0];
-    api.play(!!s.play); ctx.speed = s.speed || 1;
-    if (s.close) api.enterClose();
-    F.cam = s.cam === 'keep' ? null : s.cam; F.t = 0;
-    if (F.cam && F.cam.tgt === null) F.cam = { ...F.cam, tgt: api.modes.find((m) => m.id === s.mode)?.cam?.target || [C[0], 40, C[1]] };
-    F.dur = shotDur(s);
-    if (s.chapter && F.i > 0) { $('#film-title').textContent = s.chapter[0]; $('#film-sub').textContent = s.chapter[1];
+  // k. sahneye gir; off: sahnenin içinde kaçıncı saniyeden (sarma ve devam için). Anlatım update içinde başlar.
+  function enter(k, off) {
+    const s = F.shots[k], tok = (F.tok = {});
+    F.i = k; F.t = off; F.dur = shotDur(s); F.vs = false; F.katI = -1;
+    ctx.stopVoice?.();
+    if (s.urun) {   // stüdyo sahnesi: ikiz çizmeyi bırakır, stüdyo çerçevesi öne gelir
+      ctx.hide3d = true; api.play(false); UF.show(s.urun, s.bolum, off, F.paused); F.cam = null; F.grow = null;
+    } else {
+      if (ctx.hide3d) { ctx.hide3d = false; UF.hide(); }
+      api.exitClose(false); api.setCompare(false);
+      ctx.holoOff = s.net === false || !!s.grow;
+      const hour = s.hour != null && s.play ? s.hour + off * (s.speed || 1) * 0.5 : s.hour;
+      api.setMode(s.mode, { scen: s.scen, hour, noClose: true, keepCam: true });
+      if (s.xray != null) api.setXray(s.xray);
+      if (s.compare) api.setCompare(true);
+      if (!s.kat) api.setKatilim?.(1);
+      NW.setVisible(s.net !== false); ctx.LIFE?.setVisible(s.life !== false);
+      F.grow = s.grow || null; B.uni.uGrow.value = s.grow ? s.grow[0] : 1;
+      api.play(!!s.play && !F.paused); ctx.speed = s.speed || 1;
+      if (s.close) api.enterClose();
+      F.cam = s.cam === 'keep' ? null : s.cam;
+      if (F.cam && F.cam.tgt === null) F.cam = { ...F.cam, tgt: api.modes.find((m) => m.id === s.mode)?.cam?.target || [C[0], 40, C[1]] };
+    }
+    if (s.chapter && off < 1) { $('#film-title').textContent = s.chapter[0]; $('#film-sub').textContent = s.chapter[1];
       $('#film-card').classList.remove('in'); void $('#film-card').offsetWidth; $('#film-card').classList.add('in'); }
-    const vp = $('#film-veri'); if (vp) { vp.innerHTML = (s.veri || []).map(([k, v]) => `<div><small>${k}</small><b>${v}</b></div>`).join(''); vp.classList.remove('in'); void vp.offsetWidth; vp.classList.toggle('in', !!s.veri?.length); }
+    else $('#film-card').classList.remove('in');
+    const vp = $('#film-veri'); if (vp) { vp.innerHTML = (s.veri || []).map(([a, b]) => `<div><small>${a}</small><b>${b}</b></div>`).join(''); vp.classList.remove('in'); void vp.offsetWidth; vp.classList.toggle('in', !!s.veri?.length); }
     $('#film-cap').textContent = s.text; $('#film-cap').classList.remove('in'); void $('#film-cap').offsetWidth; $('#film-cap').classList.add('in');
-    $('#film-n').textContent = `${F.film.title} · ${F.i + 1} / ${F.shots.length}`;
-    let spoke = !voice || !ctx.speak || !!F.film.fixed, timed = false;   // sabit süreli filmde (sunum) anlatım beklenmez, zamanlama kaymaz
-    const go = () => { if (F?.tok !== tok || tok.sent || !(spoke && timed)) return; tok.sent = true; F.timer = setTimeout(next, 700); };
-    setTimeout(() => { timed = true; go(); }, F.dur * 1000);
-    if (!spoke) { setTimeout(() => { if (F?.tok === tok) ctx.speak(s.text, () => { spoke = true; go(); }); }, 500); setTimeout(() => { spoke = true; go(); }, (F.dur + 14) * 1000); }   // ses takılırsa da ilerle
-    ui();
+    $('#film-n').textContent = `${F.film.title} · ${k + 1} / ${F.shots.length}`;
+    void tok; ui();
   }
   const v = new THREE.Vector3(), tv = new THREE.Vector3();
-  // --- oynatıcı denetimleri: durdur/devam, önceki/sonraki sahne, çubukta tıklanan yere atla
-  function goto(k) {
+  const shotAt = (t) => { let k = -1; F.starts.forEach((s0, j) => { if (s0 <= t) k = j; }); return k; };
+  // --- oynatıcı: video gibi. Durdur/devam kaldığı yerden; çubukta tıklanan saniyeye atlar; sahne başına dönmez.
+  function seekTo(t) {
     if (!F) return;
-    k = Math.max(0, Math.min(F.shots.length - 1, k));
-    clearTimeout(F.timer); F.tok = null; ctx.stopVoice?.();
-    F.paused = false; F.i = k - 1; F.t0 = performance.now() - F.starts[k] * 1000;
-    $('#film-card').classList.remove('in');
-    next();
+    F.at = Math.max(0, Math.min(t, F.total - 0.05)); F.t0 = performance.now();
+    const k = shotAt(F.at);
+    if (k < 0) { F.i = -1; ctx.stopVoice?.(); if (ctx.hide3d) { ctx.hide3d = false; UF.hide(); } }
+    else enter(k, F.at - F.starts[k]);
+    tick(0, true);
   }
-  function pause(v) {
+  function pause(want) {
     if (!F) return;
-    const want = v ?? !F.paused;
+    want = want ?? !F.paused;
     if (want === F.paused) return;
-    if (want) { F.paused = true; F.pausedAt = performance.now(); clearTimeout(F.timer); F.tok = null; ctx.stopVoice?.(); api.play(false); ui(); }
-    else goto(Math.max(F.i, 0));   // devam: içinde bulunulan sahne baştan (anlatım yarıda kalmasın)
+    const s = F.shots[F.i];
+    if (want) { F.at = clock(); F.paused = true; ctx.pauseVoice?.(); api.play(false); UF.pause(true); }
+    else {
+      F.t0 = performance.now(); F.paused = false;
+      if (F.vs) ctx.resumeVoice?.();
+      if (s && !s.urun) api.play(!!s.play);
+      UF.pause(false);
+    }
+    ui();
   }
-  const prev = () => { if (!F) return; goto(F.t > 3 || F.paused ? F.i : F.i - 1); };
+  const goto = (k) => { if (F) seekTo(F.starts[Math.max(0, Math.min(F.shots.length - 1, k))]); };
+  const prev = () => { if (!F) return; goto(F.i < 0 ? 0 : F.t > 3 ? F.i : F.i - 1); };
   const fwd = () => { if (!F) return; if (F.i >= F.shots.length - 1) stop(); else goto(F.i + 1); };
-  function seek(frac) {
-    if (!F) return;
-    const t = frac * F.total; let k = 0;
-    F.starts.forEach((s0, j) => { if (s0 <= t) k = j; });
-    goto(k);
-  }
+  const seek = (frac) => { if (F) seekTo(frac * F.total); };
   function ui() {
     const b = $('#film-play'); if (b) { b.textContent = F?.paused ? '▶' : '❚❚'; b.title = F?.paused ? 'Devam (boşluk)' : 'Durdur (boşluk)'; }
     document.body.classList.toggle('film-paused', !!F?.paused);
@@ -295,22 +339,32 @@ export function createFilm(ctx) {
     if (!F?.seg) return; let n = 0; F.seg.forEach((g, m) => { if (g.j <= F.i) n = m; });
     document.querySelectorAll('#film-marks b').forEach((b) => b.classList.toggle('on', +b.dataset.n === n));
   }
-  function update(dt) {
-    if (!F) return;
-    if (F.paused) return;
-    F.t += dt;
-    const el = Math.min((performance.now() - F.t0) / 1000, F.total);
+  function tick(dt, still) {
+    const el = Math.min(clock(), F.total);
     $('#film-time').textContent = `${mmss(el)} / ${mmss(F.total)}`; $('#film-bar').style.width = `${(100 * el / F.total).toFixed(2)}%`;
+    if (F.paused && !still) return;
+    if (el >= F.total - 0.05 && !F.paused) { stop(); return; }
+    const k = shotAt(el);
+    if (k < 0) return;   // açılış kartı
+    if (k !== F.i) enter(k, el - F.starts[k]);
+    const s = F.shots[k]; F.t = el - F.starts[k];
+    // anlatım: sahne başından VD sn sonra; sarıldıysa kayıtlı sesin o saniyesinden
+    if (!F.paused && voice && ctx.speak && !F.vs && F.t >= VD && F.t < F.dur) {
+      F.vs = true; const from = F.t - VD, d = ctx.voiceDur?.(s.text);
+      if (from < 0.4 || (d && from < d - 0.3)) ctx.speak(s.text, null, from);
+    }
+    if (s.kat && D.katilim) { const j = Math.min(D.katilim.length - 1, Math.floor((F.t - 0.6) / 1.5)); if (j >= 0 && j !== F.katI) { F.katI = j; api.setKatilim(D.katilim[j].participation); } }
     if (F.grow) B.uni.uGrow.value = F.grow[0] + (F.grow[1] - F.grow[0]) * ease(Math.min(F.t / (F.dur * 0.8), 1));
     const c = F.cam; if (!c) return;
-    const k = Math.min(F.t / F.dur, 1), r = Math.PI / 180, hd = (c.h0 + (c.h1 - c.h0) * k) * r, tl = c.tilt * r;
+    const q = Math.min(F.t / F.dur, 1), r = Math.PI / 180, hd = (c.h0 + (c.h1 - c.h0) * q) * r, tl = c.tilt * r;
     const tg = c.tgt || [W.controls.target.x, W.controls.target.y, W.controls.target.z];
     v.set(tg[0] + c.dist * Math.sin(tl) * Math.sin(hd), tg[1] + c.dist * Math.cos(tl), tg[2] + c.dist * Math.sin(tl) * Math.cos(hd));
-    // yumuşak takip: sahne değişince kamera kayarak yeni yörüngeye girer
-    const a = Math.min(dt * 1.6, 1);
+    // yumuşak takip: sahne değişince kamera kayarak yeni yörüngeye girer; sarınca hemen yerine oturur
+    const a = still ? 1 : Math.min(dt * 1.6, 1);
     W.camera.position.lerp(v, a); W.controls.target.lerp(tv.set(...tg), a);
   }
+  function update(dt) { if (F) tick(dt, false); }
   // seslendirme için bütün metinler (scripts/film_sesleri.py okur)
   const texts = () => Object.fromEntries(Object.entries(FILMS).filter(([k]) => k !== 'tam' && k !== 'sunum').map(([k, f]) => [k, f.shots().map((x) => x.text)]));
-  return { FILMS, texts, duration, mmss, play, stop, update, pause, prev, next: fwd, seek, get active() { return !!F; }, get paused() { return !!F?.paused; }, setVoice(x) { voice = x; } };
+  return { FILMS, texts, duration, mmss, play, stop, update, pause, prev, next: fwd, seek, preload: () => UF.load(), get studioReady() { return UF.ready; }, get active() { return !!F; }, get paused() { return !!F?.paused; }, setVoice(x) { voice = x; } };
 }

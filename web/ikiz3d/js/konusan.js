@@ -52,10 +52,12 @@ export async function initTalk(ctx) {
     route(el); ctx.speaking = true; $('#talk').classList.add('speaking');
     el.play().catch(() => { if (!fin) { fin = true; ctx.speaking = false; fallback(); } });
   }
-  async function say(text, done) {
+  // from: kayıtlı sesin kaçıncı saniyesinden (film sarılınca ya da devam edince)
+  async function say(text, done, from = 0) {
     stopVoice(); const my = ++seq;
     const key = fnv(text);
-    if (manifest && manifest[key]) { audio = new Audio(`ses/${key}.m4a`); return playEl(audio, done, () => speak(text, done)); }
+    if (manifest && manifest[key]) { audio = new Audio(`ses/${key}.m4a${from > 0.05 ? `#t=${from.toFixed(2)}` : ''}`); return playEl(audio, done, () => (from > 0.4 ? done?.() : speak(text, done))); }
+    if (from > 0.4) { done?.(); return; }   // kayıtsız metin ortasından okunamaz
     if (liveVoice) {
       try {
         const r = await fetch('/api/ses', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ metin: text }) });
@@ -66,10 +68,14 @@ export async function initTalk(ctx) {
     }
     speak(text, done);
   }
+  // durdur / devam: kayıtlı ses kaldığı yerden sürer
+  function pauseVoice() { try { audio?.pause(); } catch { /* yok */ } try { speechSynthesis.pause(); } catch { /* yok */ } ctx.speaking = false; }
+  function resumeVoice() { if (audio && !audio.ended && audio.paused) { ctx.speaking = true; audio.play().catch(() => {}); } try { speechSynthesis.resume(); } catch { /* yok */ } }
   function stopVoice() { seq++; try { audio?.pause(); } catch { /* yok */ } audio = null; ctx.speaking = false; try { speechSynthesis.cancel(); } catch { /* yok */ } }
   // müzik: projenin özgün müziği, anlatım sırasında kısılır
   ctx.music = {
     start() {
+      if (new URLSearchParams(location.search).get('film') === 'sunum') return;   // sunum filminde müzik yok
       if (!music) { music = new Audio('ses/muzik.mp3'); music.loop = true; route(music, false); }
       music.volume = 0; music.currentTime = 0; music.play().catch(() => {}); this.on = true;
     },
@@ -96,7 +102,7 @@ export async function initTalk(ctx) {
     for (let i = 0; i < buf.length; i++) { const x = (i / (buf.length - 1)) * w, y = h / 2 + ((buf[i] - 128) / 128) * h * 0.9; i ? g.lineTo(x, y) : g.moveTo(x, y); }
     g.stroke();
   };
-  ctx.speak = say; ctx.stopVoice = stopVoice; ctx.voiceDur = (text) => manifest?.[fnv(text)] ?? null;
+  ctx.speak = say; ctx.stopVoice = stopVoice; ctx.pauseVoice = pauseVoice; ctx.resumeVoice = resumeVoice; ctx.voiceDur = (text) => manifest?.[fnv(text)] ?? null;
 
   // --- ses: Türkçe tanıma
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;

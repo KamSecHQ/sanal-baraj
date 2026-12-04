@@ -103,3 +103,8 @@ body.speaking #u-voice { box-shadow: 0 0 0 3px rgba(66,185,221,.35); }
 @media (max-width: 820px) { #u-home { display: none; } }
 /* ?yazi=0: kartın açıklama metni gizli, başlık ve veriler kalır */
 body.no-yazi #u-text { display: none; }
+
+/* gömülü stüdyo (?gom=1): 3B ikizin sunum filminin içinde; denetimleri film yönetir, alt yazıyı film gösterir */
+body.gom #u-top, body.gom #u-steps, body.gom #u-bar, body.gom #u-talk, body.gom #u-load, body.gom #u-text { display: none !important; }
+body.gom #u-card { top: calc(9vh + 18px); max-height: calc(100vh - 18vh - 190px); }
+body.gom #u-hud { top: calc(9vh + 18px); }

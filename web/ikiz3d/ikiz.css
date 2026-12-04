@@ -390,3 +390,7 @@ body.gomulu .back-btn, body.film .back-btn, body.gomulu #split-x, body.film #spl
 #film-veri b { display: block; font: 800 clamp(20px, 2vw, 30px)/1.2 'Archivo', sans-serif; color: #fff; font-variant-numeric: tabular-nums; }
 /* ?yazi=0: alt yazılar kapalı, veri paneli kalır */
 body.no-yazi #film-cap, body.no-yazi #caption, body.no-yazi #wave { display: none !important; }
+
+/* sunum filminin stüdyo bölümü: gömülü ürün stüdyosu, filmin şeritlerinin ve alt yazısının altında */
+#film-urun { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; z-index: 11; opacity: 0; pointer-events: none; transition: opacity .5s ease; background: transparent; }
+#film-urun.on { opacity: 1; }
