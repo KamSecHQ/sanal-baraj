@@ -156,6 +156,16 @@ export function createFilm(ctx) {
   const ORDER = ['ikiz', 'dolum', 'gunes', 'basinc', 'sizinti', 'enerji', 'kesinti', 'deprem', 'yagmur', 'gri', 'bilanco'];
   FILMS.tam = { title: 'Sanal Baraj', sub: 'İstanbul\'un altındaki baraj · tam film', shots: () =>
     ORDER.flatMap((id) => FILMS[id].shots().map((x, i) => (i === 0 ? { ...x, chapter: [FILMS[id].title, FILMS[id].sub] } : x))) };
+  // sunum filmi (?film=sunum): sunum sırasında arkada oynar, tam 5 dakika. Her bölümün çekirdek sahnesi ve sonucu kalır, ara
+  // açıklamalar çıkar. Sessiz: sunucular konuşur; anlatım ve müzik kapalı, alt yazı açık. Sahne süresi sabit (SUNUM_DUR).
+  const SUNUM = [['ikiz', ['Binalar', 'Boru şebekesi', 'Bodrum depoları', 'Bir gün']], ['dolum', ['Sabah tepesi', 'Bugün ↔ Sanal Baraj', 'Sonuç']],
+    ['gunes', ['Tarife ↔ piyasa', 'Sonuç']], ['basinc', ['Gece basıncı', 'Sonuç']], ['sizinti', ['Kontrollü yükleme', 'Olasılık']],
+    ['enerji', ['Mini türbin', 'Sonuç']], ['kesinti', ['Kesinti', 'Su dönünce']], ['deprem', ['Deprem', 'Mühür', 'Gün sonu']],
+    ['yagmur', ['Ön boşaltma', 'Sağanak']], ['gri', ['Arıtma', 'Sonuç']], ['bilanco', ['Toplam']]];
+  const SUNUM_DUR = 11.1;   // 2,6 sn başlık + 25 × (11,1 + 0,7) ≈ 4:58
+  FILMS.sunum = { title: 'Sanal Baraj', sub: '5 dakikalık özet', mute: true, shots: () =>
+    SUNUM.flatMap(([id, ks]) => FILMS[id].shots().filter((x) => ks.includes(x.k))
+      .map((x, i) => ({ ...x, dur: SUNUM_DUR, ...(i === 0 ? { chapter: [FILMS[id].title, FILMS[id].sub] } : {}) }))) };
 
   let F = null, voice = true;
   // süre: her sahne konuşma süresi kadar (en az 9 sn) + geçiş; başta 2,6 sn başlık kartı
@@ -179,7 +189,7 @@ export function createFilm(ctx) {
     marks(); ui();
     $('#film-time').textContent = `0:00 / ${mmss(F.total)}`; $('#film-bar').style.width = '0%';
     document.body.classList.add('film'); $('#film').hidden = false; W.controls.enabled = false;
-    ctx.music?.start();
+    if (!film.mute) ctx.music?.start();
     $('#film-title').textContent = film.title; $('#film-sub').textContent = film.sub;
     $('#film-card').classList.remove('in'); void $('#film-card').offsetWidth; $('#film-card').classList.add('in');
     F.timer = setTimeout(next, 2600);
@@ -207,7 +217,7 @@ export function createFilm(ctx) {
       $('#film-card').classList.remove('in'); void $('#film-card').offsetWidth; $('#film-card').classList.add('in'); }
     $('#film-cap').textContent = s.text; $('#film-cap').classList.remove('in'); void $('#film-cap').offsetWidth; $('#film-cap').classList.add('in');
     $('#film-n').textContent = `${F.film.title} · ${F.i + 1} / ${F.shots.length}`;
-    let spoke = !voice || !ctx.speak, timed = false;
+    let spoke = !voice || !ctx.speak || !!F.film.mute, timed = false;   // sessiz filmde anlatım beklenmez
     const go = () => { if (F?.tok !== tok || tok.sent || !(spoke && timed)) return; tok.sent = true; F.timer = setTimeout(next, 700); };
     setTimeout(() => { timed = true; go(); }, F.dur * 1000);
     if (!spoke) { setTimeout(() => { if (F?.tok === tok) ctx.speak(s.text, () => { spoke = true; go(); }); }, 500); setTimeout(() => { spoke = true; go(); }, (F.dur + 14) * 1000); }   // ses takılırsa da ilerle
@@ -275,6 +285,6 @@ export function createFilm(ctx) {
     W.camera.position.lerp(v, a); W.controls.target.lerp(tv.set(...tg), a);
   }
   // seslendirme için bütün metinler (scripts/film_sesleri.py okur)
-  const texts = () => Object.fromEntries(Object.entries(FILMS).filter(([k]) => k !== 'tam').map(([k, f]) => [k, f.shots().map((x) => x.text)]));
+  const texts = () => Object.fromEntries(Object.entries(FILMS).filter(([k]) => k !== 'tam' && k !== 'sunum').map(([k, f]) => [k, f.shots().map((x) => x.text)]));
   return { FILMS, texts, duration, mmss, play, stop, update, pause, prev, next: fwd, seek, get active() { return !!F; }, get paused() { return !!F?.paused; }, setVoice(x) { voice = x; } };
 }

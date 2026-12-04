@@ -637,7 +637,8 @@ $('#film-next').onclick = () => FILM.next();
 $('#film-prog').onclick = (e) => { const r = e.currentTarget.getBoundingClientRect(); FILM.seek((e.clientX - r.left) / r.width); };
 $('#btn-film').onclick = () => FILM.play('ikiz');
 $('#btn-tamfilm').onclick = () => FILM.play('tam');
-setTimeout(() => { $('#btn-film').textContent = `🎬 Dijital ikiz · ${FILM.mmss(FILM.duration('ikiz'))}`; $('#btn-tamfilm').textContent = `🎬 Tam film · ${FILM.mmss(FILM.duration('tam'))}`; }, 1500);
+$('#btn-sunumfilm').onclick = () => FILM.play('sunum');
+setTimeout(() => { $('#btn-film').textContent = `🎬 Dijital ikiz · ${FILM.mmss(FILM.duration('ikiz'))}`; $('#btn-tamfilm').textContent = `🎬 Tam film · ${FILM.mmss(FILM.duration('tam'))}`; $('#btn-sunumfilm').textContent = `🎬 Sunum filmi · ${FILM.mmss(FILM.duration('sunum'))}`; }, 1500);
 initTalk(ctx);
 
 // --- vitrin modu: 40 sn dokunulmazsa kamera dron gibi ilçenin çevresinde döner, kipler sırayla değişir
@@ -738,7 +739,7 @@ function firstFrame() {
   };
   if (QS.get('tur') === '1') { overlay(`<span>▶</span><b>Sunum turu</b><small>Bütün fikirler sırayla · anlatımlı</small>`, () => startTour()); return; }
   if (FILM_Q && FILM.FILMS[FILM_Q]) {
-    const lbl = () => `<span>▶</span><b>${FILM.FILMS[FILM_Q].title || 'Film'}</b><small>Filmi başlat · ${FILM.mmss(FILM.duration(FILM_Q))} · sesli</small>`;
+    const lbl = () => `<span>▶</span><b>${FILM.FILMS[FILM_Q].title || 'Film'}</b><small>Filmi başlat · ${FILM.mmss(FILM.duration(FILM_Q))} · ${FILM.FILMS[FILM_Q].mute ? 'sessiz, sunum arkası' : 'sesli'}</small>`;
     const b = overlay(lbl(), () => FILM.play(FILM_Q));
     setTimeout(() => { if (b.isConnected) b.innerHTML = lbl(); }, 1500);   // ses süreleri yüklenince doğru süre
     return;
