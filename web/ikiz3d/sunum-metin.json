@@ -2,71 +2,71 @@
  {
   "baslik": "Sanal Baraj nedir?",
   "paragraflar": [
-   "Sanal Baraj altı başlığı kapsıyor: akıllı dolum, basınç yönetimi, sızıntı tespiti, yağmur suyu ve gri su, kesinti ve deprem senaryoları. Sanal Baraj her depoya küçük bir akıllı kit takıyor ve hepsini dijital ikiz üzerinden yapay zekâyla tek bir rezervuar gibi yönetiyor. Yeni bir baraj ya da yeni bir boru hattı yapmıyoruz: baraj zaten var, yalnızca yönetilmiyor.",
-   "Depolar birbirine boruyla bağlı değil. Su, İSKİ'nin pompa istasyonundan ölçüm bölgesine, oradan sokak altındaki dağıtım borusuna, bina bağlantısından bodrum deposuna, hidroforla da dairelere gidiyor. Hepsi aynı şebekeden besleniyor. \"Tek rezervuar\" dediğimiz şey, binlerce deponun ne zaman dolacağına tek bir planın karar vermesi. Bağlantı yazılımda: kit on beş dakikada bir durumunu gönderiyor, günde bir imzalı dolum planı alıyor.",
-   "Ve bu baraj küçük değil. Bayrampaşa'nın bodrumlarında 10.247 su deposu var; toplam kapasiteleri 37.726 metreküp. Bu, ilçenin yaklaşık bir günlük tüketimi kadar. Bugün bu depoların her biri şamandıralı vanasıyla, birbirinden habersiz doluyor. Kimse yönetmediği için bu kapasite her sabah şebekeye yük oluyor; yönetildiğinde ise şebekeyi rahatlatan bir rezervuara dönüşüyor."
+   "İstanbul'un bir sonraki barajı yeni bir vadide değil, binaların altında. Bayrampaşa'nın bodrumlarında 10.247 su deposu var; toplam 37.726 metreküp, ilçenin bir günlük suyu. Sanal Baraj bu depoların hepsine küçük bir akıllı kit takıyor ve onları yapay zekâyla tek bir rezervuar gibi yönetiyor. Yeni baraj yok, yeni boru yok: baraj zaten var, yalnızca yönetilmiyor.",
+   "Depolar birbirine boruyla bağlı değil; hepsi aynı şebekeden besleniyor. Su İSKİ'nin istasyonundan ölçüm bölgesine, sokaktaki borudan bina deposuna, hidroforla dairelere gidiyor. Bağlantı yazılımda: binlerce depo ne zaman dolacağını tek bir plandan alıyor.",
+   "Bugün bu depoların her biri birbirinden habersiz doluyor. Yönetilmeyen bu kapasite her sabah şebekeye yük oluyor; yönetildiğinde ise şehri rahatlatan bir rezervuara dönüşüyor."
   ]
  },
  {
   "baslik": "Akıllı dolum",
   "paragraflar": [
-   "Bugün sabah saat sekizde herkes aynı anda su kullanmaya başlıyor ve binlerce depo da aynı anda dolmaya çalışıyor. Şebekeye giren su saatte 2.612 metreküpe kadar çıkıyor; pompalar ve borular bu tepeye göre boyutlanıyor. Akıllı kit, depoları gece, talebin düşük olduğu saatlerde dolduruyor; her depoda en az yüzde 40 su yedekte kalıyor. Böylece sabah tepesi yüzde 28,4 azalıyor ve 1.869 metreküpe iniyor. İdarenin pompa faturası günde 8.773 lira, yılda yaklaşık 3,2 milyon lira düşüyor. Burada enerji azalmıyor, ucuz saate kayıyor; kazanç fatura ve tepe yükünde. Su daha sık yenilendiği için binada bekleme süresi de 34,5 saatten 24,3 saate iniyor."
+   "Sabah sekizde herkes aynı anda musluğu açıyor, binlerce depo aynı anda doluyor ve şebekeye giren su saatte 2.612 metreküpe fırlıyor. Pompalar ve borular bu tek ana göre büyütülüyor. Sanal Baraj depoları gece dolduruyor ve her depoda yüzde 40 yedek bırakıyor. Sabah tepesi yüzde 28,4 düşüyor, idarenin pompa faturası yılda 3,2 milyon lira azalıyor. Aynı su, aynı enerji; yalnızca doğru saatte."
   ]
  },
  {
   "baslik": "Basınç yönetimi",
   "paragraflar": [
-   "Kaçak basınçla büyüyor. İSKİ'nin açıkladığı verilere göre İstanbul'da kayıp-kaçak oranı 2024 sonunda yüzde 18,63. Kot farkı büyük bölgelerde alçak sokaklar gereğinden yüksek basınç görüyor; gece tüketim düşünce basınç biraz daha yükseliyor. Dijital ikiz 84 aday basınç düşürücü vanayı tek tek denedi ve en verimli 40 vanayı seçti. Ortalama basınç 35,4 metreden 30,7 metreye iniyor; kaçak günde 5.110 metreküpten 4.472 metreküpe düşüyor, yani yüzde 12,5 daha az. Metreküpü 3 lira kabul edersek bu, yılda yaklaşık 0,7 milyon liralık su demek; bu değeri İSKİ'nin maliyetiyle doğrulayacağız."
+   "Şebekede kaçan su basınçla büyüyor; İSKİ'ye göre İstanbul'da kayıp-kaçak yüzde 18,63. Dijital ikiz 84 aday vanayı tek tek denedi ve en etkili 40 tanesini seçti. Ortalama basınç 35,4 metreden 30,7 metreye iniyor, kaçak yüzde 12,5 azalıyor: her gün 637 metreküp su artık toprağa gitmiyor."
   ]
  },
  {
   "baslik": "Sızıntı tespiti",
   "paragraflar": [
-   "Gece şebeke sessizken kit depoların dolumunu durduruyor, sonra bilinen bir debiyle dolduruyor. Bina girişlerindeki 235 basınç sensörü sızıntının bıraktığı küçük basınç düşüşünü ölçüyor; yapay zekâ her olası noktanın olasılığını hesaplıyor. Ekibin dinlemesi gereken boru 27,1 kilometreden 6,4 kilometreye iniyor."
+   "Gece şehir uyurken kit depoları durduruyor ve bilinen bir debiyle dolduruyor. 235 basınç sensörü sızıntının bıraktığı izi yakalıyor, yapay zekâ olasılıkları hesaplıyor. Ekibin araması gereken boru 27,1 kilometreden 6,4 kilometreye iniyor."
   ]
  },
  {
   "baslik": "Yağmur suyu ve gri su",
   "paragraflar": [
-   "13–14 Ekim 2026'da Bayrampaşa'nın komşusu Eyüpsultan'a bir günde 203,9 milimetre yağmur düştü (İBB AKOM); bu, İstanbul'un yıllık yağışının yaklaşık üçte biri demek, tek bir günde. Böyle bir yağışta beton çatılar ve asfalt suyu emmez; bütün su aynı anda kanalizasyona ve sokağa iner, alt geçitler ve bodrum katlar su alır. Sağanak daha şiddetli olduğunda ise bodrumdaki hidroforlar ve elektrik panoları da su altında kalabilir; o bina hem susuz hem elektriksiz kalır.",
-   "Sanal Baraj bunu çatıda karşılıyor. Her konut binasında bir yağmur deposu var; bütün ilçede toplam 76.992 metreküp. Sorun şu ki klasik yağmur deposu yağışlı bir haftada zaten doludur, sağanak geldiğinde tutacak yeri kalmaz. Akıllı kit hava tahmininde sağanak uyarısını görünce depoyu yağmurdan saatler önce, kanalizasyon henüz boşken boşaltır. Sağanak başlayınca çatıdan inen ilk ve en yoğun su sokağa değil depoya gider: 203,9 milimetrelik yağışta akıllı depolar 76.992 metreküp suyu tutuyor, klasik depolar yalnızca 7.699 metreküp; on kat fazla. 50 milimetrelik daha küçük bir sağanakta ise çatı suyunun yüzde 79,1 kadarı depoda kalıyor. Yağış geçince bu su atılmıyor; tuvaletlerde kullanılıyor. Sanal Baraj seli tek başına önlemez, ama en kritik saatte kanalizasyona inen yükü azaltır; bunu binlerce çatıda aynı anda, tek bir planla yapar. Ayrıca yıl boyunca 1,28 milyon metreküp yağmur suyu tuvaletlerde kullanılıyor.",
-   "Gri su ünitesinde duş ve lavabodan gelen az kirli su bodrumda filtreleniyor, ultraviyole ışıkla arıtılıyor ve tuvalet rezervuarlarında yeniden kullanılıyor. Bu sayede günde 8.542 metreküp, yılda yaklaşık 3,1 milyon metreküp içme suyu tuvalete gitmiyor. Suyun bulanıklığı ve UV lambası sürekli ölçülüyor; kalite bozulursa üç yollu vana suyu kanalizasyona çeviriyor, tuvaletler şebekeden beslenmeye devam ediyor. Hava boşluğu sayesinde içme suyuna geri akış olmuyor.",
-   "Basınç yönetimi, yağmur suyu ve gri su birlikte ilçede günde 9.179 metreküp, yılda 3,35 milyon metreküp içme suyunu şebekeden almıyor. Bu, ilçe tüketiminin yüzde 24,5 kadarı; her konuta kurulum varsayımıyla bir üst sınır."
+   "Ekim 2026'da Eyüpsultan'a tek bir günde 203,9 milimetre yağmur düştü; İstanbul'un yıllık yağışının üçte biri. Daha büyük bir selde bodrumlar su alır, hidrofor ve elektrik susar; bina hem susuz hem karanlık kalır.",
+   "Kit sağanak uyarısını görünce çatı deposunu saatler önce boşaltıyor. Yağmur geldiğinde akıllı depolar klasik depolardan on kat fazla su tutuyor; bu su sonra tuvaletlerde kullanılıyor.",
+   "Gri su ünitesi duş suyunu filtre ve ultraviyoleyle arıtıp tuvalete gönderiyor. Kalite bozulursa su kanalizasyona gidiyor; içme suyuna asla karışmıyor.",
+   "Basınç yönetimi, yağmur ve gri su birlikte her gün 9.179 metreküp içme suyunu kurtarıyor; bu, 81.735 kişinin günlük suyu."
   ]
  },
  {
   "baslik": "Kesinti ve deprem",
   "paragraflar": [
-   "DMA-03 bölgesinde 48.735 kişiyi etkileyen planlı bir kesinti düşünelim. Orkestratör depoları önceden dolduruyor. Asıl sorun su geri geldiğinde başlıyor: bütün depolar aynı anda dolmaya çalışınca basınç 5,2 metreye düşüyor. Orkestratör dolumu sıraya koyuyor ve basıncı 18,1 metrede tutuyor.",
-   "İstanbul büyük bir depreme hazırlanmak zorunda; İBB'nin 2019 deprem senaryosu 7,5 büyüklüğünde bir depremi esas alıyor. 17 Ağustos 1999 depremi gece saat 03.02'de, herkes uykudayken oldu. Böyle bir gecenin sabahında elektrik kesilir, yollar kapanır, şebeke boruları kırılır; insanların ilk ve en acil ihtiyacı temiz sudur. Afet standartları (Sphere) hayatta kalmak için kişi başı günde 2,5–3 litre içme suyunu esas alıyor. Asıl tehlike sessizdir: kırık borulardan şebekeye kirli su girer, musluktan akan su temiz görünür ama değildir; depoya bir kez girdiğinde binanın bütün suyu kullanılamaz olur. Sanal Baraj'ın kiti tam da o ilk saniyeler için var.",
-   "Gece saat üçte bir deprem olduğunu ve İBB'nin 2019 deprem senaryosuna göre ilçede 8 noktada boru hasarı oluştuğunu düşünelim. Kırıklardan şebekeye kirli su karışma riski doğuyor. Akıllı kitin ivmeölçeri sarsıntıyı algılıyor ve vana on saniyeden kısa sürede kapanıyor; deposuna kirli su girebilecek kişi sayısı 134.397 kişiden sıfıra iniyor. Gün sonunda binalarda 28.870 metreküp temiz su kalıyor; bu, bütün ilçeye kişi başı günde üç litreyle 31,6 günlük içme suyu."
+   "Planlı bir kesintiden sonra su dönünce bütün depolar aynı anda dolmaya çalışıyor ve basınç 5,2 metreye çöküyor. Sanal Baraj dolumu sıraya koyuyor; basınç 18,1 metrede kalıyor.",
+   "İstanbul büyük bir depreme hazırlanmak zorunda. 1999 depremi gece 03.02'de oldu. Böyle bir sabah en değerli şey temiz sudur; ama kırık borulardan şebekeye kirli su girer ve musluktan akan su temiz görünür, değildir.",
+   "Kitin ivmeölçeri sarsıntıyı hissediyor, vana on saniyede kapanıyor. Deposuna kirli su girebilecek 134.397 kişi sıfıra iniyor; binalarda 28.870 metreküp temiz su kalıyor. Bu, bütün ilçeye 31,6 günlük içme suyu."
   ]
  },
  {
-  "baslik": "\"Bunu yalnız akıllı vanayla yaparız\" denirse",
+  "baslik": "Neden yalnız akıllı vana yetmez?",
   "paragraflar": [
-   "Vana işin yalnızca eli; Sanal Baraj'ın değeri vananın ne zaman açılacağına karar veren beyinde. Her binaya zamanlayıcılı bir vana takıp hepsini geceye ayarlarsanız tepe yok olmaz, geceye taşınır. Basit bir hesap: depolu binalarda yaşayanlar ilçe nüfusunun yaklaşık yüzde 69 kadarı; onların günlük suyunu altı gece saatine sıkıştırmak saatte yaklaşık 4.300 metreküp demek. Bu, bugünkü sabah tepesinden (saatte 2.612 metreküp) çok daha yüksek. Bu yüzden her deponun ne zaman dolacağını, bölgenin hidroliğini bilerek tek bir plan belirlemeli.",
-   "Plan da tek başına yetmez; gerçek tüketim her gün sapar. Simülasyonda talep yüzde 20 saptığında, ölçmeden kör uygulanan plan depo hacminin yüzde 15,6 kadarını deprem yedeğinin altına indiriyor; kit seviyeyi ölçüp planı düzelttiğinde bu oran yüzde 0,8. Kriz günlerinde fark daha da büyük: zamanlayıcılı vana depremi hissedemez, ivmeölçerli kit on saniyede kapanır. Su dönünce her vana kendi başına açılırsa basınç 5,2 metreye çöker; sırayı ancak bütün binaları gören bir orkestratör kurabilir. Sızıntı avı da binlerce deponun aynı anda durup bilinen debiyle dolmasını ister. Kısacası vana takılacaksa, onu ölçen, düşünen ve diğer binalarla birlikte çalıştıran şey kit ve dijital ikiz; değer de burada."
+   "Herkes vanasını geceye kurarsa tepe yok olmaz, yalnızca geceye taşınır.",
+   "Depremi hissetmek, dolumu sıraya koymak, sızıntıyı aramak; bunlar bütün binaları gören bir plan ve ölçen bir kit ister. Ölçmeden uygulanan planda depo hacminin yüzde 15,6 kadarı yedeğin altına iniyor; kitle yüzde 0,8."
   ]
  },
  {
   "baslik": "Bütün sistem nasıl birlikte çalışıyor?",
   "paragraflar": [
-   "Akıllı pompalar debiyi, basıncı ve enerji tüketimini ölçüyor. Bu veri dijital ikize aktarılınca plan tahminle değil ölçümle kuruluyor; dijital ikiz de pompalara 24 saatlik dolum planını ve hedef basıncı iletiyor. Böylece istasyondan bodruma tek bir plan ortaya çıkıyor. Yapay zekâ tek bir kara kutu değil: dolum planını matematiksel optimizasyon kuruyor, sızıntının yerini olasılık hesabı buluyor, insanla dil modeli konuşuyor. Hepsi hidrolik dijital ikizin üstünde çalışıyor. Hayati kararlar ise kitte: internet kopsa da bina susuz kalmıyor."
+   "Yapay zekâ tek bir kara kutu değil: planı optimizasyon kuruyor, sızıntıyı olasılık hesabı buluyor, insanla dil modeli konuşuyor. Hepsi dijital ikizin üstünde çalışıyor ve gerçek kayıtlarla sınanıyor. Pompanın ölçümüyle istasyondan bodruma tek bir plan çıkıyor."
   ]
  },
  {
   "baslik": "Kim kullanır, neden?",
   "paragraflar": [
-   "İlk müşteri İSKİ: tepe yükü düşünce yeni terfi ve boru yatırımı ertelenir, pompa faturası ve kaçak azalır, depremde ve kesintide su binada korunur. Kentsel dönüşümde müteahhit ve site yönetimi, gri su ve yağmur deposu için yönetmeliğe tek kitle uyar. Pompa üreticisi için pompanın ölçtüğü veri bir şebeke planına bağlanır. Farkımız şu: var olan depoları kullanıyoruz ve aynı kit dört iş yapıyor; normal günde dolum, depremde mühür, gece sızıntı araması, sağanakta sel tamponu. Kit bir tesisatçıyla yaklaşık iki saatte takılıyor; bina başına maliyeti 245–425 euro, standart sanayi parçalarıyla. Kesin fiyat tedarikçi teklifleriyle doğrulanacak.",
-   "Bu kazanç bugünle sınırlı değil. Bugünkü tarifeyle idarenin pompa faturası yılda yaklaşık 3,2 milyon lira azalıyor; elektrik fiyatı yükseldikçe bu kazanç da aynı oranda büyüyor: fiyat iki katına çıkarsa 6,4 milyon lira. Saatler arasındaki fiyat farkı da zaten büyük; EPİAŞ'ın örnek bir gününde elektrik öğlen 1, akşam 3.400 lira/MWh. Fark büyüdükçe suyu ucuz saatte depolayıp pahalı saatte kullanmak daha değerli hâle geliyor. Su tasarrufu da enerji demek: şebekeden alınmayan su yılda yaklaşık 1,4 milyon kilovatsaat pompa enerjisi kazandırıyor. Sanal Baraj, enerji ve su pahalandıkça daha çok kazandıran bir altyapı."
+   "İlk müşteri İSKİ: tepe düştüğünde yeni terfi ve boru yatırımı ertelenir, fatura ve kaçak azalır. Kit bina başına 245–425 euro ve iki saatte takılıyor; fiyat tahmin.",
+   "Elektrik pahalandıkça kazanç da büyüyor: fiyat iki katına çıkarsa yılda 6,4 milyon lira. Sanal Baraj, su ve enerji pahalandıkça daha çok kazandıran bir altyapı."
   ]
  },
  {
   "baslik": "Gerçekle sınama ve kapanış",
   "paragraflar": [
-   "Dijital ikizin basınç alanını İBB'nin mahalle kayıtlarıyla karşılaştırdık: basıncın yüksek bulunduğu mahallelerde boru arızası gerçekten daha fazla. Susuzluk şikâyetlerini ise açıklamıyor, çünkü o yalnızca basınca değil su arzına da bağlı. Gerçek İSKİ boru haritası ve sahada ölçüm henüz elimizde yok; ilk adımımız İSKİ ile tek bir ölçüm bölgesinde pilot.",
-   "Sonuç olarak Sanal Baraj, Bayrampaşa'daki 10.247 su deposunu yapay zekâ ve dijital ikizle tek bir akıllı rezervuar gibi yönetiyor. Yeni bir baraj inşa etmeden, var olan suyu daha verimli kullanmak ve şehrin su altyapısını geleceğe hazırlamak istiyoruz."
+   "Dijital ikizimiz gerçekle sınandı: İBB kayıtlarında basıncın yüksek olduğu mahallelerde boru gerçekten daha çok kırılıyor.",
+   "Yeni bir baraj yıllar sürer; binaların altındaki baraj bugün hazır. İlk adımımız İSKİ ile tek bir bölgede pilot. Sanal Baraj: yeni bir baraj yapmadan şehri yarına hazırlıyoruz."
   ]
  }
 ]

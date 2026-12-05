@@ -236,7 +236,7 @@ export function createFilm(ctx) {
     }).join('') + `<div class="gr-leg"><span class="off">Bugün</span><span class="on">Sanal Baraj</span></div><small>Fiyat çarpanı senaryo; kazanç fiyatla birlikte büyür</small>`,
   };
   // hangi paragrafta hangi grafik: 'bölüm-paragraf' → parça parça liste (son öğe tekrar eder)
-  const GRAFIK_PLAN = { '1-0': ['tepe', 'tepe', 'fatura'], '2-0': ['kacak'], '6-0': ['tepe'], '8-1': ['fiyat'] };
+  const GRAFIK_PLAN = { '1-0': ['tepe', 'fatura'], '2-0': ['kacak'], '6-0': ['tepe'], '8-1': ['fiyat'] };
   // gömülü ürün stüdyosu: sunum filminin son bölümü. Arka planda bir kez yüklenir; yalnız kendi sahnelerinde çizer.
   const UF = {
     el: null, ready: false, data: null, wait: null,
@@ -259,7 +259,7 @@ export function createFilm(ctx) {
   // sunum simülasyonu (?film=sunum): alt yazılar takımın iki sayfalık konuşma metni (web/ikiz3d/sunum-metin.json, scripts/
   // iki_sayfa_metin.py üretir), sırasıyla. Ses yok. Her paragraf cümle sınırından okunur parçalara bölünür; her parçanın süresi
   // kelime sayısıyla orantılı, toplam tam 5 dk (SUNUM_SN_TOPLAM). Sahneler paragraf paragraf PLAN'dan; veri kartları VERI'den.
-  const SUNUM_SN_TOPLAM = 300, SUNUM_GAP = 0.25, PARCA = 45;   // sunum tam 5 dk; sahne arası; bir parçada en çok kelime
+  const SUNUM_SN_TOPLAM = 300, SUNUM_GAP = 0.25, PARCA = 28;   // sunum tam 5 dk; sahne arası; bir parçada en çok kelime
   let METIN = null;
   const metinYukle = () => METIN ? Promise.resolve(METIN) : fetch('sunum-metin.json').then((r) => r.json()).then((m) => (METIN = m)).catch(() => (METIN = []));
   const sh = (id, k, extra = {}) => { const x = FILMS[id].shots().find((y) => y.k === k); return { ...x, ...extra, vk: `${id}:${k}` }; };
