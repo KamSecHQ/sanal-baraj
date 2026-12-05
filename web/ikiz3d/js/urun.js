@@ -882,7 +882,7 @@ function buildIklim() {
 const E = S.energy, Q = S.quake, G = S.gray, C = S.counts;
 const turbW = (E.turbine_kwh_d * 1000) / 24 / E.tank_buildings;
 const sg = (v) => `${v < 0 ? '−' : '+'}%${nf(Math.abs(v), 1)}`;   // işaretli yüzde
-const CMP = S.comparison, yTL = (CMP.pump_tl.off - CMP.pump_tl.on) * 365 / 1e6, solarPct = 100 * (S.solar.ptf_tl.solar / S.solar.ptf_tl.off - 1);
+const CMP = S.comparison, yTL = (CMP.pump_tl.off - CMP.pump_tl.on) * 365 / 1e6, yOff = CMP.pump_tl.off * 365 / 1e6, yOn = CMP.pump_tl.on * 365 / 1e6, solarPct = 100 * (S.solar.ptf_tl.solar / S.solar.ptf_tl.off - 1);
 const spec = (rows) => rows.map(([k, v]) => `<div class="spec"><span>${k}</span><b>${v}</b></div>`).join('');
 const COST = [['Motorlu küresel vana', 60, 90], ['Basınç transmitteri', 40, 70], ['Seviye sensörü', 35, 80], ['ESP32-S3 + LTE-M modem', 25, 40],
   ['MEMS ivmeölçer', 10, 20], ['LiFePO₄ batarya, 24 V besleme', 25, 40], ['IP65 kutu ve bağlantılar', 20, 35], ['Montaj (~2 saat tesisatçı)', 30, 50]];
@@ -976,6 +976,13 @@ const PRODUCTS = [
       text: 'Akıllı pompalar debiyi, basıncı ve enerjiyi zaten ölçüyor. Bu veri dijital ikize akarsa plan tahminle değil ölçümle kurulur; ikiz de pompaya 24 saatlik dolum planını ve hedef basıncı verir. İstasyondan bodruma tek bir plan.',
       specs: () => spec([['Pompadan ikize', 'debi, basınç, güç, çalışma süresi, arıza'], ['İkizden pompaya', '24 saatlik plan, hedef basınç'], ['Bağlantı', 'Modbus ya da BACnet (yaygın bina protokolleri)'],
         ['Durum', 'öneri; bir pompa üreticisiyle henüz denenmedi']]), src: ['tasarım'] },
+    { title: 'Elektrik pahalanırsa', kicker: 'Bugün ↔ Sanal Baraj · fiyat senaryosu', cam: [[0.8, 3.4, 7.4], [-0.6, 1.6, 0]], dur: 16, hud: 'tarife',
+      text: `Kazanç elektrik fiyatıyla birlikte büyür. Bugünkü tarifeyle idarenin pompa faturası yılda ${nf(yOff, 1)} milyon lira, Sanal Baraj ile ${nf(yOn, 1)} milyon lira. Elektrik bir buçuk katına çıkarsa fark ${nf(1.5 * yTL, 1)} milyon, iki katına çıkarsa ${nf(2 * yTL, 1)} milyon lira olur. Saatler arasındaki fiyat farkı açıldıkça ucuz saatte depolamak daha da değerli: örnek günde elektrik öğlen ${nf(Math.min(...S.solar.price_tl_mwh))}, akşam ${nf(Math.max(...S.solar.price_tl_mwh))} TL/MWh.`,
+      specs: () => spec([['Elektrik fiyatı', 'bugün → Sanal Baraj (milyon TL/yıl)'],
+        ...[1, 1.5, 2].map((k) => [`× ${nf(k, k % 1 ? 1 : 0)}`, `${nf(k * yOff, 1)} → ${nf(k * yOn, 1)} · fark ${nf(k * yTL, 1)}`]),
+        ...(IK ? [['Daha az basılan sudan net enerji', `${nf(IK.net_kwh_d * 365 / 1e6, 2)} milyon kWh/yıl`]] : []),
+        ['Örnek gün (EPİAŞ)', `öğlen ${nf(Math.min(...S.solar.price_tl_mwh))} · akşam ${nf(Math.max(...S.solar.price_tl_mwh))} TL/MWh`]]),
+      src: ['simülasyon', 'tarife yaklaşık', 'fiyat çarpanı senaryo', 'EPİAŞ'] },
   ] },
   { id: 'gri', name: 'Gri su ünitesi', icon: '♻', build: buildGray, camK: 1.45, chapters: [
     { grp: 'Başlangıç', title: 'İçme suyu tuvalete gidiyor', kicker: 'Sorun', cam: [[2.4, 3.2, 4.4], [1.6, 2.5, 0]], dur: 10,

@@ -154,6 +154,7 @@
   "Konuşan Su. İşletmeci ikize sorar: \"Gece depolar nasıl doluyor?\" Konuşan Su yanıtı simülasyondan okur, ikizi kendisi yönetir (kip, saat, film).",
   "Senaryolar. Aynı ikiz normal günü, kesintiyi, depremi, sızıntıyı, güneşle dolumu, yağmuru ve gri suyu dener; her karar önce burada sınanır.",
   "Hepsi birlikte. Veriden modele, modelden plana, plandan kite. Kitten gelen ölçüm yeniden modele döner: ikiz şehirle birlikte yaşar.",
-  "Gerçekle sınama. İkizin basınç alanını İBB'nin mahalle kayıtlarıyla karşılaştırdık. Basıncın yüksek bulunduğu mahallelerde boru arızası gerçekten daha çok. Susuzluk şikâyetini ise açıklamıyor; o, modelde olmayan arz tarafından geliyor."
+  "Gerçekle sınama. İkizin basınç alanını İBB'nin mahalle kayıtlarıyla karşılaştırdık. Basıncın yüksek bulunduğu mahallelerde boru arızası gerçekten daha çok. Susuzluk şikâyetini ise açıklamıyor; o, modelde olmayan arz tarafından geliyor.",
+  "Elektrik pahalanırsa. Kazanç elektrik fiyatıyla birlikte büyür. Bugünkü tarifeyle idarenin pompa faturası yılda 35,6 milyon lira, Sanal Baraj ile 32,4 milyon lira. Elektrik bir buçuk katına çıkarsa fark 4,8 milyon, iki katına çıkarsa 6,4 milyon lira olur. Saatler arasındaki fiyat farkı açıldıkça ucuz saatte depolamak daha da değerli: örnek günde elektrik öğlen 1, akşam 3.400 TL/MWh."
  ]
 }
