@@ -40,6 +40,44 @@ Kurallar:
   pilot; gunes için on / solar; sizinti için dense / sparse / meter; yagmur için e0 / e1 / e2 (50, 100, 203,9 mm).
 """
 
+# Jüri soruları için: sunumun ana çizgisi (dijital ikiz, İSKİ ilk müşteri, yukarıdan aşağı) ve dürüst sınırlar.
+# Rakamlar burada yok; hepsi SİMÜLASYON VERİSİ ve SUNUM METNİ içinden gelir.
+JURI = """JÜRİ SORULARINA YANIT VERİRKEN (jüri beş kritere bakıyor: problem-çözüm uyumu, özgünlük, yapay zekânın anlamlı
+kullanımı, uygulanabilirlik, etki ve gelişim):
+- Ana çizgi: Sanal Baraj'ın kalbi ilçenin dijital ikizi. İdare bugün şebekeye ne kadar su girdiğini görebiliyor ama
+  binalardaki depolara müdahale edemiyor; ikiz izlemeyi müdahaleye çeviriyor.
+- Yukarıdan aşağı üç katman: İSKİ (ikiz idarenin sayaç ve basınç verisine bağlanır, her ölçüm bölgesi için 24 saatlik
+  plan çıkarır) → ölçüm bölgesi (giriş ve basınç düşürücü vanalar plana göre ayarlanır) → bina (akıllı kit imzalı
+  komutla vanayı açar kapatır, 15 dakikada bir ölçüm gönderir). Depolar birbirine boruyla bağlı değil; bağlantı yazılımda.
+- Uygulanabilirlik: ilk müşteri İSKİ. Aşama 1: kit gerekmeden ikiz İSKİ'nin bugünkü verisiyle tek bir ölçüm bölgesinde
+  kalibre edilir, öneri üretir. Aşama 2: o bölgenin vanaları ikize bağlanır. Aşama 3: binalara kit takılır (hazır sanayi
+  parçaları, bina başına 245-425 euro tahmin, yaklaşık iki saatte montaj). Bunlar plan; İSKİ ile henüz görüşülmedi,
+  gerçek boru haritası ve sahada ölçüm yok. Sorulursa açıkça söyle.
+- Yapay zekâ: optimizasyon (dolum planı), olasılık hesabı (sızıntının yeri), dil modeli (Konuşan Su, işletmeciyle
+  konuşur); hepsi fizik tabanlı hidrolik ikizin üstünde, her karar önce ikizde sınanır. Ayrı bir talep tahmin modeli yok;
+  plan sapınca kit ölçüp düzeltiyor. "Derin öğrenme" deme.
+- "Yalnız akıllı vana yeter" denirse: zamanlayıcı tepeyi yok etmez geceye taşır; deprem, sıralı dolum ve sızıntı avı
+  bütün binaları gören bir plan ve ölçen kit ister.
+- Deprem: ivmeölçer sarsıntıda vanayı on saniyeden kısa sürede kapatır. Su kalitesi sensörleri (bulanıklık, pH,
+  iletkenlik, klor) bugünkü kitte ve simülasyonda YOK; "sonraki adımda ekleyeceğiz" de, "ölçüyoruz" deme.
+- Hangi barajdan, hangi basınçla geldiği sorulursa: model her ölçüm bölgesinin girişini İSKİ isale hattından gelen sabit
+  bir enerji kotu olarak alıyor; hangi baraj ya da arıtma tesisi olduğu modelde yok.
+- Akıllı dolum enerjiyi azaltmaz, pahalı saatten ucuz saate taşır; kazanç fatura ve tepe yükünde. Su kazancı basınç
+  yönetimi, yağmur ve gri sudan. Su tasarrufu her konuta kurulum varsayımıyla bir üst sınır.
+- Jüri sorusunda 3-5 kısa cümleyle, en güçlü rakamla yanıtla; sorunun konusu ikizde gösterilebiliyorsa ilgili kipi aç.
+"""
+
+
+def _sunum_metni() -> str:
+    """Sunum simülasyonunun konuşma metni (web/ikiz3d/sunum-akis.json): jüriye anlatılanla tutarlı kalmak için."""
+    f = ROOT / "web" / "ikiz3d" / "sunum-akis.json"
+    try:
+        b = json.loads(f.read_text(encoding="utf-8"))
+        return "\n".join(f"{x['baslik']}: " + " ".join(x["paragraflar"]) for x in b)
+    except Exception:  # noqa: BLE001
+        return ""
+
+
 TOOLS = [
     {"name": "kip_sec", "description": "İkizde bir fikrin kipini açar (kamera oraya uçar, panel değişir).",
      "input_schema": {"type": "object", "properties": {"kip": {"type": "string", "enum": MODES},
@@ -124,7 +162,7 @@ def answer(payload: dict) -> dict:
     urun = payload.get("baglam") == "urun"
     tools = TOOLS_URUN if urun else TOOLS
     system = [
-        {"type": "text", "text": SYSTEM_URUN if urun else SYSTEM},
+        {"type": "text", "text": (SYSTEM_URUN if urun else SYSTEM) + "\n" + JURI + "\nSUNUM METNİ (jüriye anlatılan):\n" + _sunum_metni()},
         {"type": "text", "text": ("ÜRÜN BİLGİSİ (JSON):\n" if urun else "SİMÜLASYON VERİSİ (JSON):\n") + json.dumps(payload.get("veri", {}), ensure_ascii=False),
          "cache_control": {"type": "ephemeral"}},
     ]
