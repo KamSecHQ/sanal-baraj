@@ -145,7 +145,8 @@ function dmaLabels() {
   const list = D.summary.dmas.map((d) => {
     const f = D.inlets.features.find((x) => +x.properties.dma === d.id); if (!f) return null;
     const v = at(d[sc]?.inflow_m3h || d.on.inflow_m3h, ctx.hour), v0 = at(d.off.inflow_m3h, ctx.hour);
-    return { v: toV(...f.geometry.coordinates, 80), html: `<b>${Math.round(v).toLocaleString('tr-TR')} m³/sa</b>${d.name}${sc !== 'off' ? ` · bugün ${Math.round(v0).toLocaleString('tr-TR')}` : ''}`, cls: 'water mini' };
+    const ds = d[sc] || d.on, pl = Math.round(Math.min(...ds.p_min)), ph = Math.round(Math.max(...ds.p_max));
+    return { v: toV(...f.geometry.coordinates, 80), html: `<b>${Math.round(v).toLocaleString('tr-TR')} m³/sa</b>${d.name}${sc !== 'off' ? ` · bugün ${Math.round(v0).toLocaleString('tr-TR')}` : ''}<br>giriş kotu ${Math.round(ds.head_m)} m · basınç ${pl}–${ph} m`, cls: 'water mini' };
   }).filter(Boolean);
   if (labels.length === list.length) list.forEach((l, i) => (labels[i].el.innerHTML = l.html)); else setLabels(list);
 }
@@ -316,7 +317,7 @@ function setMode(id, opts = {}) {
 }
 function renderScens() {
   const m = ctx.mode, box = $('#panel-scen'); box.innerHTML = '';
-  if (ctx.FILM?.FILMS[m.id]) { const f = document.createElement('button'); f.className = 'film'; f.textContent = `🎬 Film · ${ctx.FILM.mmss(ctx.FILM.duration(m.id))}`; f.title = 'Bu bölümün sinematik anlatımı (süre yaklaşık)'; f.onclick = () => ctx.FILM.play(m.id); box.appendChild(f); }
+  // bölüm filmleri kaldırıldı (5 Ara): yalnız sunum simülasyonu var
   if (CLOSE[m.id]) { const b = document.createElement('button'); b.id = 'btn-close'; b.textContent = '⌖ Yakın plan'; b.className = 'close' + (CU.active ? ' on' : '');
     b.onclick = () => (CU.active ? exitClose() : enterClose()); box.appendChild(b); }
   for (const s of m.scens || []) {
@@ -424,7 +425,8 @@ function refresh(force = false) {
       ctx.scen = m.cmp[1]; fillScene(); NW.colorPipes(m.pipes); SNAP.b = B.snap(); SNAP.pb = NW.pipeSnap();
       ctx.scen = keep;
     } else { fillScene(); NW.colorPipes(m.pipes); }
-    if (m.id === 'dolum' && !CU.active) dmaLabels();
+    if (m.id === 'dolum' && !CU.active && (!FILM.active || ctx.filmDma)) dmaLabels();
+    else if (m.id === 'dolum' && !CU.active && FILM.active && labels.length) setLabels([]);   // sunumda DMA etiketleri yalnız şebeke sahnesinde
     if (m.leak) paintLeak();
     if (force || !m.istanbul) $('#panel-kpis').innerHTML = m.kpis(ctx.scen);
     $('#panel-note').innerHTML = m.note || '';
@@ -634,10 +636,10 @@ $('#film-play').onclick = () => FILM.pause();
 $('#film-prev').onclick = () => FILM.prev();
 $('#film-next').onclick = () => FILM.next();
 $('#film-prog').onclick = (e) => { const r = e.currentTarget.getBoundingClientRect(); FILM.seek((e.clientX - r.left) / r.width); };
-$('#btn-film').onclick = () => FILM.play('ikiz');
-$('#btn-tamfilm').onclick = () => FILM.play('tam');
-$('#btn-sunumfilm').onclick = () => FILM.play('sunum');
-setTimeout(() => { $('#btn-film').textContent = `🎬 Dijital ikiz · ${FILM.mmss(FILM.duration('ikiz'))}`; $('#btn-tamfilm').textContent = `🎬 Tam film · ${FILM.mmss(FILM.duration('tam'))}`; $('#btn-sunumfilm').textContent = `🎬 Sunum filmi · ${FILM.mmss(FILM.duration('sunum'))}`; }, 1500);
+// sunum simülasyonu büyük projeksiyonda oynar: kalite düşürülmez (piksel oranı en çok 2, parlama açık, kendiliğinden hafifletme yok)
+function sunumKalite() { W.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); W.resize(); W.enableBloom?.(); ctx.perfStage = 'bitti'; }
+$('#btn-sunumfilm').onclick = () => { sunumKalite(); FILM.play('sunum'); };
+FILM.preload();   // sunum simülasyonunun metni ve gömülü stüdyosu arka planda hazırlanır
 initTalk(ctx);
 
 // --- vitrin modu: 40 sn dokunulmazsa kamera dron gibi ilçenin çevresinde döner, kipler sırayla değişir
@@ -679,7 +681,7 @@ if (GOMULU) {
   setInterval(() => { if (!ctx.paused) parent.postMessage({ sb: 'ikiz', hour: ctx.hour, mode: ctx.mode?.id, title: ctx.mode?.title, scen: ctx.scen }, '*'); }, 500);
 }
 // ?film=dolum: o bölümün filmi; ses için bir tıklama gerekir (tarayıcı kuralı)
-const FILM_Q = QS.get('film');
+const FILM_Q = QS.get('film') ? 'sunum' : null;   // bütün film bağlantıları sunum simülasyonunu açar
 
 // --- döngü
 console.log('[yükleme] kip açılıyor', Math.round(performance.now()));
@@ -743,7 +745,8 @@ function firstFrame() {
   };
   if (QS.get('tur') === '1') { overlay(`<span>▶</span><b>Sunum turu</b><small>Bütün fikirler sırayla · anlatımlı</small>`, () => startTour()); return; }
   if (FILM_Q && FILM.FILMS[FILM_Q]) {
-    const lbl = () => `<span>▶</span><b>${FILM.FILMS[FILM_Q].title || 'Film'}</b><small>Filmi başlat · ${FILM.mmss(FILM.duration(FILM_Q))} · ${FILM.FILMS[FILM_Q].mute ? 'sessiz, sunum arkası' : 'sesli'}</small>`;
+    const lbl = () => `<span>▶</span><b>Sunum simülasyonu</b><small>${FILM.studioReady ? `Başlat · ${FILM.mmss(FILM.duration(FILM_Q))}` : 'Hazırlanıyor…'}</small>`;
+    sunumKalite();
     const b = overlay(lbl(), () => FILM.play(FILM_Q));
     setTimeout(() => { if (b.isConnected) b.innerHTML = lbl(); }, 1500);   // ses süreleri yüklenince doğru süre
     if (FILM.FILMS[FILM_Q].studio) {   // sunum filmi: ürün stüdyosu arka planda hazırlanır, hazır olunca süre kesinleşir

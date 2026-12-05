@@ -419,3 +419,12 @@ body.film-out #film, body.film-out #film-urun { opacity: 0 !important; transitio
 #film-konu span:last-child i { background: #9BE07A; }
 @keyframes konuIn { from { opacity: 0; transform: translateY(14px) scale(.92); } to { opacity: 1; transform: none; } }
 body.film-paused #film-konu span, body.film-paused #film-card, body.film-paused #film-cap { animation-play-state: paused; }
+
+/* sunum simülasyonu: büyük projeksiyonda arkadan okunacak alt yazı ve veri; ses yok, dalga yok */
+body.sunum-sim #film-cap { width: min(1500px, 90vw); bottom: calc(9vh + 52px); font: 600 clamp(20px, 1.75vw, 36px)/1.38 'IBM Plex Sans', sans-serif;
+  color: #fff; background: rgba(4, 12, 18, .74); border-radius: 16px; padding: .55em .9em; text-shadow: 0 2px 10px rgba(0,0,0,.7); }
+body.sunum-sim #wave { display: none !important; }
+body.sunum-sim #film-veri div { min-width: 190px; padding: 12px 20px; }
+body.sunum-sim #film-veri small { font-size: clamp(11px, .85vw, 16px); }
+body.sunum-sim #film-veri b { font-size: clamp(22px, 2.1vw, 40px); }
+body.sunum-sim #film-card #film-title { font-size: clamp(40px, 5vw, 88px); }

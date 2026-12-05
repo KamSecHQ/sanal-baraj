@@ -179,6 +179,16 @@ export function createFilm(ctx) {
   const qd = (m3) => 1000 * m3 / (S.quake.drink_lpcd * S.quake.population);   // depremde temiz içme suyu, gün
   const ev = S.rain.events, evx = ev.at(-1), L = S.leak, O = S.outage, Qd = S.quake;
   const VERI = {
+    'ag': () => { const h = S.dmas.map((d) => d.off.head_m), pl = S.dmas.map((d) => Math.min(...d.off.p_min)), ph = S.dmas.map((d) => Math.max(...d.off.p_max));
+      return [['Ölçüm bölgesi (DMA)', nf(S.counts.dmas)], ['DMA girişinde enerji kotu', `${nf(Math.min(...h))}–${nf(Math.max(...h))} m`], ['Binalardaki basınç', `${nf(Math.min(...pl))}–${nf(Math.max(...ph))} m`], ['Boru', `${nf(S.counts.pipe_km, 1)} km`]]; },
+    'ikiz:Bina içi': () => [['Bina deposu', nf(S.counts.smart_tanks)], ['Toplam hacim', `${nf(S.tank_volume_m3)} m³`], ['İlçe tüketimi', `${nf(S.calibration.official_daily_m3)} m³/gün`]],
+    'dolum:Bina deposu': () => [['Her depoda en az', '%40 yedek'], ['Suyun binada bekleme süresi', `${nf(cmp.water_age_h.off, 1)} → ${nf(cmp.water_age_h.on, 1)} sa`]],
+    'basinc:Gece basıncı': () => [['Ortalama basınç (bugün)', `${nf(cmp.p_mean.off, 1)} m`], ['Fiziksel kaçak (bugün)', `${nf(cmp.leak_m3.off)} m³/gün`], ['İstanbul kayıp-kaçak (İSKİ 2024)', '%18,63']],
+    'basinc:Aday vanalar': () => [['Denenen aday vana', nf(S.pilot.candidates)], ['Net kazançlı', nf(S.pilot.accepted)], ['Seçilen', nf(S.pilot.prvs)]],
+    'basinc:Bir vana': () => [['Ortalama basınç', `${nf(cmp.p_mean.off, 1)} → ${nf(cmp.p_mean.pilot, 1)} m`], ['Kaçak', pc(cmp.leak_m3.pct_pilot)]],
+    'yagmur:Çatılar': () => [['Sağanak (İBB AKOM)', `${nf(evx.mm, 1)} mm · 13–14 Ekim 2026`], ['Yıllık yağış', `${nf(S.rain.annual_mm)} mm`], ['Konut çatıları', `${nf(S.rain.roof_m2 / 1e6, 2)} milyon m²`]],
+    'yagmur:Ön boşaltma': () => [['Akıllı yağmur deposu', `${nf(S.rain.tank_m3)} m³`], ['Klasik depo sağanak öncesi', `%${nf(100 * S.rain.passive_start)} dolu (tahmin)`]],
+    'deprem:Kirli su riski': () => [['Senaryo', 'İBB 2019 · 7,5 Mw'], ['Boru hasarı', nf(Qd.damage_ibb)], ['Asgari içme suyu (Sphere)', '2,5–3 L/kişi/gün']],
     'giris:Sanal Baraj nedir': () => [['Bina deposu', nf(S.counts.smart_tanks)], ['Toplam hacim', `${nf(S.tank_volume_m3)} m³`], ['Bina', nf(S.counts.buildings)], ['Nüfus', nf(S.population)]],
     'ikiz:Bodrum depoları': () => [['Akıllı depo', nf(S.counts.smart_tanks)], ['Toplam hacim', `${nf(S.tank_volume_m3)} m³`], ['Nüfus', nf(S.population)]],
     'ikiz:Bir gün': () => [['Bina', nf(S.counts.buildings)], ['Boru', `${nf(S.counts.pipe_km, 1)} km`], ['Ölçüm bölgesi', nf(S.counts.dmas)]],
@@ -194,7 +204,7 @@ export function createFilm(ctx) {
     'kesinti:Kesinti': () => [['Bölge', O.dma], ['Kişi', nf(O.persons)], ['Kesinti', `${O.start}.00–${O.end}.00`]],
     'kesinti:Su dönünce': () => [['En düşük basınç', `${nf(O.off.daily.min_pressure_after, 1)} → ${nf(O.on.daily.min_pressure_after, 1)} m`], ['Susuz kişi-saat', `${nf(O.off.daily.unserved_after_ph)} → ${nf(O.on.daily.unserved_after_ph)}`]],
     'deprem:Deprem': () => [['Boru hasarı', nf(Qd.damage_ibb)], ['Saat', `0${Qd.hour}.00`], ['Senaryo', 'İBB 2019']],
-    'deprem:Mühür': () => [['Kirli su riskindeki depo', `${nf(Qd.off.daily.risk_tanks)} → ${nf(Qd.on.daily.risk_tanks)}`], ['Vana kapanması', '< 10 sn']],
+    'deprem:Mühür': () => [['Kirli su riski olan kişi', `${nf(Qd.off.daily.risk_persons)} → ${nf(Qd.on.daily.risk_persons)}`], ['Riskteki depo', `${nf(Qd.off.daily.risk_tanks)} → ${nf(Qd.on.daily.risk_tanks)}`], ['Vana kapanması', '< 10 sn']],
     'deprem:Gün sonu': () => [['Temiz su', `${nf(Qd.off.daily.clean_m3_end)} → ${nf(Qd.on.daily.clean_m3_end)} m³`], ['İçme suyu', `${nf(qd(Qd.off.daily.clean_m3_end), 1)} → ${nf(qd(Qd.on.daily.clean_m3_end), 1)} gün`]],
     'yagmur:Sağanak': () => [['Sağanak', `${nf(evx.mm, 1)} mm`], ['Tutulan çatı suyu', `%${nf(100 * evx.passive_share, 1)} → %${nf(100 * evx.smart_share, 1)}`], [`${nf(ev[0].mm)} mm sağanakta`, `%${nf(100 * ev[0].passive_share, 1)} → %${nf(100 * ev[0].smart_share, 1)}`]],
     'gri:Arıtma': () => [['Duş ve banyo payı', `%${nf(100 * S.gray.source_share)}`], ['Tuvalet payı', `%${nf(100 * S.gray.toilet_share)}`]],
@@ -220,17 +230,55 @@ export function createFilm(ctx) {
     hide() { if (!this.el) return; this.el.classList.remove('on'); this.api()?.active(false); },
     pause(v) { if (this.el?.classList.contains('on')) this.api()?.pause(v); },
   };
-  FILMS.sunum = { title: 'Sanal Baraj', sub: `${ek(S.name, 'in')} sanal barajı`, noMusic: true, studio: true,
+  // sunum simülasyonu (?film=sunum): alt yazılar takımın iki sayfalık konuşma metni (web/ikiz3d/sunum-metin.json, scripts/
+  // iki_sayfa_metin.py üretir), sırasıyla. Ses yok. Her paragraf cümle sınırından okunur parçalara bölünür; her parçanın süresi
+  // konuşma hızından (SUNUM_WPM kelime/dk) gelir, en az SUNUM_MIN sn. Sahneler paragraf paragraf PLAN'dan; veri kartları VERI'den.
+  const SUNUM_WPM = 140, SUNUM_MIN = 6, PARCA = 34;   // konuşma hızı (tahmin), en kısa sahne, bir alt yazıda en çok kelime
+  let METIN = null;
+  const metinYukle = () => METIN ? Promise.resolve(METIN) : fetch('sunum-metin.json').then((r) => r.json()).then((m) => (METIN = m)).catch(() => (METIN = []));
+  const sh = (id, k, extra = {}) => { const x = FILMS[id].shots().find((y) => y.k === k); return { ...x, ...extra, vk: `${id}:${k}` }; };
+  const us = (pid, bolum) => ({ urun: pid, bolum, vk: `urun:${bolum}` });
+  const ag = { mode: 'dolum', scen: 'on', hour: 6, play: true, speed: 0.8, xray: false, cam: orbit(6400, 58, 0, 45), vk: 'ag', dmaEtiket: true };
+  const kapanis = { mode: 'bilanco', hour: 18, play: true, speed: 0.6, cam: orbit(8200, 60, 0, 70), vk: 'bilanco:Toplam' };
+  const BASLIKLAR = ['Akıllı dolum', 'Basınç yönetimi', 'Sızıntı tespiti', 'Yağmur suyu', 'Gri su', 'Kesinti ve deprem'];
+  // PLAN[bölüm][paragraf] = o paragrafın sahneleri (alt yazı parçalarına sırayla dağılır, son sahne gerekirse tekrar eder)
+  const PLAN = () => [
+    [[sh('giris', 'Sanal Baraj nedir', { konular: BASLIKLAR, vk: 'giris:Sanal Baraj nedir' })], [ag], [sh('ikiz', 'Bodrum depoları'), sh('ikiz', 'Bina içi')]],
+    [[sh('dolum', 'Sabah tepesi'), sh('dolum', 'Bugün ↔ Sanal Baraj'), sh('dolum', 'Bina deposu'), sh('dolum', 'Sonuç')]],
+    [[sh('basinc', 'Gece basıncı'), sh('basinc', 'Aday vanalar'), sh('basinc', 'Bir vana'), sh('basinc', 'Sonuç')]],
+    [[sh('sizinti', 'Kontrollü yükleme'), sh('sizinti', 'Olasılık')]],
+    [[sh('yagmur', 'Çatılar'), sh('yagmur', 'Sağanak')], [sh('yagmur', 'Ön boşaltma'), sh('yagmur', 'Sağanak'), sh('yagmur', 'Çatılar')],
+      [sh('gri', 'Arıtma'), us('gri', 'Kalite güvencesi')], [sh('bilanco', 'Toplam')]],
+    [[sh('kesinti', 'Kesinti'), sh('kesinti', 'Su dönünce')], [sh('deprem', 'Deprem'), sh('deprem', 'Kirli su riski')], [sh('deprem', 'Mühür'), sh('deprem', 'Gün sonu')]],
+    [[sh('dolum', 'Sabah tepesi'), sh('dolum', 'Bugün ↔ Sanal Baraj')], [sh('dolum', 'Bina deposu'), sh('deprem', 'Mühür'), sh('kesinti', 'Su dönünce'), sh('sizinti', 'Kontrollü yükleme')]],
+    [[us('pompa', 'Pompa ile ikiz konuşursa'), us('zeka', 'Dört ayrı zekâ')]],
+    [[sh('dolum', 'Sonuç'), us('kit', 'Maliyet')], [us('pompa', 'Elektrik pahalanırsa')]],
+    [[us('ikiz', 'Gerçekle sınama')], [kapanis]],
+  ];
+  // paragrafı cümle sınırından en çok PARCA kelimelik alt yazılara böl
+  const parcala = (p) => {
+    const bol = (t, re) => t.match(re)?.map((x) => x.trim()).filter(Boolean) || [t];
+    // önce cümleler; çok uzun cümle noktalı virgülden bölünür (iki nokta cümleyi bölmez)
+    const cumle = bol(p, /[^.!?]+(?:[.!?]+|$)(?:\s|$)/g).flatMap((c) => (c.split(/\s+/).length > PARCA ? bol(c, /[^;]+(?:;|$)/g) : [c]));
+    const out = []; let cur = '';
+    for (const c of cumle) { const n = (cur + ' ' + c).trim().split(/\s+/).length; if (cur && n > PARCA) { out.push(cur); cur = c; } else cur = (cur + ' ' + c).trim(); }
+    if (cur) out.push(cur); return out;
+  };
+  FILMS.sunum = { title: 'Sanal Baraj', sub: 'Sunum simülasyonu', noMusic: true, noVoice: true, studio: true, metin: true,
     shots: () => {
-      const film = SUNUM.flatMap(([id, ks]) => FILMS[id].shots().filter((x) => ks.includes(x.k))
-        .map((x, i) => ({ ...x, veri: VERI[`${id}:${x.k}`]?.(), ...(i === 0 && id !== 'giris' ? { chapter: [FILMS[id].title, FILMS[id].sub] } : {}) })));
-      const urun = SUNUM_URUN.map(([pid, t]) => UF.data?.find((c) => c.pid === pid && c.title === t)).filter(Boolean)
-        .map((c) => ({ urun: c.pid, bolum: c.title, k: c.title, text: c.text, chapter: [c.name, `Ürün stüdyosu · ${c.title}`] }));
-      const all = [...film, ...urun], v = all.map((x) => ctx.voiceDur?.(x.text) ?? x.text.length / 13);
-      const pad = Math.max(VD + 0.15, (SUNUM_SN - CARD - v.reduce((a, d) => a + d + GAP, 0)) / all.length);   // toplam tam 5:00
-      return all.map((x, i) => ({ ...x, dur: v[i] + pad }));
+      if (!METIN?.length) return [];
+      const plan = PLAN(), all = [];
+      METIN.forEach((b, bi) => b.paragraflar.forEach((p, pi) => {
+        const sahne = plan[bi]?.[pi] || plan[bi]?.at(-1) || [kapanis];
+        parcala(p).forEach((t, k) => {
+          const sc = sahne[Math.min(Math.floor(k * sahne.length / Math.max(parcala(p).length, 1)), sahne.length - 1)];
+          const kel = t.split(/\s+/).length;
+          all.push({ ...sc, text: t, k: b.baslik, veri: VERI[sc.vk]?.(), dur: Math.max(SUNUM_MIN, kel / (SUNUM_WPM / 60) + 1.2),
+            ...(pi === 0 && k === 0 ? { chapter: [b.baslik.replace(/"/g, ''), 'Sanal Baraj · sunum simülasyonu'] } : {}), ...(k > 0 ? { konular: undefined } : {}) });
+        });
+      }));
+      return all;
     } };
-
   let F = null, voice = true;
   // süre: her sahne konuşma süresi kadar (en az 9 sn) + geçiş; başta 2,6 sn başlık kartı
   const shotDur = (x) => x.dur || Math.max(9, (voice && ctx.voiceDur?.(x.text)) ? ctx.voiceDur(x.text) + 1.2 : x.text.length / 13);
@@ -246,15 +294,16 @@ export function createFilm(ctx) {
   function stop() {
     if (!F) return;
     F = null; if ($('#film-konu')) $('#film-konu').innerHTML = '';
-    document.body.classList.remove('film', 'film-paused'); $('#film').hidden = true; if ($('#film-veri')) $('#film-veri').innerHTML = ''; W.controls.enabled = true;
+    document.body.classList.remove('film', 'film-paused', 'sunum-sim'); $('#film').hidden = true; if ($('#film-veri')) $('#film-veri').innerHTML = ''; W.controls.enabled = true;
     B.uni.uGrow.value = 1; NW.setVisible(true); ctx.LIFE?.setVisible(true); ctx.holoOff = false;
-    UF.hide(); ctx.hide3d = false;
+    UF.hide(); ctx.hide3d = false; ctx.filmDma = false;
     ctx.stopVoice?.(); ctx.music?.stop();
     api.setCompare(false); api.exitClose(true);
   }
   function play(id) {
     const film = FILMS[id]; if (!film) return;
     // sunum filmi stüdyo yüklenmeden başlamaz (en çok 25 sn beklenir; gelmezse stüdyosuz oynar)
+    if (film.metin && !METIN) { metinYukle().then(() => play(id)); return; }
     if (film.studio && !UF.ready && !UF.gaveUp) {
       UF.load(); let done = false; const go = () => { if (done) return; done = true; play(id); };
       UF.wait = go; setTimeout(() => { UF.gaveUp = true; go(); }, 25000);
@@ -267,7 +316,7 @@ export function createFilm(ctx) {
     F.total = acc;
     marks(); ui();
     $('#film-time').textContent = `0:00 / ${mmss(F.total)}`; $('#film-bar').style.width = '0%';
-    document.body.classList.add('film'); $('#film').hidden = false; W.controls.enabled = false;
+    document.body.classList.add('film'); document.body.classList.toggle('sunum-sim', id === 'sunum'); $('#film').hidden = false; W.controls.enabled = false;
     if (!film.noMusic) ctx.music?.start(); else ctx.music?.stop();
     $('#film-title').textContent = film.title; $('#film-sub').textContent = film.sub;
     $('#film-card').classList.remove('in'); void $('#film-card').offsetWidth; $('#film-card').classList.add('in');
@@ -277,6 +326,7 @@ export function createFilm(ctx) {
   function enter(k, off) {
     const s = F.shots[k], tok = (F.tok = {});
     F.i = k; F.t = off; F.dur = shotDur(s); F.vs = false; F.katI = -1;
+    ctx.filmDma = !!s.dmaEtiket;
     ctx.stopVoice?.();
     if (s.urun) {   // stüdyo sahnesi: ikiz çizmeyi bırakır, stüdyo çerçevesi öne gelir
       ctx.hide3d = true; api.play(false); UF.show(s.urun, s.bolum, off, F.paused); F.cam = null; F.grow = null;
@@ -369,7 +419,7 @@ export function createFilm(ctx) {
     if (k !== F.i) enter(k, el - F.starts[k]);
     const s = F.shots[k]; F.t = el - F.starts[k];
     // anlatım: sahne başından VD sn sonra; sarıldıysa kayıtlı sesin o saniyesinden
-    if (!F.paused && voice && ctx.speak && !F.vs && F.t >= VD && F.t < F.dur) {
+    if (!F.paused && voice && !F.film.noVoice && ctx.speak && !F.vs && F.t >= VD && F.t < F.dur) {
       F.vs = true; const from = F.t - VD, d = ctx.voiceDur?.(s.text);
       if (from < 0.4 || (d && from < d - 0.3)) ctx.speak(s.text, null, from);
     }
@@ -386,5 +436,5 @@ export function createFilm(ctx) {
   function update(dt) { if (F) tick(dt, false); }
   // seslendirme için bütün metinler (scripts/film_sesleri.py okur)
   const texts = () => Object.fromEntries(Object.entries(FILMS).filter(([k]) => k !== 'tam' && k !== 'sunum').map(([k, f]) => [k, f.shots().map((x) => x.text)]));
-  return { FILMS, texts, duration, mmss, play, stop, leave, update, pause, prev, next: fwd, seek, preload: () => UF.load(), get studioReady() { return UF.ready; }, get active() { return !!F; }, get paused() { return !!F?.paused; }, setVoice(x) { voice = x; } };
+  return { FILMS, texts, duration, mmss, play, stop, leave, update, pause, prev, next: fwd, seek, preload: () => { UF.load(); metinYukle(); }, get studioReady() { return UF.ready && !!METIN; }, get active() { return !!F; }, get paused() { return !!F?.paused; }, setVoice(x) { voice = x; } };
 }

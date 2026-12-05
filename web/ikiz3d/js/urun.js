@@ -1306,6 +1306,7 @@ renderer.setAnimationLoop(() => {
   hud(st);
   halo.material.opacity = 0.25 + 0.1 * Math.sin(T * 1.5);
   // kalite: ilk 3 sn ölç; yavaşsa parlama ve gölge kapanır (zaman yine gerçek hızında akar)
+  if (GOM && perf) { perf = null; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); composer.setPixelRatio?.(Math.min(devicePixelRatio || 1, 2)); fit(); }   // gömülü (sunum): kalite düşmez
   if (perf && T > 0.5) { perf.n++; if (T > 3.5) { const fps = perf.n / 3; perf = null; if (fps < 28) { renderer.setPixelRatio(1); composer.setPixelRatio(1); fit(); bloom.enabled = false; renderer.shadowMap.enabled = false; key.castShadow = false; scene.traverse((o) => o.material && (o.material.needsUpdate = true)); console.log('[stüdyo] hafif kip', fps.toFixed(1)); } } }
   composer.render();
   placeLabels();
