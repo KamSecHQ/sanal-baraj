@@ -1,0 +1,71 @@
+[
+ {
+  "baslik": "Sanal Baraj nedir?",
+  "paragraflar": [
+   "Sanal Baraj her depoya küçük bir akıllı kit takıyor ve hepsini dijital ikiz üzerinden yapay zekâyla tek bir rezervuar gibi yönetiyor. Yeni bir baraj ya da yeni bir boru hattı yapmıyoruz: baraj zaten var, yalnızca yönetilmiyor.",
+   "Depolar birbirine boruyla bağlı değil. \"Tek rezervuar\" dediğimiz şey, binlerce deponun ne zaman dolacağına tek bir planın karar vermesi.",
+   "Bu baraj küçük değil. Bayrampaşa'nın bodrumlarında yaklaşık 10 bin su deposu var; toplam kapasiteleri 37 bin metreküp. Bu, ilçenin yaklaşık bir günlük tüketimi kadar."
+  ]
+ },
+ {
+  "baslik": "Problem: görmek var, müdahale yok",
+  "paragraflar": [
+   "Bugün idare şebekeye ne kadar su girdiğini görebiliyor; ama binaların altındaki binlerce depoya dokunamıyor."
+  ]
+ },
+ {
+  "baslik": "Çözüm: şehrin dijital ikizi",
+  "paragraflar": [
+   "Sanal Baraj'ın kalbi ilçenin dijital ikizi.",
+   "İkiz her saat her borunun debisini, her noktanın basıncını, her deponun doluluğunu hesaplıyor. Bir kararı sahaya göndermeden önce burada deniyoruz."
+  ]
+ },
+ {
+  "baslik": "Nasıl müdahale ediyor?",
+  "paragraflar": [
+   "Depoya takılan akıllı kit planı imzalı komutla alır, vanayı açıp kapatır ve on beş dakikada bir ölçümünü geri gönderir.",
+   "Böylece idare ilk kez yalnız izlemiyor; istasyondan bodruma kadar müdahale ediyor."
+  ]
+ },
+ {
+  "baslik": "Uygulanabilirlik: başlangıç İSKİ",
+  "paragraflar": [
+   "İlk aşamada kit bile gerekmiyor: ikiz İSKİ'nin bugünkü verisiyle tek bir ölçüm bölgesinde kalibre edilir ve öneri üretir.",
+   "İkinci aşamada o bölgenin vanaları ikize bağlanır. Üçüncü aşamada binalara kit takılır; kit hazır sanayi parçalarından.",
+   "Model bugün bile gerçekle tutarlı: İBB kayıtlarında basıncın yüksek olduğu mahallede boru gerçekten daha çok kırılıyor."
+  ]
+ },
+ {
+  "baslik": "Yapay zekâ: ikizin karar veren beyni",
+  "paragraflar": [
+   "Optimizasyon her deponun dolum saatini planlıyor.",
+   "Olasılık hesabı sızıntının yerini buluyor.",
+   "Dil modeli işletmeciyle konuşuyor.",
+   "Plan yanıldığında kit ölçüp düzeltiyor."
+  ]
+ },
+ {
+  "baslik": "Deprem: temiz suyu korumak ve tanımak",
+  "paragraflar": [
+   "Büyük bir depremde borular kırılır ve şebekeye kirli su girer.",
+   "Kitin ivmeölçeri sarsıntıda vanayı on saniyede kapatıyor; binalarda temiz su kalıyor.",
+   "Sonraki adımda kite bulanıklık, pH, iletkenlik ve klor sensörleri ekleniyor: yapay zekâ bu ölçümlerle depodaki suyun içilebilir mi, yalnız kullanma suyu mu olduğunu bina bina işaretliyor; ikiz de temiz suyun nerede olduğunu afet ekiplerine gösteriyor."
+  ]
+ },
+ {
+  "baslik": "Aynı altyapı, başka kazançlar",
+  "paragraflar": [
+   "Akıllı dolumla sabah tepesi ve pompa faturası azalıyor.",
+   "Sızıntı aramasında taranacak boru yaklaşık 20 kilometre azalıyor.",
+   "Kesintiden sonra su dönünce basınç çökmüyor.",
+   "Yağmur ve gri suyla, basınç yönetimiyle birlikte her gün içme suyu kazanılıyor."
+  ]
+ },
+ {
+  "baslik": "Etki ve gelişim",
+  "paragraflar": [
+   "Her yeni ölçüm ikizi daha doğru yapıyor; Bayrampaşa'da başlayan model aynı yöntemle altı ilçede çalıştı.",
+   "Yeni bir baraj yıllar sürer; binaların altındaki baraj bugün hazır. Eksik olan onu yöneten beyindi. Sanal Baraj o beyni İSKİ'ye veriyor."
+  ]
+ }
+]

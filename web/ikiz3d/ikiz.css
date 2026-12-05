@@ -440,6 +440,8 @@ body.sunum-sim #film-cap { display: none !important; }
 #film-metin span { transition: color .4s ease; }
 #film-metin span.on { color: #fff; font-weight: 600; }
 body.no-yazi #film-metin { display: none !important; }
+/* sunum simülasyonunda alt yazı ve konu metni her zaman kapalı (5 Ara): konuşan takım, ekranda yalnız veri */
+body.sunum-sim #film-cap, body.sunum-sim #film-metin { display: none !important; }
 
 /* sunum simülasyonu: karşılaştırma grafikleri (bugün gri-turuncu, Sanal Baraj mavi) */
 #film-grafik { position: absolute; right: 22px; top: calc(9vh + 150px); width: min(430px, 32vw); padding: 12px 16px 12px; border-radius: 14px;
@@ -465,3 +467,59 @@ body.no-yazi #film-metin { display: none !important; }
 body.film-paused #film-grafik i, body.film-paused .gr-line polyline { animation-play-state: paused; }
 #film-grafik.sol { right: auto; left: 22px; }
 body.sunum-sim #film-konu { top: calc(9vh + 190px); }
+/* sunum simülasyonu (5 Ara): veri kartında kaynak etiketi, dijital ikiz zinciri */
+#film-veri em { display: block; margin-top: 3px; font: 500 clamp(9.5px, .68vw, 13px) 'IBM Plex Sans', sans-serif; font-style: normal; color: rgba(160,225,245,.75); letter-spacing: .02em; }
+#film-veri em::before { content: 'Kaynak: '; opacity: .7; }
+.gr-zincir { display: flex; flex-direction: column; gap: 2px; }
+.gr-zincir > div { display: grid; grid-template-columns: 22px 1fr; column-gap: 8px; padding: 6px 8px; border-radius: 10px; background: rgba(66,185,221,.10); border: 1px solid rgba(66,185,221,.35);
+  opacity: 0; animation: fcap .6s ease both; }
+.gr-zincir > div:nth-of-type(2) { animation-delay: .6s; } .gr-zincir > div:nth-of-type(3) { animation-delay: 1.2s; } .gr-zincir > div:nth-of-type(4) { animation-delay: 1.8s; }
+.gr-zincir i { grid-row: span 2; width: 20px; height: 20px; border-radius: 50%; background: #42b9dd; color: #04121a; font: 800 11px/20px 'Archivo', sans-serif; text-align: center; font-style: normal; }
+.gr-zincir b { font: 700 clamp(12px, .9vw, 16px) 'Archivo', sans-serif; color: #fff; }
+.gr-zincir span { font-size: clamp(10px, .75vw, 13.5px); color: rgba(255,255,255,.75); line-height: 1.35; }
+.gr-zincir em { text-align: center; color: #42b9dd; font-style: normal; line-height: 1; font-size: 12px; }
+/* sunum simülasyonu (5 Ara): grafik sahnenin ortasını ve etiketleri kapatmasın; sol alt köşede, küçük ve yarı saydam */
+body.sunum-sim #film-grafik, body.sunum-sim #film-grafik.sol { top: auto; right: auto; left: 18px; bottom: calc(9vh + 44px);
+  width: min(340px, 24vw); max-height: 46vh; overflow: hidden; padding: 9px 12px; background: rgba(4,12,18,.68); backdrop-filter: none; font-size: clamp(10px, .72vw, 13px); }
+body.sunum-sim #film-grafik h5 { margin-bottom: 5px; }
+body.sunum-sim .gr-row { grid-template-columns: 8.5em 1fr auto; margin: 3px 0; }
+body.sunum-sim .gr-row i { height: 10px; }
+body.sunum-sim .gr-zincir > div { padding: 4px 7px; }
+body.sunum-sim .gr-zincir span { font-size: clamp(9.5px, .66vw, 12px); }
+body.sunum-sim .gr-zincir em { font-size: 10px; }
+/* grafik paneli ortalanmış alt yazı animasyonunu (translate -50%) kullanmasın; köşede kalsın */
+@keyframes grIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+#film-grafik.in { animation: grIn .6s ease both; }
+body.sunum-sim #film-grafik, body.sunum-sim #film-grafik.sol { width: clamp(250px, 24vw, 380px); max-height: none; }
+/* sunum simülasyonu: bölüm başlığı ortada sahneyi kapatmasın; sol üstte, veri kartlarının altında kısa süre görünür */
+@keyframes cardL { 0% { opacity: 0; transform: translateX(-16px); } 10% { opacity: 1; transform: none; } 85% { opacity: 1; } 100% { opacity: 0; } }
+body.sunum-sim #film-card { left: 22px; top: calc(9vh + 150px); transform: none; text-align: left; max-width: 30vw; }
+body.sunum-sim #film-card.in { animation: cardL 4.5s ease forwards; }
+body.sunum-sim #film-card #film-title { font-size: clamp(22px, 2.2vw, 40px); margin: 0 0 4px; text-shadow: 0 2px 18px rgba(0,0,0,.9), 0 0 30px rgba(66,185,221,.5); }
+body.sunum-sim #film-card #film-sub { font-size: clamp(11px, .8vw, 15px); text-shadow: 0 1px 6px #000; }
+.gr-zincir > div { animation-name: grIn; }
+/* jüri soruları (5 Ara): yalnız sunum simülasyonunda. S liste, 1–0 soru; cevap kartı sağda, sahnenin ortası boş */
+#film-soru-ac { display: none; }
+body.sunum-sim #film-soru-ac { display: inline-flex; align-items: center; gap: 6px; position: absolute; right: 110px; bottom: calc(9vh - 34px); pointer-events: auto;
+  background: rgba(66,185,221,.14); border: 1px solid rgba(66,185,221,.5); color: #cdeffa; border-radius: 999px; padding: 6px 12px; font: 600 12.5px 'IBM Plex Sans', sans-serif; cursor: pointer; }
+#film-soru-ac kbd { font: 600 11px 'IBM Plex Mono', monospace; background: rgba(255,255,255,.12); border-radius: 4px; padding: 0 5px; }
+#film-sorular { position: absolute; right: 18px; top: calc(9vh + 10px); width: min(460px, 34vw); max-height: calc(82vh - 60px); overflow: auto; padding: 12px; border-radius: 14px;
+  background: rgba(4,12,18,.92); border: 1px solid rgba(66,185,221,.5); pointer-events: auto; display: none; z-index: 5; }
+#film-sorular.on { display: block; }
+#film-sorular h5 { margin: 0 0 8px; font: 700 13px 'Archivo', sans-serif; color: #7fd8f2; text-transform: uppercase; letter-spacing: .05em; }
+#film-sorular h5 small { display: block; text-transform: none; letter-spacing: 0; font: 500 11px 'IBM Plex Sans', sans-serif; color: rgba(255,255,255,.55); margin-top: 2px; }
+#film-sorular button { display: flex; gap: 10px; align-items: flex-start; width: 100%; text-align: left; background: none; border: 0; border-radius: 9px; color: #fff;
+  padding: 7px 8px; font: 500 clamp(12px, .85vw, 15px)/1.3 'IBM Plex Sans', sans-serif; cursor: pointer; }
+#film-sorular button:hover, #film-sorular button.on { background: rgba(66,185,221,.18); }
+#film-sorular button i { flex: none; font: 700 12px/22px 'IBM Plex Mono', monospace; font-style: normal; width: 22px; height: 22px; border-radius: 50%; background: #42b9dd; color: #04121a; text-align: center; }
+#film-soru { position: absolute; right: 18px; top: calc(9vh + 10px); width: min(470px, 33vw); padding: 14px 16px; border-radius: 14px; background: rgba(4,12,18,.86);
+  border: 1px solid rgba(66,185,221,.55); color: #fff; pointer-events: auto; display: none; }
+#film-soru.on { display: block; animation: grIn .5s ease both; }
+#film-soru small { font: 700 11px 'IBM Plex Mono', monospace; color: #42b9dd; letter-spacing: .08em; text-transform: uppercase; }
+#film-soru h4 { margin: 4px 0 8px; font: 800 clamp(16px, 1.3vw, 24px)/1.25 'Archivo', sans-serif; }
+#film-soru ul { margin: 0 0 10px; padding-left: 18px; }
+#film-soru li { margin: 0 0 7px; font: 500 clamp(12px, .9vw, 16.5px)/1.4 'IBM Plex Sans', sans-serif; color: rgba(255,255,255,.9); }
+#film-soru button { background: #42b9dd; color: #04121a; border: 0; border-radius: 999px; padding: 6px 14px; font: 700 12.5px 'IBM Plex Sans', sans-serif; cursor: pointer; }
+/* Sorular düğmesi sağ üstte (Geri düğmesinin karşısı); liste ve cevap kartı onun altında */
+body.sunum-sim #film-soru-ac { right: 18px; bottom: auto; top: calc(9vh + 10px); z-index: 6; }
+#film-sorular, #film-soru { top: calc(9vh + 52px); }
