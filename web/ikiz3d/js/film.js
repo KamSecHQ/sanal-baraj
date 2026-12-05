@@ -211,6 +211,32 @@ export function createFilm(ctx) {
     'gri:Sonuç': () => [['Tuvalete gitmeyen içme suyu', `${nf(S.gray.alone_m3_d)} m³/gün`], ...(S.gray.donusum ? [['Kentsel dönüşümle', `${nf(S.gray.donusum.saved_m3_d)} m³/gün`]] : [])],
     'bilanco:Toplam': () => [['Su tasarrufu', `${nf(save)} m³/gün`], ['Yılda', `${nf(save * 365 / 1e6, 2)} milyon m³`], ['İlçe tüketiminin', `%${nf(100 * save / S.calibration.official_daily_m3, 1)}`]],
   };
+  // karşılaştırma grafikleri (sunum simülasyonu): bugün ↔ Sanal Baraj, hepsi simülasyondan
+  const yTL = (tl) => tl * 365 / 1e6;
+  const cubuk = (baslik, birim, satir, not = '') => {
+    const mx = Math.max(...satir.map((r) => r[1]));
+    return `<h5>${baslik}</h5>` + satir.map(([ad, v, cls]) => `<div class="gr-row ${cls || ''}"><span>${ad}</span><i style="width:${(100 * v / mx).toFixed(1)}%"></i><b>${nf(v, v < 100 ? 1 : 0)} ${birim}</b></div>`).join('') + (not ? `<small>${not}</small>` : '');
+  };
+  const GRAFIK = {
+    tepe: () => {
+      const a = sc.off.hourly.inflow_m3h, b = sc.on.hourly.inflow_m3h, mx = Math.max(...a, ...b), W0 = 360, H0 = 120;
+      const pl = (v) => v.map((y, h) => `${(h / 23 * W0).toFixed(1)},${(H0 - y / mx * (H0 - 8)).toFixed(1)}`).join(' ');
+      return `<h5>Şebekeye giren su, saat saat (m³/sa)</h5><svg viewBox="0 0 ${W0} ${H0 + 14}" class="gr-line">
+        <polyline points="${pl(a)}" class="off"/><polyline points="${pl(b)}" class="on"/>
+        ${[0, 6, 12, 18, 23].map((h) => `<text x="${(h / 23 * W0).toFixed(0)}" y="${H0 + 12}">${String(h).padStart(2, '0')}</text>`).join('')}</svg>
+        <div class="gr-leg"><span class="off">Bugün · tepe ${nf(Math.max(...a))}</span><span class="on">Sanal Baraj · tepe ${nf(Math.max(...b))}</span></div>`;
+    },
+    fatura: () => cubuk('İdarenin pompa faturası (milyon TL/yıl)', '', [['Bugün', yTL(cmp.pump_tl.off), 'off'], ['Sanal Baraj', yTL(cmp.pump_tl.on), 'on'], ['+ basınç pilotu', yTL(cmp.pump_tl.pilot), 'on']],
+      `Yılda ${nf(yTL(cmp.pump_tl.off - cmp.pump_tl.on), 1)} milyon TL daha az, basınç pilotuyla ${nf(yTL(cmp.pump_tl.off - cmp.pump_tl.pilot), 1)} · enerji neredeyse aynı, ucuz saate kayıyor · EPDK tarifesi (yaklaşık)`),
+    kacak: () => cubuk('Şebekede kaçan su (m³/gün)', '', [['Bugün', cmp.leak_m3.off, 'off'], ['Basınç pilotu', cmp.leak_m3.pilot, 'on']],
+      `Günde ${nf(cmp.leak_m3.off - cmp.leak_m3.pilot)} m³ daha az · yılda ~${nf(yTL((cmp.leak_m3.off - cmp.leak_m3.pilot) * S.pilot.water_value_tl_m3), 1)} milyon TL (m³ ${nf(S.pilot.water_value_tl_m3)} TL, tahmin)`),
+    fiyat: () => `<h5>Elektrik pahalanırsa: yıllık pompa faturası (milyon TL)</h5>` + [1, 1.5, 2].map((k) => {
+      const o = k * yTL(cmp.pump_tl.off), n = k * yTL(cmp.pump_tl.on), mx = 2 * yTL(cmp.pump_tl.off);
+      return `<div class="gr-pair"><span>× ${nf(k, k % 1 ? 1 : 0)}</span><div><i class="off" style="width:${(100 * o / mx).toFixed(1)}%"></i><i class="on" style="width:${(100 * n / mx).toFixed(1)}%"></i></div><b>fark ${nf(o - n, 1)}</b></div>`;
+    }).join('') + `<div class="gr-leg"><span class="off">Bugün</span><span class="on">Sanal Baraj</span></div><small>Fiyat çarpanı senaryo; kazanç fiyatla birlikte büyür</small>`,
+  };
+  // hangi paragrafta hangi grafik: 'bölüm-paragraf' → parça parça liste (son öğe tekrar eder)
+  const GRAFIK_PLAN = { '1-0': ['tepe', 'tepe', 'fatura'], '2-0': ['kacak'], '6-0': ['tepe'], '8-1': ['fiyat'] };
   // gömülü ürün stüdyosu: sunum filminin son bölümü. Arka planda bir kez yüklenir; yalnız kendi sahnelerinde çizer.
   const UF = {
     el: null, ready: false, data: null, wait: null,
@@ -232,8 +258,8 @@ export function createFilm(ctx) {
   };
   // sunum simülasyonu (?film=sunum): alt yazılar takımın iki sayfalık konuşma metni (web/ikiz3d/sunum-metin.json, scripts/
   // iki_sayfa_metin.py üretir), sırasıyla. Ses yok. Her paragraf cümle sınırından okunur parçalara bölünür; her parçanın süresi
-  // konuşma hızından (SUNUM_WPM kelime/dk) gelir, en az SUNUM_MIN sn. Sahneler paragraf paragraf PLAN'dan; veri kartları VERI'den.
-  const SUNUM_WPM = 140, SUNUM_MIN = 6, PARCA = 34;   // konuşma hızı (tahmin), en kısa sahne, bir alt yazıda en çok kelime
+  // kelime sayısıyla orantılı, toplam tam 5 dk (SUNUM_SN_TOPLAM). Sahneler paragraf paragraf PLAN'dan; veri kartları VERI'den.
+  const SUNUM_SN_TOPLAM = 300, SUNUM_GAP = 0.25, PARCA = 45;   // sunum tam 5 dk; sahne arası; bir parçada en çok kelime
   let METIN = null;
   const metinYukle = () => METIN ? Promise.resolve(METIN) : fetch('sunum-metin.json').then((r) => r.json()).then((m) => (METIN = m)).catch(() => (METIN = []));
   const sh = (id, k, extra = {}) => { const x = FILMS[id].shots().find((y) => y.k === k); return { ...x, ...extra, vk: `${id}:${k}` }; };
@@ -264,7 +290,7 @@ export function createFilm(ctx) {
     for (const c of cumle) { const n = (cur + ' ' + c).trim().split(/\s+/).length; if (cur && n > PARCA) { out.push(cur); cur = c; } else cur = (cur + ' ' + c).trim(); }
     if (cur) out.push(cur); return out;
   };
-  FILMS.sunum = { title: 'Sanal Baraj', sub: 'Sunum simülasyonu', noMusic: true, noVoice: true, studio: true, metin: true,
+  FILMS.sunum = { title: 'Sanal Baraj', sub: 'Sunum simülasyonu', noMusic: true, noVoice: true, studio: true, metin: true, gap: SUNUM_GAP,
     shots: () => {
       if (!METIN?.length) return [];
       const plan = PLAN(), all = [];
@@ -275,16 +301,21 @@ export function createFilm(ctx) {
         parcala(p).forEach((t, k) => {
           const sc = sahne[Math.min(Math.floor(k * sahne.length / Math.max(parcala(p).length, 1)), sahne.length - 1)];
           const kel = t.split(/\s+/).length;
-          all.push({ ...sc, text: t, k: b.baslik, sec: bi, secBaslik: b.baslik, secParca: bolumParca[bi], pi, ki: k, veri: VERI[sc.vk]?.(), dur: Math.max(SUNUM_MIN, kel / (SUNUM_WPM / 60) + 1.2),
+          const gl = GRAFIK_PLAN[`${bi}-${pi}`];
+          all.push({ ...sc, text: t, k: b.baslik, sec: bi, secBaslik: b.baslik, secParca: bolumParca[bi], pi, ki: k, veri: VERI[sc.vk]?.(), kel,
+            grafik: gl ? gl[Math.min(k, gl.length - 1)] : null,
             ...(pi === 0 && k === 0 ? { chapter: [b.baslik.replace(/"/g, ''), 'Sanal Baraj · sunum simülasyonu'] } : {}), ...(k > 0 ? { konular: undefined } : {}) });
         });
       }));
-      return all;
+      // süre: toplam tam 5 dakika; her parça kelime sayısıyla orantılı (metin kısalırsa ya da uzarsa kendiliğinden uyar)
+      const kelTop = all.reduce((a, x) => a + x.kel, 0), kalan = SUNUM_SN_TOPLAM - CARD - all.length * SUNUM_GAP;
+      return all.map((x) => ({ ...x, dur: kalan * x.kel / kelTop }));
     } };
   let F = null, voice = true;
   // süre: her sahne konuşma süresi kadar (en az 9 sn) + geçiş; başta 2,6 sn başlık kartı
   const shotDur = (x) => x.dur || Math.max(9, (voice && ctx.voiceDur?.(x.text)) ? ctx.voiceDur(x.text) + 1.2 : x.text.length / 13);
-  const duration = (id) => CARD + FILMS[id].shots().reduce((a, x) => a + shotDur(x) + GAP, 0);
+  const gapOf = (f) => f.gap ?? GAP;
+  const duration = (id) => CARD + FILMS[id].shots().reduce((a, x) => a + shotDur(x) + gapOf(FILMS[id]), 0);
   const mmss = (t) => { t = Math.floor(t + 0.01); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
   const clock = () => (F.paused ? F.at : F.at + (performance.now() - F.t0) / 1000);   // filmin içindeki saniye
   // geri oku: film yavaşça kararır, sonra ikize döner
@@ -295,7 +326,7 @@ export function createFilm(ctx) {
   }
   function stop() {
     if (!F) return;
-    F = null; if ($('#film-konu')) $('#film-konu').innerHTML = ''; if ($('#film-metin')) { $('#film-metin').hidden = true; $('#film-metin').dataset.sec = ''; }
+    F = null; if ($('#film-konu')) $('#film-konu').innerHTML = ''; if ($('#film-metin')) { $('#film-metin').hidden = true; $('#film-metin').dataset.sec = ''; } if ($('#film-grafik')) { $('#film-grafik').innerHTML = ''; $('#film-grafik').dataset.g = ''; $('#film-grafik').classList.remove('in'); }
     document.body.classList.remove('film', 'film-paused', 'sunum-sim'); $('#film').hidden = true; if ($('#film-veri')) $('#film-veri').innerHTML = ''; W.controls.enabled = true;
     B.uni.uGrow.value = 1; NW.setVisible(true); ctx.LIFE?.setVisible(true); ctx.holoOff = false;
     UF.hide(); ctx.hide3d = false; ctx.filmDma = false;
@@ -314,7 +345,7 @@ export function createFilm(ctx) {
     api.stopTour?.(); stop();
     F = { id, film, shots: film.shots(), i: -1, cam: null, t: 0, at: 0, t0: performance.now(), paused: false, card: true };
     // sahnelerin film içindeki başlangıç saniyeleri (ileri/geri sarma ve ilerleme çubuğu için)
-    F.starts = []; let acc = CARD; for (const x of F.shots) { F.starts.push(acc); acc += shotDur(x) + GAP; }
+    F.starts = []; let acc = CARD; for (const x of F.shots) { F.starts.push(acc); acc += shotDur(x) + gapOf(film); }
     F.total = acc;
     marks(); ui();
     $('#film-time').textContent = `0:00 / ${mmss(F.total)}`; $('#film-bar').style.width = '0%';
@@ -356,6 +387,10 @@ export function createFilm(ctx) {
       const L = s.konular || [], step = (F.dur * 0.82) / Math.max(L.length, 1);
       kn.innerHTML = L.map((t, j) => `<span style="animation-delay:${Math.max(0, 0.6 + j * step - off).toFixed(2)}s"><i>${j + 1}</i>${t}</span>`).join('');
       kn.classList.toggle('on', L.length > 0);
+    }
+    const gp = $('#film-grafik'); if (gp) {   // karşılaştırma grafiği
+      const id = s.grafik || ''; gp.classList.toggle('sol', !!s.urun);   // stüdyoda bilgi kartı sağda: grafik sola
+      if (gp.dataset.g !== id) { gp.dataset.g = id; gp.innerHTML = id ? GRAFIK[id]() : ''; gp.classList.remove('in'); void gp.offsetWidth; gp.classList.toggle('in', !!id); }
     }
     const mp = $('#film-metin'); if (mp) {   // sunum: konu metni bölüm boyunca ekranda, okunan parça vurgulu
       if (s.secParca) {
