@@ -464,3 +464,4 @@ body.no-yazi #film-metin { display: none !important; }
 .gr-leg .off::before { background: #e8823d; } .gr-leg .on::before { background: #42B9DD; }
 body.film-paused #film-grafik i, body.film-paused .gr-line polyline { animation-play-state: paused; }
 #film-grafik.sol { right: auto; left: 22px; }
+body.sunum-sim #film-konu { top: calc(9vh + 190px); }
