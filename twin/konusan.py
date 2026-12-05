@@ -154,9 +154,19 @@ def available() -> bool:
     return _key() is not None
 
 
+# Harcama sınırı: sunucu açık kaldığı sürece en çok bu kadar soru Claude'a gider (sonra çevrimdışı yanıt), her yanıt
+# kısa tutulur, araç döngüsü en çok 3 tur. Opus 5.5 ile önbellekli bir soru yaklaşık 1-3 sent (tahmin).
+SORU_SINIRI = int(os.environ.get("KONUSAN_SORU_SINIRI", "150"))
+_sayac = {"n": 0}
+
+
 def answer(payload: dict) -> dict:
     """payload: {soru, gecmis: [{rol, metin}], veri: {...}, durum: {...}} -> {metin, eylemler}"""
     import anthropic
+
+    _sayac["n"] += 1
+    if _sayac["n"] > SORU_SINIRI:
+        return {"metin": "Konuşan Su bu oturumda soru sınırına ulaştı; sunucuyu yeniden başlatın.", "eylemler": []}
 
     client = anthropic.Anthropic(api_key=_key(), max_retries=1, timeout=40.0)
     urun = payload.get("baglam") == "urun"
@@ -167,7 +177,7 @@ def answer(payload: dict) -> dict:
          "cache_control": {"type": "ephemeral"}},
     ]
     messages = []
-    for m in payload.get("gecmis", [])[-8:]:
+    for m in payload.get("gecmis", [])[-6:]:
         role = "user" if m.get("rol") == "u" else "assistant"
         if messages and messages[-1]["role"] == role:
             messages[-1]["content"] += "\n" + m.get("metin", "")
@@ -183,9 +193,9 @@ def answer(payload: dict) -> dict:
         messages.append({"role": "user", "content": soru})
 
     actions, text = [], ""
-    for _ in range(4):
+    for _ in range(3):
         resp = client.beta.messages.create(
-            model=MODEL, max_tokens=4000, system=system, tools=tools, messages=messages,
+            model=MODEL, max_tokens=1500, system=system, tools=tools, messages=messages,
             output_config={"effort": "low"},
             betas=["server-side-fallback-2026-07-01"], fallbacks="default",
         )
