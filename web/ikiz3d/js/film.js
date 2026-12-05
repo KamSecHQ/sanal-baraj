@@ -257,9 +257,9 @@ export function createFilm(ctx) {
   ];
   // paragrafı cümle sınırından en çok PARCA kelimelik alt yazılara böl
   const parcala = (p) => {
-    const bol = (t, re) => t.match(re)?.map((x) => x.trim()).filter(Boolean) || [t];
-    // önce cümleler; çok uzun cümle noktalı virgülden bölünür (iki nokta cümleyi bölmez)
-    const cumle = bol(p, /[^.!?]+(?:[.!?]+|$)(?:\s|$)/g).flatMap((c) => (c.split(/\s+/).length > PARCA ? bol(c, /[^;]+(?:;|$)/g) : [c]));
+    // önce cümleler (nokta + boşluk; "76.992" gibi sayıları bölmez), çok uzun cümle noktalı virgülden bölünür
+    const bol = (t, re) => t.split(re).map((x) => x.trim()).filter(Boolean);
+    const cumle = bol(p, /(?<=[.!?])\s+/).flatMap((c) => (c.split(/\s+/).length > PARCA ? bol(c, /(?<=;)\s+/) : [c]));
     const out = []; let cur = '';
     for (const c of cumle) { const n = (cur + ' ' + c).trim().split(/\s+/).length; if (cur && n > PARCA) { out.push(cur); cur = c; } else cur = (cur + ' ' + c).trim(); }
     if (cur) out.push(cur); return out;
@@ -268,12 +268,14 @@ export function createFilm(ctx) {
     shots: () => {
       if (!METIN?.length) return [];
       const plan = PLAN(), all = [];
+      // her bölümün bütün parçaları: konu bitene kadar küçük metin panelinde durur, okunan parça vurgulanır
+      const bolumParca = METIN.map((b) => b.paragraflar.map((p) => parcala(p)));
       METIN.forEach((b, bi) => b.paragraflar.forEach((p, pi) => {
         const sahne = plan[bi]?.[pi] || plan[bi]?.at(-1) || [kapanis];
         parcala(p).forEach((t, k) => {
           const sc = sahne[Math.min(Math.floor(k * sahne.length / Math.max(parcala(p).length, 1)), sahne.length - 1)];
           const kel = t.split(/\s+/).length;
-          all.push({ ...sc, text: t, k: b.baslik, veri: VERI[sc.vk]?.(), dur: Math.max(SUNUM_MIN, kel / (SUNUM_WPM / 60) + 1.2),
+          all.push({ ...sc, text: t, k: b.baslik, sec: bi, secBaslik: b.baslik, secParca: bolumParca[bi], pi, ki: k, veri: VERI[sc.vk]?.(), dur: Math.max(SUNUM_MIN, kel / (SUNUM_WPM / 60) + 1.2),
             ...(pi === 0 && k === 0 ? { chapter: [b.baslik.replace(/"/g, ''), 'Sanal Baraj · sunum simülasyonu'] } : {}), ...(k > 0 ? { konular: undefined } : {}) });
         });
       }));
@@ -293,7 +295,7 @@ export function createFilm(ctx) {
   }
   function stop() {
     if (!F) return;
-    F = null; if ($('#film-konu')) $('#film-konu').innerHTML = '';
+    F = null; if ($('#film-konu')) $('#film-konu').innerHTML = ''; if ($('#film-metin')) { $('#film-metin').hidden = true; $('#film-metin').dataset.sec = ''; }
     document.body.classList.remove('film', 'film-paused', 'sunum-sim'); $('#film').hidden = true; if ($('#film-veri')) $('#film-veri').innerHTML = ''; W.controls.enabled = true;
     B.uni.uGrow.value = 1; NW.setVisible(true); ctx.LIFE?.setVisible(true); ctx.holoOff = false;
     UF.hide(); ctx.hide3d = false; ctx.filmDma = false;
@@ -354,6 +356,17 @@ export function createFilm(ctx) {
       const L = s.konular || [], step = (F.dur * 0.82) / Math.max(L.length, 1);
       kn.innerHTML = L.map((t, j) => `<span style="animation-delay:${Math.max(0, 0.6 + j * step - off).toFixed(2)}s"><i>${j + 1}</i>${t}</span>`).join('');
       kn.classList.toggle('on', L.length > 0);
+    }
+    const mp = $('#film-metin'); if (mp) {   // sunum: konu metni bölüm boyunca ekranda, okunan parça vurgulu
+      if (s.secParca) {
+        if (mp.dataset.sec !== String(s.sec)) {
+          mp.dataset.sec = s.sec;
+          mp.innerHTML = `<h4>${s.secBaslik}</h4>` + s.secParca.map((ps, a) => `<p>${ps.map((t, b) => `<span data-k="${a}-${b}">${t}</span>`).join(' ')}</p>`).join('');
+        }
+        mp.querySelectorAll('span').forEach((x) => x.classList.toggle('on', x.dataset.k === `${s.pi}-${s.ki}`));
+        const on = mp.querySelector('span.on'); if (on) mp.scrollTo({ top: Math.max(0, on.offsetTop - mp.clientHeight * 0.3), behavior: 'smooth' });
+        mp.hidden = false;
+      } else { mp.hidden = true; mp.dataset.sec = ''; }
     }
     $('#film-cap').textContent = s.text; $('#film-cap').classList.remove('in'); void $('#film-cap').offsetWidth; $('#film-cap').classList.add('in');
     $('#film-n').textContent = `${F.film.title} · ${k + 1} / ${F.shots.length}`;
